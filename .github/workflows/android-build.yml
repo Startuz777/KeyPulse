@@ -93,29 +93,13 @@ jobs:
           TAG="v${VERSION}"
           APK_FILE="app/build/outputs/apk/release/app-release.apk"
           RELEASE_NAME="KeyPulse v${VERSION}"
-          RELEASE_NOTES="**KeyPulse v${VERSION}** — Нативный мониторинг OpenRouter API-ключей
-
-**Что нового:**
-- 🔑 Добавление/редактирование/удаление API-ключей OpenRouter
-- 📊 Отображение квот (использовано/осталось/лимит) с цветовыми индикаторами
-- 👁 Маскирование ключей с переключателем видимости и копированием в буфер
-- ⏱ Обратный отсчёт до ежедневного сброса 00:00 UTC
-- 🔄 Ручное обновление ('Обновить сейчас') и фоновый WorkManager (≥ 15 мин)
-- 🔔 Уведомления при низкой квоте или невалидном ключе (Android 13+ POST_NOTIFICATIONS)
-- ⚙️ Настройки: интервал проверки, порог уведомлений, тема
-- 📱 Полностью на Jetpack Compose + Material 3
-
-**Установка:**
-Скачайте APK ниже и установите на устройство (разрешите установку из неизвестных источников при необходимости)."
-
+          RELEASE_NOTES="KeyPulse v${VERSION} - Native OpenRouter API Key Monitor. Features: Add/edit/delete keys, display quotas, masked key toggle + copy, 00:00 UTC countdown, manual refresh, WorkManager periodic check, Android 13+ POST_NOTIFICATIONS, settings."
           if gh release view "${TAG}" 2>/dev/null; then
-            echo "Release ${TAG} exists — uploading new asset"
+            echo "Release ${TAG} exists - uploading new asset"
             gh release upload "${TAG}" "${APK_FILE}" --clobber
           else
             echo "Creating new release ${TAG}"
-            gh release create "${TAG}" "${APK_FILE}" \
-              --title "${RELEASE_NAME}" \
-              --notes "${RELEASE_NOTES}"
+            gh release create "${TAG}" "${APK_FILE}" --title "${RELEASE_NAME}" --notes "${RELEASE_NOTES}"
           fi
 
       - name: Download APK to runner (for potential further use)
