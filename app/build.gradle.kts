@@ -29,11 +29,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
+    kotlin {
         jvmTarget = "17"
     }
-
-    
 }
 
 dependencies {
@@ -65,6 +63,9 @@ dependencies {
 
     // Timber logging
     implementation("com.jakewharton.timber:timber:5.0.1")
+
+    // WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     // Lifecycle runtime
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

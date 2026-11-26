@@ -2,30 +2,29 @@ package com.ridmark.keypulse.worker
 
 import android.content.Context
 import androidx.work.CoroutineWorker
+import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.ridmark.keypulse.data.local.ApiKeyEntity
+import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.data.remote.OpenRouterApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Periodic worker that checks all stored API keys via OpenRouter
- * and updates their quota information in the Room database.
- */
 class QuotaCheckWorker(
     context: Context,
     workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams) {
 
-    private val repository = KeyRepository(AppContainer().database.apiKeyDao())
+    private val repository: KeyRepository = KeyRepository(
+        KeyPulseDatabase.getInstance(context).apiKeyDao()
+    )
     private val apiClient = OpenRouterApiClient()
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+    override suspend fun doWork(): Worker.Result = withContext(Dispatchers.IO) {
         val keys = repository.getAllKeys()
         keys.forEach { key ->
             val info = apiClient.getKeyInfo(key.apiKey)
-            // Update quota fields
             repository.updateQuota(
                 id = key.id,
                 usage = info.usage,
@@ -38,6 +37,6 @@ class QuotaCheckWorker(
                 lastError = info.lastError
             )
         }
-        Result.success()
+        return Worker.Result.success()
     }
 }
