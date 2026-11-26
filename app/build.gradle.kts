@@ -33,10 +33,7 @@ android {
         jvmTarget = "17"
     }
 
-    // Room schema export via KSP (must match Kotlin version exactly)
-    ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
-    }
+    
 }
 
 dependencies {
