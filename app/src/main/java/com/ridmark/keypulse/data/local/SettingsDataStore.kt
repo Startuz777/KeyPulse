@@ -5,30 +5,26 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.core.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore by preferencesDataStore(name = "keypulse_settings")
+private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
+private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
+private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
 
 object SettingsDataStore {
-    private const val NAME = "keypulse_settings"
-
-    private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
-    private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
-    private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
-
-    private lateinit var ctx: Context
+    private lateinit var store: androidx.datastore.preferences.core.DataStore<androidx.datastore.preferences.core.Preferences>
 
     fun init(context: Context) {
-        ctx = context.applicationContext
+        store = context.preferencesDataStore(name = "keypulse_settings")
     }
 
-    private val dataStore get() = ctx.dataStore
+    private val dataStore get() = store
 
-    val intervalMinutes: Flow<Long> = dataStore.data.map { it[KEY_INTERVAL] ?: 15L }
-    val thresholdPercent: Flow<Int> = dataStore.data.map { it[KEY_THRESHOLD] ?: 20 }
-    val notificationsEnabled: Flow<Boolean> = dataStore.data.map { it[KEY_NOTIFICATIONS] ?: true }
+    val intervalMinutes: Flow<Long> by lazy { dataStore.data.map { it[KEY_INTERVAL] ?: 15L } }
+    val thresholdPercent: Flow<Int> by lazy { dataStore.data.map { it[KEY_THRESHOLD] ?: 20 } }
+    val notificationsEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_NOTIFICATIONS] ?: true } }
 
     suspend fun setIntervalMinutes(value: Long) {
         dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(1L, 24 * 60L) }
