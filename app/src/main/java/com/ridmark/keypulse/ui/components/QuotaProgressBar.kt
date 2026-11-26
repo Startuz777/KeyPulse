@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.ui.components
 
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +21,6 @@ fun QuotaProgressBar(
         progress = remainingPercent / 100f,
         modifier = modifier,
         color = color,
-        trackColor = androidx.compose.material.MaterialTheme.colors.surfaceVariant
+        trackColor = MaterialTheme.colorScheme.surfaceVariant
     )
 }

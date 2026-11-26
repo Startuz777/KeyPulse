@@ -3,33 +3,19 @@ package com.ridmark.keypulse.di
 import android.app.Application
 import android.util.Log
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
-import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.data.local.SettingsDataStore
+import com.ridmark.keypulse.data.repository.KeyRepository
 
-/**
- * Main Application class for KeyPulse.
- *
- * Initializes dependencies after super.onCreate() so that Room, Repository
- * and DataStore are ready before any UI binds to them.
- */
 class KeyPulseApplication : Application() {
-
-    private lateinit var appContainer: AppContainer
+    lateinit var container: AppContainer
 
     override fun onCreate() {
         super.onCreate()
 
-        // Initialize the dependency injection container
-        appContainer = AppContainer()
-
-        // Initialize Room database
-        appContainer.database = KeyPulseDatabase.getInstance(applicationContext)
-
-        // Initialize repository (offers DAO operations)
-        appContainer.repository = KeyRepository(appContainer.database.apiKeyDao())
-
-        // Initialize DataStore preferences
-        appContainer.preferences = SettingsDataStore.getInstance(applicationContext)
+        container = AppContainer()
+        container.database = KeyPulseDatabase.getInstance(applicationContext)
+        container.repository = KeyRepository(container.database.apiKeyDao())
+        container.preferences = SettingsDataStore(applicationContext)
 
         Log.d("KeyPulse", "KeyPulseApplication created — container initialized")
     }
