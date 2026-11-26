@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.data.local
 
 import androidx.room.Database
+import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.ridmark.keypulse.data.local.ApiKeyDao
 
