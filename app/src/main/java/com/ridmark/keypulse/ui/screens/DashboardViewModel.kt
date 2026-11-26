@@ -22,7 +22,16 @@ class DashboardViewModel(
 
     fun refreshAll() = viewModelScope.launch { repository.refreshAll() }
 
+    /** Принудительно проверить один ключ (нажатие на метку). */
+    fun refreshKey(key: ApiKeyEntity) = viewModelScope.launch { repository.refreshKey(key.id) }
+
     fun deleteKey(key: ApiKeyEntity) = viewModelScope.launch { repository.deleteKey(key) }
 
     fun saveKey(apiKey: String, label: String?) = viewModelScope.launch { repository.saveKey(apiKey, label) }
+
+    fun updateKey(key: ApiKeyEntity, apiKey: String, label: String?) =
+        viewModelScope.launch {
+            val updated = key.copy(apiKey = apiKey, label = label ?: "")
+            repository.updateKey(updated)
+        }
 }

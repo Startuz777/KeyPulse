@@ -75,7 +75,7 @@ private fun KeyPulseApp(container: AppContainer) {
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             when (selectedIndex) {
-                0 -> DashboardScreen(viewModel = dashboardViewModel)
+                0 -> DashboardScreen(viewModel = dashboardViewModel) { selectedIndex = 1 }
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
         }

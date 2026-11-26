@@ -21,6 +21,12 @@ import timber.log.Timber
  *
  * Uses Ktor OkHttp with lenient JSON (ignoreUnknownKeys, isLenient, coerceInputValues).
  * Per-key error isolation: one failing key updates only its own lastError and lastCheckedAt.
+ *
+ * Rate limits (per openrouter.ai/docs/api_reference/limits):
+ *   - Free models (slug ending in :free): 20 req/min + 50 req/day if <10 credits purchased,
+ *     else 20 req/min + 1000 req/day. The per-minute cap is NOT reported by the API;
+ *     only free_model_daily_requests ({used, limit, remaining}) comes back.
+ *   - Paid model usage: governed by credit balance (limit / limit_remaining).
  */
 class OpenRouterApiClient {
 
@@ -45,6 +51,7 @@ class OpenRouterApiClient {
                 header("Authorization", "Bearer ${apiKey.trim()}")
             }.body()
             val data = response.data
+            val daily = data?.freeModelDailyRequests
             OpenRouterKeyInfo(
                 label = data?.label,
                 usage = data?.usage,
@@ -53,6 +60,9 @@ class OpenRouterApiClient {
                 isFreeTier = data?.isFreeTier ?: false,
                 rateLimitRequests = data?.rateLimit?.requests,
                 rateLimitInterval = data?.rateLimit?.interval,
+                freeDailyUsed = daily?.used,
+                freeDailyLimit = daily?.limit,
+                freeDailyRemaining = daily?.remaining,
                 lastCheckedAt = System.currentTimeMillis(),
                 lastError = null
             )
@@ -66,6 +76,9 @@ class OpenRouterApiClient {
                 isFreeTier = false,
                 rateLimitRequests = null,
                 rateLimitInterval = null,
+                freeDailyUsed = null,
+                freeDailyLimit = null,
+                freeDailyRemaining = null,
                 lastCheckedAt = System.currentTimeMillis(),
                 lastError = "Error ${e.message}"
             )
@@ -87,8 +100,17 @@ data class OpenRouterKeyData(
     val limitRemaining: Double? = null,
     @SerialName("is_free_tier")
     val isFreeTier: Boolean = false,
+    @SerialName("free_model_daily_requests")
+    val freeModelDailyRequests: OpenRouterFreeDailyRequests? = null,
     @SerialName("rate_limit")
     val rateLimit: OpenRouterRateLimit? = null
+)
+
+@Serializable
+data class OpenRouterFreeDailyRequests(
+    val used: Long? = null,
+    val limit: Long? = null,
+    val remaining: Long? = null
 )
 
 @Serializable
@@ -105,6 +127,9 @@ data class OpenRouterKeyInfo(
     val isFreeTier: Boolean,
     val rateLimitRequests: Int?,
     val rateLimitInterval: String?,
+    val freeDailyUsed: Long?,
+    val freeDailyLimit: Long?,
+    val freeDailyRemaining: Long?,
     val lastCheckedAt: Long?,
     val lastError: String?
 )

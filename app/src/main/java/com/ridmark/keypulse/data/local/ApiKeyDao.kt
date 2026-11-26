@@ -45,6 +45,9 @@ interface ApiKeyDao {
             is_free_tier = :isFreeTier,
             rate_limit_requests = :rateLimitRequests,
             rate_limit_interval = :rateLimitInterval,
+            free_daily_used = :freeDailyUsed,
+            free_daily_limit = :freeDailyLimit,
+            free_daily_remaining = :freeDailyRemaining,
             last_checked_at = :lastCheckedAt,
             last_error = :lastError
         WHERE id = :id
@@ -57,6 +60,9 @@ interface ApiKeyDao {
         isFreeTier: Boolean,
         rateLimitRequests: Int?,
         rateLimitInterval: String?,
+        freeDailyUsed: Long?,
+        freeDailyLimit: Long?,
+        freeDailyRemaining: Long?,
         lastCheckedAt: Long,
         lastError: String?
     ): Int

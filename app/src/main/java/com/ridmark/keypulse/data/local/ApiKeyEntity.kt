@@ -17,6 +17,8 @@ import androidx.room.PrimaryKey
  * - [isFreeTier] free tier flag (from OpenRouter `is_free_tier`)
  * - [rateLimitRequests] rate limit requests per interval (from OpenRouter `rate_limit.requests`)
  * - [rateLimitInterval] rate limit interval string (e.g., "1m", "1h") (from OpenRouter `rate_limit.interval`)
+ * - [freeDailyUsed / freeDailyLimit / freeDailyRemaining] free-model daily request counter
+ *   (from OpenRouter `free_model_daily_requests`; null if not a free-tier key)
  * - [lastCheckedAt] epoch millis of last successful/failed check
  * - [lastError]  last error message if check failed (null when healthy)
  * - [createdAt] epoch millis when key was added
@@ -50,6 +52,15 @@ data class ApiKeyEntity(
 
     @ColumnInfo(name = "rate_limit_interval")
     var rateLimitInterval: String? = null,
+
+    @ColumnInfo(name = "free_daily_used")
+    var freeDailyUsed: Long? = null,
+
+    @ColumnInfo(name = "free_daily_limit")
+    var freeDailyLimit: Long? = null,
+
+    @ColumnInfo(name = "free_daily_remaining")
+    var freeDailyRemaining: Long? = null,
 
     @ColumnInfo(name = "last_checked_at")
     var lastCheckedAt: Long? = null,

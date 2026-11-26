@@ -3,41 +3,43 @@ package com.ridmark.keypulse.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * KeyPulse Material 3 color palette — modern, readable, professional.
+ * KeyPulse color palette — compact dark theme per openrouter_key_monitor_app_spec.md.
+ * Фон экрана: #0b0c10 (почти чёрный)
  */
 object Color {
-    // Brand
-    val primary: Color = Color(0xFF6366F1)      // indigo-500
+    // Surface / background
+    val background: Color = Color(0xFF0B0C10)   // экран
+    val surface: Color = Color(0xFF111318)      // карточки, панели
+    val surfaceVariant: Color = Color(0xFF22262E) // границы
+    val outline: Color = Color(0xFF333A45)      // разделители
+
+    // Text
+    val onSurface: Color = Color(0xFFE8EAED)    // основной текст
+    val onSurfaceVariant: Color = Color(0xFF94A3B8) // вторичный / подсказки
+
+    // Accent
+    val primary: Color = Color(0xFF3B82F6)      // синий акцент
     val onPrimary: Color = Color(0xFFFFFFFF)
-    val primaryContainer: Color = Color(0xFFE0E7FF)
-    val onPrimaryContainer: Color = Color(0xFF1E1E4A)
 
-    // Secondary
-    val secondary: Color = Color(0xFF818CF8)   // indigo-400
-    val onSecondary: Color = Color(0xFFFFFFFF)
-    val secondaryContainer: Color = Color(0xFF4338CA)
-    val onSecondaryContainer: Color = Color(0xFFFFFFFF)
+    // Semantic
+    val success: Color = Color(0xFF10B981)      // активные / успех
+    val error: Color = Color(0xFFDC2626)        // удаление / неактивные / ошибка
+    val warning: Color = Color(0xFFF59E0B)      // дубликаты / предупреждение
 
-    // Background / surface
-    val background: Color = Color(0xFF0F172A)  // slate-900
-    val onBackground: Color = Color(0xFFF1F5F9) // slate-100
-    val surface: Color = Color(0xFF1E293B)     // slate-800
-    val onSurface: Color = Color(0xFFF8FAFC)   // slate-50
-    val surfaceVariant: Color = Color(0xFF334155) // slate-700
-    val onSurfaceVariant: Color = Color(0xFFCBD5E1) // slate-300
+    // Quota progress
+    val quotaGood: Color = Color(0xFF10B981)    // >50%
+    val quotaWarning: Color = Color(0xFFF59E0B) // 20-50%
+    val quotaCritical: Color = Color(0xFFDC2626)// <20%
+    val quotaUnknown: Color = Color(0xFF333A45) // безлимит
 
-    // Quota states
-    val quotaGood: Color = Color(0xFF22C55E)   // green-500
-    val quotaWarning: Color = Color(0xFFEAB308) // yellow-500
-    val quotaCritical: Color = Color(0xFFEF4444) // red-500
+    // Balance
+    val balancePositive: Color = Color(0xFF6EE7B7)
+    val balanceNegative: Color = Color(0xFFFCA5A5)
 
-    // Error
-    val error: Color = Color(0xFFF87171)       // red-400
-    val onError: Color = Color(0xFFFFFFFF)
-
-    // Outline / divider
-    val outline: Color = Color(0xFF475569)     // slate-600
-    val inverseSurface: Color = Color(0xFFF1F5F9)
-    val inverseOnSurface: Color = Color(0xFF0F172A)
-    val inversePrimary: Color = Color(0xFF818CF8)
+    // Status badges (per spec)
+    val statusActive: Color = Color(0xFF064E3B)
+    val statusInactive: Color = Color(0xFF7F1D1D)
+    val statusRateLimited: Color = Color(0xFF713F12)
+    val statusNetworkError: Color = Color(0xFF45412B)
+    val statusUnknown: Color = Color(0xFF22262E)
 }

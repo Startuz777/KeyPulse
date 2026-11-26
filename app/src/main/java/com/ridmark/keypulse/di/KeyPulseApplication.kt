@@ -2,7 +2,9 @@ package com.ridmark.keypulse.di
 
 import android.app.Application
 import android.util.Log
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
@@ -25,7 +27,11 @@ class KeyPulseApplication : Application() {
 
     private fun scheduleQuotaCheck() {
         try {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
             val request = PeriodicWorkRequestBuilder<QuotaCheckWorker>(15, TimeUnit.MINUTES)
+                .setConstraints(constraints)
                 .build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork(
                 "quota-check",

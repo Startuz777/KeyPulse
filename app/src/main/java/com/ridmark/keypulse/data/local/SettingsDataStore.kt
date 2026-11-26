@@ -15,7 +15,7 @@ private val Context.keypulseStore: DataStore<Preferences> by preferencesDataStor
 
 private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
 private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
-private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
+private val KEY_MONITORING = booleanPreferencesKey("monitoring_enabled")
 
 object SettingsDataStore {
     private var storeRef: DataStore<Preferences>? = null
@@ -27,19 +27,24 @@ object SettingsDataStore {
     private val dataStore: DataStore<Preferences>
         get() = storeRef ?: error("SettingsDataStore not initialized — call init(context) first")
 
+    /** Интервал проверки в минутах (15, 30, 60, 180, 360). */
     val intervalMinutes: Flow<Long> by lazy { dataStore.data.map { it[KEY_INTERVAL] ?: 15L } }
+
+    /** Порог уведомлений в процентах (5..50, по умолчанию 20). */
     val thresholdPercent: Flow<Int> by lazy { dataStore.data.map { it[KEY_THRESHOLD] ?: 20 } }
-    val notificationsEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_NOTIFICATIONS] ?: true } }
+
+    /** Фоновый мониторинг включён/выключен. */
+    val monitoringEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_MONITORING] ?: true } }
 
     suspend fun setIntervalMinutes(value: Long) {
-        dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(1L, 24 * 60L) }
+        dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(15L, 360L) }
     }
 
     suspend fun setThresholdPercent(value: Int) {
-        dataStore.edit { it[KEY_THRESHOLD] = value.coerceIn(1, 100) }
+        dataStore.edit { it[KEY_THRESHOLD] = value.coerceIn(5, 50) }
     }
 
-    suspend fun setNotificationsEnabled(value: Boolean) {
-        dataStore.edit { it[KEY_NOTIFICATIONS] = value }
+    suspend fun setMonitoringEnabled(value: Boolean) {
+        dataStore.edit { it[KEY_MONITORING] = value }
     }
 }

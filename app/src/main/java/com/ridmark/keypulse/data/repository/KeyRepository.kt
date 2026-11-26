@@ -61,6 +61,9 @@ class KeyRepository(
             isFreeTier = info.isFreeTier,
             rateLimitRequests = info.rateLimitRequests,
             rateLimitInterval = info.rateLimitInterval,
+            freeDailyUsed = info.freeDailyUsed,
+            freeDailyLimit = info.freeDailyLimit,
+            freeDailyRemaining = info.freeDailyRemaining,
             lastCheckedAt = info.lastCheckedAt ?: System.currentTimeMillis(),
             lastError = info.lastError
         )
