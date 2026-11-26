@@ -1,26 +1,31 @@
 package com.ridmark.keypulse.data.local
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+
+private val Context.keypulseStore: DataStore<Preferences> by preferencesDataStore(name = "keypulse_settings")
 
 private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
 private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
 private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
 
 object SettingsDataStore {
-    private lateinit var store: androidx.datastore.preferences.core.DataStore<androidx.datastore.preferences.core.Preferences>
+    private var storeRef: DataStore<Preferences>? = null
 
     fun init(context: Context) {
-        store = context.preferencesDataStore(name = "keypulse_settings")
+        storeRef = context.keypulseStore
     }
 
-    private val dataStore get() = store
+    private val dataStore: DataStore<Preferences>
+        get() = storeRef ?: error("SettingsDataStore not initialized — call init(context) first")
 
     val intervalMinutes: Flow<Long> by lazy { dataStore.data.map { it[KEY_INTERVAL] ?: 15L } }
     val thresholdPercent: Flow<Int> by lazy { dataStore.data.map { it[KEY_THRESHOLD] ?: 20 } }
