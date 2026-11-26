@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.data.remote.OpenRouterApiClient
@@ -37,6 +36,6 @@ class QuotaCheckWorker(
                 lastError = info.lastError
             )
         }
-        return Worker.Result.success()
+        Worker.Result.success()
     }
 }
