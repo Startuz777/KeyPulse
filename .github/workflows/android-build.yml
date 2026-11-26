@@ -40,11 +40,11 @@ jobs:
           packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
           cache-key: ${{ runner.os }}-android
 
-      - name: Grant execute permission to gradlew
-        run: chmod +x ./gradlew
-
       - name: Generate Gradle wrapper
         run: ./gradlew wrapper --distribution-type bin
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x ./gradlew
 
       - name: Decode Keystore (only if secrets exist)
         if: env.KEYSTORE_BASE64 != ''
