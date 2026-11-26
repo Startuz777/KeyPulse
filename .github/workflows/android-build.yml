@@ -43,13 +43,8 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
 
-      - name: Generate Gradle wrapper if missing
-        run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --distribution-type bin
-          else
-            echo "Gradle wrapper already present"
-          fi
+      - name: Generate Gradle wrapper
+        run: ./gradlew wrapper --distribution-type bin
 
       - name: Decode Keystore (only if secrets exist)
         if: env.KEYSTORE_BASE64 != ''
