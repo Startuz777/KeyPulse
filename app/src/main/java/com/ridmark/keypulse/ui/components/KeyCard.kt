@@ -2,17 +2,12 @@ package com.ridmark.keypulse.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 
-/**
- * Single key card displayed in the DashboardScreen list.
- *
- * Shows label, masked key, and actions.
- */
 @Composable
 fun KeyCard(
     keyEntity: ApiKeyEntity?,
@@ -24,7 +19,7 @@ fun KeyCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = 4.dp
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

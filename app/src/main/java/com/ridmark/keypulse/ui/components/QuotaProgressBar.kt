@@ -11,9 +11,9 @@ fun QuotaProgressBar(
     modifier: Modifier = Modifier
 ) {
     val color = when {
-        remainingPercent > 50 -> Color(0xFF4CAF50) // Green
-        remainingPercent in 20..50 -> Color(0xFFFFC107) // Amber
-        else -> Color(0xFFF44336) // Red
+        remainingPercent > 50 -> Color(0xFF4CAF50)
+        remainingPercent in 20..50 -> Color(0xFFFFC107)
+        else -> Color(0xFFF44336)
     }
 
     LinearProgressIndicator(
