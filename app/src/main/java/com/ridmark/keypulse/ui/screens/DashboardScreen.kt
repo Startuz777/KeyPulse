@@ -35,8 +35,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,13 +72,13 @@ fun DashboardScreen(
     LaunchedEffect(lastRefreshMessage) {
         if (lastRefreshMessage.isNotBlank()) {
             toast = lastRefreshMessage
-            viewModel.clearLastMessage()
+            viewModel.clearRefreshMessage()
         }
     }
     LaunchedEffect(lastRefreshMessage) {
         if (lastRefreshMessage.isNotBlank()) {
             toast = lastRefreshMessage
-            viewModel.clearLastMessage()
+            viewModel.clearRefreshMessage()
         }
     }
 
