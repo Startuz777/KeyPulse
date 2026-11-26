@@ -31,7 +31,7 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyCard
 import com.ridmark.keypulse.ui.components.ResetCountdownBanner
 
-@OptIn(experimentalMaterial3Api = true)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
     val keys by viewModel.keys.collectAsState()
