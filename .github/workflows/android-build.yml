@@ -16,7 +16,6 @@ jobs:
     timeout-minutes: 60
 
     env:
-      # Keystore secrets (set via GitHub Settings → Secrets)
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -43,6 +42,14 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
 
+      - name: Generate Gradle wrapper if missing
+        run: |
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --distribution-type bin
+          else
+            echo "Gradle wrapper already present"
+          fi
+
       - name: Decode Keystore (only if secrets exist)
         if: env.KEYSTORE_BASE64 != ''
         run: |
@@ -52,9 +59,6 @@ jobs:
       - name: Build Release APK
         run: |
           ./gradlew assembleRelease --no-daemon --stacktrace
-
-      - name: Verify APK exists and size > 1MB
-        run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK_PATH" ]; then
             echo "ERROR: APK not found at $APK_PATH"
