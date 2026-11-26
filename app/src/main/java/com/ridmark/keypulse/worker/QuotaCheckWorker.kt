@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
-import androidx.work.Constraints
-import androidx.work.NetworkType
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.remote.OpenRouterApiClient
 import com.ridmark.keypulse.data.repository.KeyRepository
@@ -42,7 +40,3 @@ class QuotaCheckWorker(
         ListenableWorker.Result.success()
     }
 }
-
-val QuotaCheckWorker.constraints: Constraints = Constraints.Builder()
-    .setRequiredNetworkType(NetworkType.CONNECTED)
-    .build()
