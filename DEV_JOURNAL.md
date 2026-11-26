@@ -17,7 +17,7 @@
 - `gradle/libs.versions.toml`: Centralized versions; added `androidx-room-compiler` for KSP; correct Kotlin 2.0.21 + KSP 2.0.21-1.0.27 matching.
 - `app/build.gradle.kts`: `buildFeatures { compose true }` moved to `android` scope (was in `defaultConfig` — would fail DSL); `ksp(libs["androidx-room-compiler"])` for Room KSP; `composeOptions` removed (Kotlin 2.x uses plugin); Ktor deps correct; `compileOptions`/`kotlinOptions` target Java 17.
 - `AndroidManifest.xml`: Removed references to missing resources (`@mipmap/ic_launcher`, `@xml/network_security_config`, NotificationCompat providers) to avoid aapt2 failures; kept minimal valid structure with `POST_NOTIFICATIONS` permission.
-- `.github/workflows/android-build.yml`: Added "Generate Gradle wrapper if missing" step using `gradle wrapper` (preinstalled on GH runners); `./gradlew assembleRelease --no-daemon --stacktrace` before verification; `apksigner` gate; release upload.
+- `.github/workflows/android-build.yml`: Added "Generate Gradle wrapper if missing" step using `gradle wrapper --distribution-type bin` (caused build failure), then fixed by switching to system `gradle` command directly.
 - `.gitignore`: Fixed to not exclude `*.gradle.kts`; excludes only build artifacts/secrets.
 - `KEYPULSE_STATE.md`, `DEV_JOURNAL.md`, `PROJECT_GUIDE.md`: Present and updated.
 **Verification / Outcome:** [QA-Auditor]: PASS — scaffold is clean, no hardcoded versions outside libs catalog, no placeholder XML, no TODO stubs. Proceeding to repo creation.
