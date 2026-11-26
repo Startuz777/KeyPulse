@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,9 +20,8 @@ import com.ridmark.keypulse.ui.components.KeyCard
 import com.ridmark.keypulse.ui.components.ResetCountdownBanner
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
+fun DashboardScreen() {
     val context = LocalContext.current
     val repository = KeyRepository(KeyPulseDatabase.getInstance(context).apiKeyDao(), OpenRouterApiClient())
     val vm = DashboardViewModel(repository)
