@@ -1,28 +1,17 @@
 package com.ridmark.keypulse.data.remote
 
-import com.ridmark.keypulse.data.local.ApiKeyEntity
-import io.ktor.client.*
-import io.ktor.client.engine.okhttp.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.plugins.timeout.*
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.runBlocking
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
-import java.time.Instant
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * OpenRouter API client for fetching key quota metadata.
@@ -43,29 +32,27 @@ class OpenRouterApiClient {
                 coerceInputValues = true
             })
         }
-        // Configure timeouts
-        timeout {
-            requestTimeoutMillis = 15000L
-            connectTimeoutMillis = 15000L
-            socketTimeoutMillis = 15000L
+        install(HttpTimeout) {
+            requestTimeoutMillis = 15000
+            connectTimeoutMillis = 15000
+            socketTimeoutMillis = 15000
         }
     }
 
     suspend fun getKeyInfo(apiKey: String): OpenRouterKeyInfo {
         return try {
-            val response = client.get("https://openrouter.ai/api/v1/auth/key") {
+            val response: OpenRouterKeyResponse = client.get("https://openrouter.ai/api/v1/auth/key") {
                 header("Authorization", "Bearer ${apiKey.trim()}")
-            }
-            val parsed = response.body<OpenRouterKeyResponse>()
-            val data = parsed.data
+            }.body()
+            val data = response.data
             OpenRouterKeyInfo(
                 label = data?.label,
                 usage = data?.usage,
                 limit = data?.limit,
-                limitRemaining = data?.limit_remaining,
-                isFreeTier = data?.is_free_tier ?: false,
-                rateLimitRequests = data?.rate_limit?.requests,
-                rateLimitInterval = data?.rate_limit?.interval,
+                limitRemaining = data?.limitRemaining,
+                isFreeTier = data?.isFreeTier ?: false,
+                rateLimitRequests = data?.rateLimit?.requests,
+                rateLimitInterval = data?.rateLimit?.interval,
                 lastCheckedAt = System.currentTimeMillis(),
                 lastError = null
             )

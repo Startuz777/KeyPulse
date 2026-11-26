@@ -1,9 +1,8 @@
 package com.ridmark.keypulse.data.local
 
 import android.content.Context
-import androidx.datastore.preferences.core.DataStore
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.PreferencesKeys
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -37,7 +36,7 @@ class SettingsDataStore private constructor(private val dataStore: DataStore<Pre
     private val KEY_LOW_QUOTA_THRESHOLD = intPreferencesKey("low_quota_alert_threshold_percent")
     private val KEY_NOTIFY_PERMISSION_REQUESTED = booleanPreferencesKey("notify_permission_requested")
 
-    val settingsFlow: Flow<Preferences> = dataStore.data
+    val settingsFlow = dataStore.data
 
     suspend fun setBackgroundMonitoring(enabled: Boolean) = dataStore.edit { prefs ->
         prefs[KEY_BACKGROUND_MONITORING] = enabled
