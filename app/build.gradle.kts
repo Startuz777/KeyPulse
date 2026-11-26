@@ -33,7 +33,7 @@ android {
         jvmTarget = "17"
     }
 
-    // Room schema export via KSP
+    // Room schema export via KSP (must match Kotlin version exactly)
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
@@ -53,8 +53,9 @@ dependencies {
     implementation(libs["androidx-compose-material-icons-extended"])
 
     // Room + KSP
-    ksp(libs["androidx-room-runtime"])
-    ksp(libs["androidx-room-ktx"])
+    implementation(libs["androidx-room-runtime"])
+    implementation(libs["androidx-room-ktx"])
+    ksp(libs["androidx-room-compiler"])
 
     // DataStore Preferences
     implementation(libs["androidx-datastore-preferences"])

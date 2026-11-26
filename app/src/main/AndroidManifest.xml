@@ -1,31 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Required for POST_NOTIFICATIONS runtime permission on Android 13+ -->
-    <provider
-        android:name="androidx.core.app.NotificationCompatSideChannelReceiver"
-        android:exported="false">
-        <intent-filter android:priority="2147483647">
-            <action android:name="androidx.core.app.NOTIFICATION_COMPAT_SIDECHANNEL" />
-        </intent-filter>
-    </provider>
-
-    <!-- Required for POST_NOTIFICATIONS permission on Android 13+ -->
-    <provider
-        android:name="androidx.core.app.NotificationCompatSideChannelService"
-        android:exported="false"
-        android:permission="android.permission.BIND_NOTIFICATION_SIDE_CHANNEL">
-        <intent-filter android:priority="2147483647">
-            <action android:name="androidx.core.app.NOTIFICATION_COMPAT_SIDECHANNEL_SERVICE" />
-        </intent-filter>
-    </provider>
-
     <application
         android:name=".di.KeyPulseApplication"
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
         android:label="KeyPulse"
-        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
@@ -42,9 +21,6 @@
     <!-- Core permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <!-- Permission for Android 13+ notifications (runtime) -->
-    <permission android:name="com.ridmark.keypulse.permission.POST_NOTIFICATIONS"
-        android:protectionLevel="normal" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 </manifest>
