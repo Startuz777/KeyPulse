@@ -155,7 +155,7 @@ fun KeyRow(
                 )
                 Text(
                     text = quotaSubLabel(key),
-                    style = MaterialTheme.typography.caption,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )

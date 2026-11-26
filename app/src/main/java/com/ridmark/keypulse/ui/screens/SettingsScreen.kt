@@ -40,7 +40,7 @@ fun SettingsScreen(
 ) {
     val interval by viewModel.intervalMinutes.collectAsState()
     val threshold by viewModel.thresholdPercent.collectAsState()
-    val monitoring by viewModel.notificationsEnabled.collectAsState()
+    val monitoring by viewModel.monitoringEnabled.collectAsState()
 
     var intervalExpanded by remember { mutableStateOf(false) }
 
@@ -121,7 +121,7 @@ fun SettingsScreen(
             }
             Switch(
                 checked = monitoring,
-                onCheckedChange = viewModel::setNotificationsEnabled
+                onCheckedChange = viewModel::setMonitoringEnabled
             )
         }
 
