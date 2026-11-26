@@ -1,76 +1,60 @@
 package com.ridmark.keypulse.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ridmark.keypulse.data.local.ApiKeyEntity
+import com.ridmark.keypulse.data.local.KeyPulseDatabase
+import com.ridmark.keypulse.data.remote.OpenRouterApiClient
+import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyCard
 import com.ridmark.keypulse.ui.components.ResetCountdownBanner
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
-    val keys by viewModel.keys.collectAsState()
+    val context = LocalContext.current
+    val repository = KeyRepository(KeyPulseDatabase.getInstance(context).apiKeyDao(), OpenRouterApiClient())
+    val vm = DashboardViewModel(repository)
+    val keys by vm.keys.collectAsState()
+
     var showDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("KeyPulse", fontSize = 20.sp) })
+            TopAppBar(title = { Text("KeyPulse") })
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showDialog = true }) {
-                Text("+", fontSize = 24.sp)
+                Text("+")
             }
         }
-    ) { paddingValues ->
+    ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            modifier = Modifier.fillMaxSize().padding(padding),
             horizontalAlignment = Alignment.Start
         ) {
             ResetCountdownBanner()
             if (keys.isEmpty()) {
-                Text(
-                    "No saved keys. Press + to add.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp)
-                )
+                Text("Нет ключей. Нажмите + чтобы добавить.", style = MaterialTheme.typography.bodyMedium, fontSize = 16.sp, modifier = Modifier.padding(16.dp))
             } else {
-                LazyColumn(
-                    state = rememberLazyListState(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(8.dp)
-                ) {
-                    items(keys, key = { it.id ?: it.apiKey }) { key ->
+                LazyColumn(state = rememberLazyListState()) {
+                    items(keys, key = { it.id }) { key ->
                         KeyCard(
                             key = key,
-                            onRefresh = { viewModel.refreshAll() },
+                            onRefresh = { vm.refreshAll() },
                             onEdit = { editingKey = key; showDialog = true },
-                            onDelete = { viewModel.deleteKey(key) }
+                            onDelete = { vm.deleteKey(key) }
                         )
                     }
                 }
@@ -83,10 +67,11 @@ fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
             keyToEdit = editingKey,
             onDismiss = { showDialog = false; editingKey = null },
             onSave = { apiKey, label ->
-                viewModel.saveKey(apiKey, label)
-                showDialog = false
-                editingKey = null
+                vm.saveKey(apiKey, label)
+                showDialog = false; editingKey = null
             }
         )
     }
 }
+EOF
+echo OK
