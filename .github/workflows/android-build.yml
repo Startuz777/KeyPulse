@@ -114,6 +114,8 @@ jobs:
           fi
 
       - name: Download APK to runner (for potential further use)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release download "v1.0.0" --pattern "*.apk" --dir /tmp --clobber
           ls -lh /tmp/*.apk
