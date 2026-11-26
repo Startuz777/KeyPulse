@@ -37,6 +37,7 @@ jobs:
         with:
           api-level: 35
           build-tools-version: '35.0.0'
+          packages: "platforms;android-35 build-tools;35.0.0 platform-tools"
           cache-key: ${{ runner.os }}-android
 
       - name: Grant execute permission to gradlew
