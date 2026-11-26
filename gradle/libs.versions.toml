@@ -2,18 +2,8 @@
 agp = "8.7.2"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.27"
-compileSdk = 35
-targetSdk = 35
-minSdk = 26
-composeBom = "2024.10.01"
 ktor = "3.0.1"
-kotlinxSerializationJson = "1.7.3"
 room = "2.6.1"
-datastore = "1.1.1"
-workManager = "2.10.0"
-lifecycle = "2.8.7"
-navigationCompose = "2.8.3"
-timber = "5.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.13.1" }
