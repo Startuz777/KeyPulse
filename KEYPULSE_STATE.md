@@ -1,24 +1,19 @@
 # KEYPULSE_STATE.md — Operational Tracker
 
-## Current Stage: Stage 1 ✅ COMPLETE
-**Active Role:** [Architect] → next: [Builder]
+## Current Stage: Stage 4 (UI layer — partially done, needs full implementation)
+**Active Role:** [Builder]
 **Task Checklist:**
-- [x] Initialize project folder `/root/KeyPulse`
-- [x] Create `gradle/libs.versions.toml` (centralized versions, Kotlin 2.0.21 + KSP 2.0.21-1.0.27, room-compiler)
-- [x] Create root `build.gradle.kts` (plugins only, no android config)
-- [x] Create `app/build.gradle.kts` (compose in buildFeatures, room ksp, Ktor, correct deps)
-- [x] Create `AndroidManifest.xml` (minimal valid, KeyPulseApplication, permissions)
-- [x] Create `.gitignore` (correct, no gradle kts exclusion)
-- [x] Create `proguard-rules.pro` (serialization, Ktor, Room, coroutines)
-- [x] Create `KEYPULSE_STATE.md`, `DEV_JOURNAL.md`, `PROJECT_GUIDE.md`
-- [x] Create `.github/workflows/android-build.yml` (wrapper bootstrap, assembleRelease, apksigner gate, release)
-- [x] Create `gradle/wrapper/gradle-wrapper.properties` (distributionUrl gradle-8.7-bin.zip)
-- [x] Create private GitHub repo `Startuz777/KeyPulse`
-- [x] Verify GitHub token (done) ✓
-- [x] [QA-Auditor]: PASS for scaffold logged in DEV_JOURNAL.md
+- [x] Stage 1 scaffold + private repo + CI workflow
+- [x] Stage 2 data layer (Room entity, DAO, database, DataStore, repository)
+- [x] Stage 3 network layer (Ktor OpenRouter client)
+- [x] Stage 4 partial: Material3 theme (Color.kt, Type.kt, Theme.kt), KeyCard skeleton
+- [ ] Stage 4 rest: DashboardScreen + ViewModel, SettingsScreen + ViewModel, AddEditKeyDialog, QuotaProgressBar, ResetCountdownBanner
+- [ ] Stage 5: Worker + NotificationHelper
+- [ ] Stage 6: Full QA audit + CI build verification
+- [ ] Stage 7: Release v1.0.0 + APK download to device
 
-## Latest Commit SHA: 07a0108
-## GitHub Actions run_id & status: (pending first push-triggered CI)
+## Latest Commit SHA: 09e0059
+## GitHub Actions run_id & status: (pending)
 
 ### Next Action:
-[ ] Stage 2 — Local Persistence & DI: `AppContainer`, `KeyPulseApplication`, Room entities/DAO/DB, `SettingsDataStore`, `KeyRepository`
+[ ] Implement remaining Stage 4 files, then push and let CI verify (local gradle cannot run in this sandbox — PaX prevents JVM; build is cloud-only per spec §7).
