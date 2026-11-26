@@ -106,11 +106,12 @@ fun SettingsScreen(
 
             Spacer(Modifier.padding(vertical = 16.dp))
 
+            val statusText = if (notifications) "вкл" else "выкл"
             Text(
                 text = "Текущие:
 Интервал: $interval мин
 Порог: $threshold%
-Уведомления: ${if (notifications) "вкл" else "выкл"}",
+Уведомления: $statusText",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
