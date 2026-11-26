@@ -63,18 +63,19 @@ jobs:
             exit 1
           fi
           echo "APK verified: $APK_PATH ($SIZE bytes)"
+          echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
 
       - name: Verify APK signature with apksigner
         if: env.KEYSTORE_BASE64 != ''
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-          "$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify --verbose --print-certs ${{ env.APK_PATH }}
 
       - name: Upload Release APK as artifact
         uses: actions/upload-artifact@v4
         with:
           name: KeyPulse-v1.0.0-release
-          path: app/build/outputs/apk/release/app-release.apk
+          path: ${{ env.APK_PATH }}
           retention-days: 30
 
       - name: Create/Update GitHub Release
@@ -84,7 +85,7 @@ jobs:
         run: |
           VERSION="1.0.0"
           TAG="v${VERSION}"
-          APK_FILE="app/build/outputs/apk/release/app-release.apk"
+          APK_FILE="${{ env.APK_PATH }}"
           RELEASE_NAME="KeyPulse v${VERSION}"
           RELEASE_NOTES="KeyPulse v${VERSION} - Native OpenRouter API Key Monitor. Features: Add/edit/delete keys, display quotas, masked key toggle + copy, 00:00 UTC countdown, manual refresh, WorkManager periodic check, Android 13+ POST_NOTIFICATIONS, settings."
           if gh release view "${TAG}" 2>/dev/null; then
