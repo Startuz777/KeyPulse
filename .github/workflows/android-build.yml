@@ -41,7 +41,7 @@ jobs:
           cache-key: ${{ runner.os }}-android
 
       - name: Generate Gradle wrapper
-        run: ./gradlew wrapper --distribution-type bin
+        run: gradle wrapper --distribution-type bin
 
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
