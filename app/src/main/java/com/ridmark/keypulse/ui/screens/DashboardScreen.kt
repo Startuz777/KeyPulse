@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.remote.OpenRouterApiClient
@@ -18,13 +17,12 @@ import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyCard
 import com.ridmark.keypulse.ui.components.ResetCountdownBanner
-import kotlinx.coroutines.launch
 
 @Composable
 fun DashboardScreen() {
     val context = LocalContext.current
     val repository = KeyRepository(KeyPulseDatabase.getInstance(context).apiKeyDao(), OpenRouterApiClient())
-    val vm = DashboardViewModel(repository)
+    val vm = remember { DashboardViewModel(repository) }
     val keys by vm.keys.collectAsState()
 
     var showDialog by remember { mutableStateOf(false) }
@@ -73,5 +71,3 @@ fun DashboardScreen() {
         )
     }
 }
-EOF
-echo OK
