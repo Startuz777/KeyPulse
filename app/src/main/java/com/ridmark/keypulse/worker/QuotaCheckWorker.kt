@@ -2,7 +2,7 @@ package com.ridmark.keypulse.worker
 
 import android.content.Context
 import androidx.work.CoroutineWorker
-import androidx.work.Worker
+import androidx.work.Result
 import androidx.work.WorkerParameters
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.repository.KeyRepository
@@ -20,7 +20,7 @@ class QuotaCheckWorker(
     )
     private val apiClient = OpenRouterApiClient()
 
-    override suspend fun doWork(): Worker.Result = withContext(Dispatchers.IO) {
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val keys = repository.getAllKeys()
         keys.forEach { key ->
             val info = apiClient.getKeyInfo(key.apiKey)
@@ -36,6 +36,6 @@ class QuotaCheckWorker(
                 lastError = info.lastError
             )
         }
-        Worker.Result.success()
+        Result.success()
     }
 }
