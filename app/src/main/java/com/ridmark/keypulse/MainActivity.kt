@@ -1,0 +1,19 @@
+package com.ridmark.keypulse
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import com.ridmark.keypulse.ui.screens.DashboardScreen
+import com.ridmark.keypulse.ui.theme.KeyPulseTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            KeyPulseTheme {
+                DashboardScreen()
+            }
+        }
+    }
+}

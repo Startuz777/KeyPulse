@@ -1,16 +1,13 @@
 package com.ridmark.keypulse.di
 
+import android.content.Context
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.local.SettingsDataStore
+import com.ridmark.keypulse.data.remote.OpenRouterApiClient
 import com.ridmark.keypulse.data.repository.KeyRepository
 
-/**
- * Manual dependency injection container for KeyPulse.
- * No Hilt/Dagger/Koin — dependencies are wired here and initialized
- * from [KeyPulseApplication.onCreate] after super.onCreate().
- */
-class AppContainer {
-    lateinit var database: KeyPulseDatabase
-    lateinit var repository: KeyRepository
-    lateinit var preferences: SettingsDataStore
+class AppContainer(context: Context) {
+    val apiClient = OpenRouterApiClient()
+    val repository = KeyRepository(KeyPulseDatabase.getInstance(context).apiKeyDao(), apiClient)
+    val preferences = SettingsDataStore
 }

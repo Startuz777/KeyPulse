@@ -1,47 +1,94 @@
-package com.ridmark.keypulse
+package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ridmark.keypulse.data.local.ApiKeyEntity
+import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyCard
-import com.ridmark.keypulse.ui.screens.DashboardViewModel
+import com.ridmark.keypulse.ui.components.ResetCountdownBanner
 
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "KeyPulse",
-            style = MaterialTheme.typography.headlineLarge,
-            color = Color.White
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        LazyColumn(modifier = Modifier.padding(16.dp)) {
-            items(viewModel.keyList.value ?: emptyList()) { keyEntity ->
-                KeyCard(
-                    keyEntity = keyEntity,
-                    onRefresh = { viewModel.refreshKey() },
-                    onEdit = { viewModel.editKey(keyEntity) },
-                    onDelete = { viewModel.deleteKey(keyEntity) }
-                )
+    val keys by viewModel.keys.collectAsState()
+    var showDialog by remember { mutableStateOf(false) }
+    var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("KeyPulse", fontSize = 20.sp) })
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showDialog = true }) {
+                Text("+", fontSize = 24.sp)
             }
         }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            horizontalAlignment = Alignment.Start
+        ) {
+            ResetCountdownBanner()
+
+            if (keys.isEmpty()) {
+                Text(
+                    "Нет сохраненных ключей. Нажмите + чтобы добавить.",
+                    style = androidx.compose.material3.Typography().bodyMedium,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp)
+                )
+            } else {
+                LazyColumn(
+                    state = rememberLazyListState(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(8.dp)
+                ) {
+                    items(keys, key = { it.id ?: it.apiKey }) { key ->
+                        KeyCard(
+                            key = key,
+                            onRefresh = { viewModel.refreshAll() },
+                            onEdit = {
+                                editingKey = key
+                                showDialog = true
+                            },
+                            onDelete = { viewModel.deleteKey(key.id ?: -1) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDialog) {
+        AddEditKeyDialog(
+            keyToEdit = editingKey,
+            onDismiss = { showDialog = false; editingKey = null },
+            onSave = { apiKey, label ->
+                viewModel.saveKey(apiKey, label)
+                showDialog = false
+                editingKey = null
+            }
+        )
     }
 }

@@ -1,6 +1,5 @@
 package com.ridmark.keypulse.ui
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -8,7 +7,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 const val CHANNEL_ID = "keypulse_quota_alerts"
-const val NOTIFICATION_ID_BASE = 1000
+const val NOTIFICATION_ID = 1000
 
 object NotificationHelper {
     private var channelCreated = false
@@ -38,8 +37,7 @@ object NotificationHelper {
             setPriority(NotificationCompat.PRIORITY_DEFAULT)
             setAutoCancel(true)
         }.build()
-
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager?.notify(NOTIFICATION_ID_BASE, notification)
+        manager?.notify(NOTIFICATION_ID, notification)
     }
 }

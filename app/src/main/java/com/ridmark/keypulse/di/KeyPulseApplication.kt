@@ -11,12 +11,9 @@ class KeyPulseApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-
-        container = AppContainer()
-        container.database = KeyPulseDatabase.getInstance(applicationContext)
-        container.repository = KeyRepository(container.database.apiKeyDao())
-        container.preferences = SettingsDataStore
-
+        container = AppContainer(this)
+        KeyPulseDatabase.getInstance(this)
+        SettingsDataStore // init if needed
         Log.d("KeyPulse", "KeyPulseApplication created — container initialized")
     }
 }

@@ -1,33 +1,33 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ridmark.keypulse.data.local.SettingsDataStore
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
-    MaterialTheme {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Настройки",
-                style = MaterialTheme.typography.headlineLarge,
-                color = Color.White
-            )
-            Spacer(modifier = Modifier.padding(top = 16.dp))
-        }
+fun SettingsScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp)
+    ) {
+        Text(
+            text = "Настройки",
+            style = MaterialTheme.typography.h6
+        )
+        Text(
+            text = "Интервал проверки: ${SettingsDataStore.intervalMinutes} мин"
+        )
+        Text(
+            text = "Порог уведомлений: ${SettingsDataStore.thresholdPercent}%"
+        )
+        Text(
+            text = "Уведомления: ${if (SettingsDataStore.notificationsEnabled) "Включены" else "Отключены"}"
+        )
     }
 }
