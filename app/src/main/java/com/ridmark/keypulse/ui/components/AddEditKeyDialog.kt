@@ -29,8 +29,14 @@ fun AddEditKeyDialog(
     onSave: (ApiKeyEntity) -> Unit,
     onCancel: () -> Unit
 ) {
-    var labelInput by remember { mutableStateOf(existingKey?.label ?: "") }
-    var apiKeyInput by remember { mutableStateOf(existingKey?.apiKey ?: "") }
+    val labelState = remember { mutableStateOf(existingKey?.label ?: "") }
+    val apiKeyState = remember { mutableStateOf(existingKey?.apiKey ?: "") }
+    var labelInput: String
+        get() = labelState.value
+        set(value) { labelState.value = value }
+    var apiKeyInput: String
+        get() = apiKeyState.value
+        set(value) { apiKeyState.value = value }
 
     AlertDialog(
         onDismissRequest = onCancel,

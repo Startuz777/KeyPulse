@@ -17,15 +17,18 @@ import java.time.ZonedDateTime
  */
 @Composable
 fun ResetCountdownBanner() {
-    var remainingSeconds by remember { mutableStateOf(0L) }
+    val remainingState = remember { mutableStateOf(0L) }
+    var remainingSeconds: Int
+        get() = remainingState.value
+        set(value) { remainingState.value = value }
 
     val now = ZonedDateTime.now(ZoneOffset.UTC)
     val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC)
     val duration = Duration.between(now.toInstant(), nextMidnight.toInstant())
-    remainingSeconds = duration.seconds
+    remainingSeconds = duration.seconds.toInt()
 
     Text(
-        text = "Сброс через ${formatDuration(remainingSeconds.toInt())}",
+        text = "Сброс через ${formatDuration(remainingSeconds)}",
         modifier = Modifier.fillMaxWidth(),
         style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
     )
