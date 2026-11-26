@@ -108,13 +108,9 @@ fun SettingsScreen(
 
             val statusText = if (notifications) "вкл" else "выкл"
             Text(
-                text = "Текущие:
-Интервал: $interval мин
-Порог: $threshold%
-Уведомления: $statusText",
+                text = "Текущие:\nИнтервал: $interval мин\nПорог: $threshold%\nУведомления: $statusText",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        )
     }
 }
