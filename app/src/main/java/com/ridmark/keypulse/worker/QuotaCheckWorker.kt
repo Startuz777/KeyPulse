@@ -2,7 +2,8 @@ package com.ridmark.keypulse.worker
 
 import android.content.Context
 import androidx.work.CoroutineWorker
-import androidx.work.Result
+import androidx.work.Worker
+import androidx.work.Worker.Result
 import androidx.work.WorkerParameters
 import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.repository.KeyRepository
