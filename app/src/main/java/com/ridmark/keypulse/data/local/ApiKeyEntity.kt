@@ -36,7 +36,7 @@ data class ApiKeyEntity(
     @ColumnInfo(name = "usage")
     var usage: Double? = null,
 
-    @ColumnInfo(name = "limit")
+    @ColumnInfo(name = "quota_limit")
     var limit: Double? = null,
 
     @ColumnInfo(name = "limit_remaining")

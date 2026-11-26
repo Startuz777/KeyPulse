@@ -40,7 +40,7 @@ interface ApiKeyDao {
     @Query("""
         UPDATE api_keys
         SET usage = :usage,
-            limit = :limit,
+            quota_limit = :quotaLimit,
             limit_remaining = :limitRemaining,
             is_free_tier = :isFreeTier,
             rate_limit_requests = :rateLimitRequests,
@@ -52,7 +52,7 @@ interface ApiKeyDao {
     suspend fun updateQuotaResult(
         id: Long,
         usage: Double?,
-        limit: Double?,
+        quotaLimit: Double?,
         limitRemaining: Double?,
         isFreeTier: Boolean,
         rateLimitRequests: Int?,

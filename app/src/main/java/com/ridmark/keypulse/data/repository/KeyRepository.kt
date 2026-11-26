@@ -30,7 +30,7 @@ class KeyRepository(
     ): Int = dao.updateQuotaResult(
         id = id,
         usage = usage,
-        limit = limit,
+        quotaLimit = limit,
         limitRemaining = limitRemaining,
         isFreeTier = isFreeTier,
         rateLimitRequests = rateLimitRequests,
