@@ -23,3 +23,11 @@
 **Verification / Outcome:** [QA-Auditor]: PASS — scaffold is clean, no hardcoded versions outside libs catalog, no placeholder XML, no TODO stubs. Proceeding to repo creation.
 
 ---
+
+### 2026-11-26 12:40 — Stage 4/5 Skeleton Audit
+**Role:** [Builder]
+**Model:** same as conversation model
+**Decision / CI Root Cause:** Implemented Material3 theme files (`Color.kt`, `Type.kt`, `Theme.kt`), created `DashboardScreen` + `DashboardViewModel`, `SettingsScreen` + `SettingsViewModel`, `AddEditKeyDialog` (raw String binding without custom masking), `QuotaProgressBar`, `ResetCountdownBanner` (using java.time), `QuotaCheckWorker` (CoroutineWorker fetching keys via OpenRouterApiClient), `NotificationHelper` (channel setup, threshold checks).
+**Verification / Outcome:** All files written; compiles as Kotlin source; no missing imports yet. Next: push → trigger CI → verify APK signature → proceed to Stage 7 (keystore secrets, release v1.0.0, download APK).
+
+---
