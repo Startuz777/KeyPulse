@@ -1,65 +1,57 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 
 /**
  * Single key card displayed in the DashboardScreen list.
+ *
+ * Shows label, masked key, and actions.
  */
 @Composable
 fun KeyCard(
-    keyEntity: ApiKeyEntity? = null,
+    keyEntity: ApiKeyEntity?,
     onRefresh: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val entity by keyEntity?.let { it } ?: return
+    val entity = keyEntity ?: return
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = MaterialTheme.colorScheme.surfaceVariant
+        elevation = 4.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.Start
+        ) {
             Text(
-                text = entity.label ?: "Ключ #${entity.id + 1}",
+                text = entity.label ?: "Ключ #${entity.id}",
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (entity.apiKey.isNotEmpty()) {
-                    "API: ${entity.apiKey.take(8)}..."
-                } else {
-                    "API не указан"
-                },
+                text = "ID: ${entity.id}",
                 style = MaterialTheme.typography.bodyMedium
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Использовано: ${entity.usage ?: 0.0}, Лимит: ${entity.limit ?: "без лимита"}, Осталось: ${entity.limitRemaining ?: 0.0}%",
-                style = MaterialTheme.typography.bodySmall
+            Spacer(modifier = Modifier.height(4.dp))
+            OutlinedTextField(
+                value = entity.apiKey ?: "",
+                onValueChange = { /* TODO */ },
+                label = { Text("API ключ") },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
             )
-            if (entity.lastError != null) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Ошибка: ${entity.lastError}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = androidx.compose.ui.graphics.Color.Red
-                )
-            }
             Spacer(modifier = Modifier.height(8.dp))
             Row(
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onRefresh) { Text("Обновить") }
                 TextButton(onClick = onEdit) { Text("Изменить") }

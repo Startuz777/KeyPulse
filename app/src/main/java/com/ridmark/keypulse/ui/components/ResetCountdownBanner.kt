@@ -1,23 +1,18 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TaggedTextStyle
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
-/**
- * Banner showing real-time countdown to daily 00:00 UTC reset.
- */
 @Composable
 fun ResetCountdownBanner() {
-    val remainingState = remember { mutableStateOf(0L) }
+    val remainingState = remember { MutableStateOf(0L) }
     var remainingSeconds: Int
         get() = remainingState.value
         set(value) { remainingState.value = value }
@@ -30,7 +25,7 @@ fun ResetCountdownBanner() {
     Text(
         text = "Сброс через ${formatDuration(remainingSeconds)}",
         modifier = Modifier.fillMaxWidth(),
-        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+        style = MaterialTheme.typography.bodyMedium
     )
 }
 
