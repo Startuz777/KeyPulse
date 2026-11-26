@@ -23,33 +23,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
-import com.ridmark.keypulse.data.local.KeyPulseDatabase
-import com.ridmark.keypulse.data.remote.OpenRouterApiClient
-import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyCard
 import com.ridmark.keypulse.ui.components.ResetCountdownBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardScreen() {
-    val context = LocalContext.current
-    val repository = KeyRepository(
-        KeyPulseDatabase.getInstance(context).apiKeyDao(),
-        OpenRouterApiClient()
-    )
-    val viewModel = remember { DashboardViewModel(repository) }
+fun DashboardScreen(viewModel: DashboardViewModel) {
     val keys by viewModel.keys.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("KeyPulse", fontSize = 20.sp) })
+            TopAppBar(
+                title = { Text("KeyPulse", fontSize = 20.sp) },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showDialog = true }) {
