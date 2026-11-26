@@ -15,7 +15,7 @@ class KeyPulseApplication : Application() {
         container = AppContainer()
         container.database = KeyPulseDatabase.getInstance(applicationContext)
         container.repository = KeyRepository(container.database.apiKeyDao())
-        container.preferences = SettingsDataStore(applicationContext)
+        container.preferences = SettingsDataStore
 
         Log.d("KeyPulse", "KeyPulseApplication created — container initialized")
     }
