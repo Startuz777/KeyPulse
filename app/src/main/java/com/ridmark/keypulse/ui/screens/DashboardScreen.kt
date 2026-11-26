@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -33,8 +34,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,12 +61,26 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit = {}
 ) {
     val keys by viewModel.keys.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val lastRefreshMessage by viewModel.lastRefreshMessage.collectAsState()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
     var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     var showAddDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(lastRefreshMessage) {
+        if (lastRefreshMessage.isNotBlank()) {
+            toast = lastRefreshMessage
+            viewModel.clearLastMessage()
+        }
+    }
+    LaunchedEffect(lastRefreshMessage) {
+        if (lastRefreshMessage.isNotBlank()) {
+            toast = lastRefreshMessage
+            viewModel.clearLastMessage()
+        }
+    }
 
     val activeCount = keys.count { it.lastError == null }
     val inactiveCount = keys.count { it.lastError != null }
@@ -91,8 +109,16 @@ fun DashboardScreen(
                     IconButton(onClick = { showAddDialog = true }) {
                         Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
                     }
-                    IconButton(onClick = { viewModel.refreshAll() }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Проверить ключи")
+                    if (isRefreshing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.onSurfaceVariant
+                        )
+                    } else {
+                        IconButton(onClick = { viewModel.refreshAll() }) {
+                            Icon(Icons.Filled.Refresh, contentDescription = "Проверить ключи")
+                        }
                     }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = "Настройки")

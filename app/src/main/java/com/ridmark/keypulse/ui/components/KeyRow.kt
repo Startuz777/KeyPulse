@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
 
@@ -199,8 +201,10 @@ private fun StatusBadge(text: String, color: UiColor) {
 @Composable
 private fun statusOf(key: ApiKeyEntity): Status = when {
     key.lastError != null -> Status("ошибка", Color.error)
-    key.isFreeTier -> Status("free", Color.success)
-    else -> Status("active", Color.success)
+    key.freeDailyRemaining != null && key.freeDailyLimit != null && key.freeDailyRemaining!! == 0L -> Status("лимит исчерпан", Color.quotaCritical)
+    key.limitRemaining != null && key.limitRemaining!! <= 0.0 -> Status("лимит исчерпан", Color.quotaCritical)
+    key.isFreeTier -> Status("free", Color.quotaGood)
+    else -> Status("активен", Color.quotaGood)
 }
 
 /** Доля остатка 0..1 для прогресс-бара, или -1 если неизвестно. */
@@ -228,11 +232,14 @@ private fun quotaLabel(key: ApiKeyEntity): String {
     return key.limitRemaining?.let { String.format("%.2f", it) } ?: "—"
 }
 
-/** Нижняя строка: "сутки" для запросов или "USD" для кредитов. */
-private fun quotaSubLabel(key: ApiKeyEntity): String =
-    if (key.freeDailyLimit != null && key.freeDailyLimit!! > 0) "в сутки"
-    else if (key.limitRemaining != null) "USD"
-    else "без лимита"
+/** Нижняя строка: "сутки" для запросов или "USD" для кредитов + время проверки. */
+private fun quotaSubLabel(key: ApiKeyEntity): String {
+    val timeStr = key.lastCheckedAt?.let { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: ""
+    val base = if (key.freeDailyLimit != null && key.freeDailyLimit!! > 0) "в сутки"
+        else if (key.limitRemaining != null) "USD"
+        else "без лимита"
+    return if (timeStr.isNotEmpty()) "$base, $timeStr" else base
+}
 
 private fun quotaColor(frac: Float): UiColor = when {
     frac > 0.5f -> Color.quotaGood
