@@ -4,13 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -51,11 +50,10 @@ fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
             horizontalAlignment = Alignment.Start
         ) {
             ResetCountdownBanner()
-
             if (keys.isEmpty()) {
                 Text(
-                    "Нет сохраненных ключей. Нажмите + чтобы добавить.",
-                    style = androidx.compose.material3.Typography().bodyMedium,
+                    "No saved keys. Press + to add.",
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 )
             } else {
@@ -68,11 +66,8 @@ fun DashboardScreen(viewModel: DashboardViewModel = viewModel()) {
                         KeyCard(
                             key = key,
                             onRefresh = { viewModel.refreshAll() },
-                            onEdit = {
-                                editingKey = key
-                                showDialog = true
-                            },
-                            onDelete = { viewModel.deleteKey(key.id ?: -1) }
+                            onEdit = { editingKey = key; showDialog = true },
+                            onDelete = { viewModel.deleteKey(key) }
                         )
                     }
                 }
