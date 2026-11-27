@@ -29,11 +29,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
 import com.ridmark.keypulse.ui.screens.SettingsViewModel
 import com.ridmark.keypulse.ui.theme.KeyPulseTheme
+
+
+
+
+
+class DashboardViewModelFactory(
+    private val repository: KeyRepository
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        @Suppress("UNCHECKED_CAST")
+        return if (modelClass.isAssignableFrom(DashboardViewModel::class.java)) {
+            DashboardViewModel(repository) as T
+        } else {
+            super.create(modelClass)
+        }
+    }
+}
 
 class MainActivity : ComponentActivity() {
 
