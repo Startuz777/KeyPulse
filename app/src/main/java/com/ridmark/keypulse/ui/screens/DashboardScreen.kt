@@ -136,30 +136,24 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FilterChip(
-                    label = "Все",
+                    label = "Все (${keys.size})",
                     selected = filter == "all",
-                    onClick = { filter = "all" },
-                    count = keys.size
+                    onClick = { filter = "all" }
                 )
                 FilterChip(
-                    label = "Актив.",
+                    label = "Актив. (${keys.count { it.lastError == null }})",
                     selected = filter == "active",
-                    onClick = { filter = "active" },
-                    count = keys.count { it.lastError == null }
+                    onClick = { filter = "active" }
                 )
                 FilterChip(
-                    label = "Лимит",
+                    label = "Лимит (${keys.count { it.freeDailyRemaining == 0L || (it.limitRemaining ?: 1.0) <= 0.0 }})",
                     selected = filter == "limit",
-                    onClick = { filter = "limit" },
-                    count = keys.count {
-                        it.freeDailyRemaining == 0L || (it.limitRemaining ?: 1.0) <= 0.0
-                    }
+                    onClick = { filter = "limit" }
                 )
                 FilterChip(
-                    label = "Ошибка",
+                    label = "Ошибка (${keys.count { it.lastError != null }})",
                     selected = filter == "error",
-                    onClick = { filter = "error" },
-                    count = keys.count { it.lastError != null }
+                    onClick = { filter = "error" }
                 )
             }
 
@@ -275,25 +269,24 @@ fun DashboardScreen(
 private fun FilterChip(
     label: String,
     selected: Boolean,
-    onClick: () -> Unit,
-    count: Int
+    onClick: () -> Unit
 ) {
     androidx.compose.material3.FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text("$label ($count)") },
+        label = { Text("$label") },
         modifier = Modifier.padding(end = 4.dp)
-    )
+    }
 }
 
 @Composable
 private fun MassActionsBar(
     selectedCount: Int,
     totalCount: Int,
-    onSelectAll: () -> void,
-    onClearAll: () -> void,
-    onRefreshSelected: () -> void,
-    onDeleteSelected: () -> void
+    onSelectAll: () -> Unit,
+    onClearAll: () -> Unit,
+    onRefreshSelected: () -> Unit,
+    onDeleteSelected: () -> Unit
 ) {
     Card(
         modifier = Modifier
