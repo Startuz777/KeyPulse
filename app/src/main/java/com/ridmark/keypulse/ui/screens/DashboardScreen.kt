@@ -1,28 +1,42 @@
 package com.ridmark.keypulse.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,90 +46,88 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
-import com.ridmark.keypulse.ui.theme.Color as KPColor
+import com.ridmark.keypulse.ui.theme.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
-    addRequest: Int = 0,
     onOpenSettings: () -> Unit = {}
 ) {
     val keys by viewModel.keys.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val lastRefreshMessage by viewModel.lastRefreshMessage.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
+    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
+    var toast by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(lastRefreshMessage) {
+        if (lastRefreshMessage.isNotBlank()) {
+            toast = lastRefreshMessage
+            viewModel.clearRefreshMessage()
+        }
+    }
+    LaunchedEffect(lastRefreshMessage) {
+        if (lastRefreshMessage.isNotBlank()) {
+            toast = lastRefreshMessage
+            viewModel.clearRefreshMessage()
+        }
+    }
+
+    val activeCount = keys.count { it.lastError == null }
+    val inactiveCount = keys.count { it.lastError != null }
+    val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
 
     val filtered = keys.filter { k ->
-        val matchesQuery = searchQuery.isBlank() ||
-            k.label.contains(searchQuery, ignoreCase = true) ||
-            k.apiKey.contains(searchQuery, ignoreCase = true)
+        val matchesQuery = query.isBlank() ||
+            k.label.contains(query, ignoreCase = true) ||
+            k.apiKey.contains(query, ignoreCase = true)
         val matchesFilter = when (filter) {
             "active" -> k.lastError == null
-            "limit" -> k.freeDailyRemaining == 0L || (k.limitRemaining ?: 1.0) <= 0.0
+            "inactive" -> k.lastError != null
             "error" -> k.lastError != null
+            "duplicates" -> keys.count { it.apiKey == k.apiKey } > 1
             else -> true
         }
         matchesQuery && matchesFilter
     }
 
-    var showAddDialog by remember { mutableStateOf(false) }
-    var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(lastRefreshMessage) {
-        val msg = lastRefreshMessage
-        if (msg != null && msg.isNotBlank()) {
-            toastMessage = msg
-            viewModel.clearRefreshMessage()
-        }
-    }
-
-    LaunchedEffect(toastMessage) {
-        if (toastMessage != null) {
-            kotlinx.coroutines.delay(3000)
-            toastMessage = null
-        }
-    }
-
-    LaunchedEffect(addRequest) {
-        if (addRequest > 0) {
-            showAddDialog = true
-        }
-    }
-
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        "KeyPulse",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 4.dp)
-                    )
-                },
+                title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
+                    IconButton(onClick = { showAddDialog = true }) {
+                        Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
+                    }
                     if (isRefreshing) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.onSurfaceVariant
                         )
                     } else {
-                        IconButton(onClick = { viewModel.refreshAllSequential() }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Обновить всё")
+                        IconButton(onClick = { viewModel.refreshAll() }) {
+                            Icon(Icons.Filled.Refresh, contentDescription = "Проверить ключи")
                         }
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Настройки")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = Color.onSurface,
+                    actionIconContentColor = Color.onSurfaceVariant
                 )
             )
         }
@@ -124,190 +136,94 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 8.dp)
+                .background(MaterialTheme.colorScheme.background)
         ) {
-            // Filter chips above search
+            SummaryBar(keys = keys, active = activeCount, inactive = inactiveCount)
+
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Поиск по метке или ключу…", fontSize = 13.sp) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                FilterChip(
-                    label = "Все (${keys.size})",
-                    selected = filter == "all",
-                    onClick = { filter = "all" }
-                )
-                FilterChip(
-                    label = "Актив. (${keys.count { it.lastError == null }})",
-                    selected = filter == "active",
-                    onClick = { filter = "active" }
-                )
-                FilterChip(
-                    label = "Лимит (${keys.count { it.freeDailyRemaining == 0L || (it.limitRemaining ?: 1.0) <= 0.0 }})",
-                    selected = filter == "limit",
-                    onClick = { filter = "limit" }
-                )
-                FilterChip(
-                    label = "Ошибка (${keys.count { it.lastError != null }})",
-                    selected = filter == "error",
-                    onClick = { filter = "error" }
-                )
+                FilterChipEx("Все", keys.size, filter == "all") { filter = "all" }
+                FilterChipEx("Актив.", activeCount, filter == "active") { filter = "active" }
+                FilterChipEx("Неактив.", inactiveCount, filter == "inactive") { filter = "inactive" }
+                FilterChipEx("Ошибка", inactiveCount, filter == "error") { filter = "error" }
             }
 
-            // Search field
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Поиск по метке или ключу") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                singleLine = true
-            )
-
-            // Key list
             if (filtered.isEmpty()) {
-                if (searchQuery.isNotBlank() || filter != "all") {
-                    Text(
-                        "Ключи не найдены",
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        "Добавьте ключ кнопкой «+»",
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                EmptyState(hasKeys = keys.isNotEmpty())
             } else {
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     items(filtered, key = { it.id }) { key ->
                         KeyRow(
                             key = key,
-                            selected = key.id in selectedIds,
-                            onToggleSelect = {
-                                selectedIds = if (it) selectedIds + key.id else selectedIds - key.id
+                            index = (keys.indexOf(key) + 1),
+                            isSelected = key.id in selectedIds,
+                            onCheckboxChange = { checked ->
+                                selectedIds = if (checked) selectedIds + key.id
+                                else selectedIds - key.id
                             },
-                            onRefresh = { viewModel.refreshKey(key) },
+                            onLabelClick = { viewModel.refreshKey(key) },
                             onEdit = { editingKey = key },
                             onDelete = { viewModel.deleteKey(key) },
-                            onCopy = {
-                                toastMessage = "Скопировано"
-                            }
+                            onCopied = { toast = "Ключ скопирован" }
                         )
                     }
                 }
             }
 
-            // Mass actions bar
             if (selectedIds.isNotEmpty()) {
                 MassActionsBar(
-                    selectedCount = selectedIds.size,
-                    totalCount = keys.size,
-                    onSelectAll = { selectedIds = keys.map { it.id }.toSet() },
-                    onClearAll = { selectedIds = emptySet() },
+                    count = selectedIds.size,
                     onRefreshSelected = {
-                        viewModel.refreshAllSequential()
-                        selectedIds = emptySet()
+                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
                     },
                     onDeleteSelected = {
-                        selectedIds.forEach { id ->
-                            keys.firstOrNull { it.id == id }?.let { viewModel.deleteKey(it) }
-                        }
+                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.deleteKey(it) } }
                         selectedIds = emptySet()
-                    }
-                )
-            }
-
-            if (toastMessage != null) {
-                Text(
-                    toastMessage ?: "",
-                    modifier = Modifier.fillMaxWidth().padding(8.dp),
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.primary
+                    },
+                    onClear = { selectedIds = emptySet() }
                 )
             }
         }
     }
 
-    if (showAddDialog || editingKey != null) {
+    if (showAddDialog) {
         AddEditKeyDialog(
-            keyToEdit = editingKey,
-            onDismiss = {
-                showAddDialog = false
-                editingKey = null
-            },
+            keyToEdit = null,
+            onDismiss = { showAddDialog = false },
             onSave = { apiKey, label ->
-                if (editingKey != null) {
-                    viewModel.updateKey(editingKey!!)
-                } else {
-                    viewModel.saveKey(apiKey, label ?: "")
-                }
-                showAddDialog = false
-                editingKey = null
+                viewModel.saveKey(apiKey, label); showAddDialog = false
             }
         )
     }
-}
-
-@Composable
-private fun FilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    androidx.compose.material3.FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        modifier = Modifier.padding(end = 4.dp)
-    )
-}
-
-@Composable
-private fun MassActionsBar(
-    selectedCount: Int,
-    totalCount: Int,
-    onSelectAll: () -> Unit,
-    onClearAll: () -> Unit,
-    onRefreshSelected: () -> Unit,
-    onDeleteSelected: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+    editingKey?.let { k ->
+        AddEditKeyDialog(
+            keyToEdit = k,
+            onDismiss = { editingKey = null },
+            onSave = { apiKey, label ->
+                viewModel.updateKey(k, apiKey, label); editingKey = null
+            }
         )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "Выбрано: $selectedCount / $totalCount",
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelMedium
-            )
-            androidx.compose.material3.TextButton(onClick = onSelectAll) {
-                Text("Выбрать всё")
-            }
-            androidx.compose.material3.TextButton(onClick = onClearAll) {
-                Text("Снять всё")
-            }
-            androidx.compose.material3.TextButton(onClick = onRefreshSelected) {
-                Text("Обновить")
-            }
-            androidx.compose.material3.TextButton(onClick = onDeleteSelected) {
-                Text("Удалить")
-            }
-        }
+    }
+
+    toast?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { toast = null },
+            confirmButton = { TextButton(onClick = { toast = null }) { Text("OK") } },
+            text = { Text(msg) }
+        )
     }
 }

@@ -3,142 +3,80 @@ package com.ridmark.keypulse
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.ridmark.keypulse.data.repository.KeyRepository
-import com.ridmark.keypulse.data.local.KeyPulseDatabase
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ridmark.keypulse.di.AppContainer
+import com.ridmark.keypulse.di.KeyPulseApplication
 import com.ridmark.keypulse.ui.screens.DashboardScreen
-import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
-import com.ridmark.keypulse.ui.screens.SettingsViewModel
+import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.theme.KeyPulseTheme
 
-
-
-
-
-class DashboardViewModelFactory(
-    private val repository: KeyRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        @Suppress("UNCHECKED_CAST")
-        return if (modelClass.isAssignableFrom(DashboardViewModel::class.java)) {
-            DashboardViewModel(repository) as T
-        } else {
-            super.create(modelClass)
-        }
-    }
-}
-
 class MainActivity : ComponentActivity() {
-
-    private val dashboardViewModel: DashboardViewModel by viewModels()
-    private val settingsViewModel: SettingsViewModel by viewModels()
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        val container = (application as KeyPulseApplication).container
         setContent {
             KeyPulseTheme {
-                KeyPulseApp(
-                    dashboardViewModel = dashboardViewModel,
-                    settingsViewModel = settingsViewModel
-                )
+                KeyPulseApp(container)
             }
         }
     }
 }
 
 @Composable
-fun KeyPulseApp(
-    dashboardViewModel: DashboardViewModel,
-    settingsViewModel: SettingsViewModel
-) {
-    var currentTab by remember { mutableStateOf("keys") }
-    var addRequest by remember { mutableStateOf(0) }
+private fun KeyPulseApp(container: AppContainer) {
+    var selectedIndex by remember { mutableIntStateOf(0) }
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    val dashboardViewModel: DashboardViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return DashboardViewModel(container.repository) as T
+            }
+        }
+    )
+
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("KeyPulse") },
-                actions = {
-                    IconButton(onClick = { dashboardViewModel.refreshAllSequential() }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Обновить всё")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-        },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = currentTab == "keys",
-                    onClick = { currentTab = "keys" },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "Ключи") },
-                    label = { Text("Ключи") }
+                    icon = { Icon(Icons.Default.Dashboard, contentDescription = "Ключи") },
+                    label = { Text("Ключи") },
+                    selected = selectedIndex == 0,
+                    onClick = { selectedIndex = 0 }
                 )
                 NavigationBarItem(
-                    selected = false,
-                    onClick = { addRequest += 1 },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = "Добавить") },
-                    label = { Text("+") }
-                )
-                NavigationBarItem(
-                    selected = currentTab == "settings",
-                    onClick = { currentTab = "settings" },
-                    icon = { Icon(Icons.Filled.Settings, contentDescription = "Настройки") },
-                    label = { Text("Настройки") }
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "Настройки") },
+                    label = { Text("Настройки") },
+                    selected = selectedIndex == 1,
+                    onClick = { selectedIndex = 1 }
                 )
             }
         }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when (currentTab) {
-                "keys" -> DashboardScreen(
-                    viewModel = dashboardViewModel,
-                    addRequest = addRequest,
-                    onOpenSettings = { currentTab = "settings" }
-                )
-                "settings" -> SettingsScreen(
-                    viewModel = settingsViewModel,
-                    onBack = { currentTab = "keys" }
-                )
-                else -> DashboardScreen(
-                    viewModel = dashboardViewModel,
-                    addRequest = addRequest
-                )
+    ) { paddingValues ->
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            when (selectedIndex) {
+                0 -> DashboardScreen(viewModel = dashboardViewModel) { selectedIndex = 1 }
+                else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
         }
     }
