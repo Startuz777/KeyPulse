@@ -2,25 +2,18 @@ package com.ridmark.keypulse.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ridmark.keypulse.data.local.ApiKeyEntity
-import com.ridmark.keypulse.data.local.SettingsDataStore
-import com.ridmark.keypulse.data.repository.KeyRepository
+import androidx.compose.runtime.StateFlow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import com.ridmark.keypulse.data.local.ApiKeyEntity
+import com.ridmark.keypulse.data.repository.KeyRepository
 
-class DashboardViewModel(
-    private val repository: KeyRepository
-) : ViewModel() {
-
-    val keys: StateFlow<List<ApiKeyEntity>> = repository.observeAllKeys()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val intervalMinutes: StateFlow<Long> = SettingsDataStore.intervalMinutes
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 15L)
+class DashboardViewModel(repository: KeyRepository) : ViewModel() {
+    val keys: StateFlow<List<ApiKeyEntity>> = repository.keys.asStateFlow()
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -28,37 +21,39 @@ class DashboardViewModel(
     private val _lastRefreshMessage = MutableStateFlow<String?>(null)
     val lastRefreshMessage: StateFlow<String?> = _lastRefreshMessage.asStateFlow()
 
-    fun refreshAll() = viewModelScope.launch {
-        _isRefreshing.value = true
-        try {
-            repository.refreshAll()
-            _lastRefreshMessage.value = "Проверено"
-        } finally {
-            _isRefreshing.value = false
-        }
+    fun clearRefreshMessage() {
+        _lastRefreshMessage.value = null
     }
 
-    /** Принудительно проверить один ключ (нажатие на метку). */
     fun refreshKey(key: ApiKeyEntity) = viewModelScope.launch {
-        _isRefreshing.value = true
-        try {
-            repository.refreshKey(key.id)
-            _lastRefreshMessage.value = "Обновлено"
-        } finally {
-            _isRefreshing.value = false
-        }
+        repository.refreshSingleKey(key.id)
     }
 
-    fun deleteKey(key: ApiKeyEntity) = viewModelScope.launch { repository.deleteKey(key) }
-
-    fun saveKey(apiKey: String, label: String?) = viewModelScope.launch { repository.saveKey(apiKey, label) }
-
-    fun updateKey(key: ApiKeyEntity, apiKey: String, label: String?) =
-        viewModelScope.launch {
-            val updated = key.copy(apiKey = apiKey, label = label ?: "")
-            repository.updateKey(updated)
+    fun refreshAllSequential() = viewModelScope.launch {
+        _isRefreshing.value = true
+        val currentKeys = keys.value.toList()
+        if (currentKeys.isEmpty()) {
+            _isRefreshing.value = false
+            _lastRefreshMessage.value = "Ключи не добавлены"
+            return@launch
         }
+        for (key in currentKeys) {
+            repository.refreshSingleKey(key.id)
+            delay(2000)
+        }
+        _isRefreshing.value = false
+        _lastRefreshMessage.value = "Все ключи проверены"
+    }
 
-    /** Сбросить сообщение после показа тоста. */
-    fun clearRefreshMessage() { _lastRefreshMessage.value = null }
+    fun saveKey(apiKey: String, label: String) = viewModelScope.launch {
+        repository.saveKey(apiKey, label)
+    }
+
+    fun updateKey(key: ApiKeyEntity, apiKey: String, label: String) = viewModelScope.launch {
+        repository.updateKey(key.id, apiKey, label)
+    }
+
+    fun deleteKey(key: ApiKeyEntity) = viewModelScope.launch {
+        repository.deleteKey(key.id)
+    }
 }
