@@ -1,15 +1,13 @@
 package com.ridmark.keypulse.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -28,9 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
-import com.ridmark.keypulse.ui.theme.Color
+import com.ridmark.keypulse.ui.theme.Color as KPColor
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -75,7 +72,9 @@ fun KeyRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = key.lastCheckedAt?.let { SimpleDateFormat("HH:mm dd.MM", Locale.getDefault()).format(Date(it)) } ?: "—",
+                text = key.lastCheckedAt?.let {
+                    SimpleDateFormat("HH:mm dd.MM", Locale.getDefault()).format(Date(it))
+                } ?: "—",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
@@ -112,10 +111,10 @@ fun KeyRow(
             LinearProgressIndicator(
                 progress = quota.progress,
                 color = quota.color,
-                trackColor = Color(0xFF22262E),
+                trackColor = KPColor(0xFF22262E),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(10.dp) // thicker bar
+                    .height(10.dp)
                     .padding(top = 4.dp)
             )
         }
@@ -124,7 +123,7 @@ fun KeyRow(
         Text(
             text = key.usage?.let { String.format("%.2f", it) } ?: "—",
             style = MaterialTheme.typography.labelMedium,
-            color = if (key.limitRemaining ?: 0 > 0) MaterialTheme.colorScheme.balancePositive else MaterialTheme.colorScheme.balanceNegative,
+            color = KPColor.balancePositive,
             modifier = Modifier.padding(end = 8.dp),
             maxLines = 1
         )
@@ -154,7 +153,7 @@ private fun quotaOf(key: ApiKeyEntity): QuotaInfo {
     if (freeDailyLimit > 0) {
         val used = freeDailyLimit - freeDailyRemaining
         val pct = if (freeDailyLimit == 0) 0f else (used.toFloat() / freeDailyLimit.toFloat()).coerceIn(0f, 1f)
-        val color = if (pct > 0.5f) Color(0xFF10B981) else if (pct > 0.2f) Color(0xFFF59E0B) else Color(0xFFDC2626)
+        val color = if (pct > 0.5f) KPColor.quotaGood else if (pct > 0.2f) KPColor.quotaWarning else KPColor.quotaCritical
         return QuotaInfo("$used / $freeDailyLimit", pct, color)
     }
 
@@ -162,11 +161,11 @@ private fun quotaOf(key: ApiKeyEntity): QuotaInfo {
     val limit = key.limit ?: 0.0
     if (limit > 0) {
         val pct = 1f - (limitRemaining / limit).coerceIn(0.0, 1.0).toFloat()
-        val color = if (pct > 0.5f) Color(0xFF10B981) else if (pct > 0.2f) Color(0xFFF59E0B) else Color(0xFFDC2626)
+        val color = if (pct > 0.5f) KPColor.quotaGood else if (pct > 0.2f) KPColor.quotaWarning else KPColor.quotaCritical
         return QuotaInfo(String.format("%.2f / %.2f", limit - limitRemaining, limit), pct, color)
     }
 
-    return QuotaInfo("∞", 0f, Color(0xFF333A45))
+    return QuotaInfo("∞", 0f, KPColor.quotaInactive)
 }
 
 private data class StatusInfo(
@@ -176,16 +175,16 @@ private data class StatusInfo(
 
 private fun statusOf(key: ApiKeyEntity): StatusInfo {
     if (key.freeDailyRemaining != null && key.freeDailyRemaining!! == 0L) {
-        return StatusInfo("лимит", Color(0xFFDC2626))
+        return StatusInfo("лимит", KPColor.statusLimit)
     }
     if (key.limitRemaining != null && key.limitRemaining!! <= 0.0) {
-        return StatusInfo("лимит", Color(0xFFDC2626))
+        return StatusInfo("лимит", KPColor.statusLimit)
     }
     if (key.lastError != null) {
-        return StatusInfo("ошибка", Color(0xFFDC2626))
+        return StatusInfo("ошибка", KPColor.statusError)
     }
     if (key.isFreeTier) {
-        return StatusInfo("free", Color(0xFF10B981))
+        return StatusInfo("free", KPColor.statusFree)
     }
-    return StatusInfo("активен", Color(0xFF10B981))
+    return StatusInfo("активен", KPColor.statusActive)
 }

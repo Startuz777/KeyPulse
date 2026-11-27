@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
+import com.ridmark.keypulse.ui.theme.Color as KPColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -244,9 +244,9 @@ fun DashboardScreen(
             },
             onSave = { apiKey, label ->
                 if (editingKey != null) {
-                    viewModel.updateKey(editingKey!!, apiKey, label)
+                    viewModel.updateKey(editingKey!!, apiKey, label ?: "")
                 } else {
-                    viewModel.saveKey(apiKey, label)
+                    viewModel.saveKey(apiKey, label ?: "")
                 }
                 showAddDialog = false
                 editingKey = null

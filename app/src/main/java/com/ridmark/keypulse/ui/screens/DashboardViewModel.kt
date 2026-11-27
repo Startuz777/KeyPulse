@@ -11,7 +11,7 @@ import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.data.repository.KeyRepository
 
 class DashboardViewModel(repository: KeyRepository) : ViewModel() {
-    val keys: StateFlow<List<ApiKeyEntity>> = repository.keys.asStateFlow()
+    val keys: StateFlow<List<ApiKeyEntity>> = repository.getAllKeys().asStateFlow()
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
