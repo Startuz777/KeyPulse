@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.ridmark.keypulse.data.repository.KeyRepository
+import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
