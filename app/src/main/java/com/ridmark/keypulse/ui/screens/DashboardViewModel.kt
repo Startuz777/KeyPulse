@@ -53,6 +53,6 @@ class DashboardViewModel(private val repository: KeyRepository) : ViewModel() {
     }
 
     fun deleteKey(key: ApiKeyEntity) = viewModelScope.launch {
-        repository.deleteKey(key.id)
+        repository.deleteKey(key)
     }
 }

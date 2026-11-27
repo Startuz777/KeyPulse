@@ -152,7 +152,7 @@ private fun quotaOf(key: ApiKeyEntity): QuotaInfo {
 
     if (freeDailyLimit > 0) {
         val used = freeDailyLimit - freeDailyRemaining
-        val pct = if (freeDailyLimit == 0) 0f else (used.toFloat() / freeDailyLimit.toFloat()).coerceIn(0f, 1f)
+        val pct = if (freeDailyLimit == 0L) 0f else (used.toFloat() / freeDailyLimit.toFloat()).coerceIn(0f, 1f)
         val color = if (pct > 0.5f) KPColor.quotaGood else if (pct > 0.2f) KPColor.quotaWarning else KPColor.quotaCritical
         return QuotaInfo("$used / $freeDailyLimit", pct, color)
     }
