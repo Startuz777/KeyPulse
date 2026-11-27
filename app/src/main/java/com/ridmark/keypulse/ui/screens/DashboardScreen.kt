@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -90,6 +91,7 @@ fun DashboardScreen(
             showAddDialog = true
         }
     }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -125,10 +127,11 @@ fun DashboardScreen(
                 .padding(padding)
                 .padding(horizontal = 8.dp)
         ) {
+            // Filter chips above search
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FilterChip(
@@ -153,6 +156,7 @@ fun DashboardScreen(
                 )
             }
 
+            // Search field
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -163,6 +167,7 @@ fun DashboardScreen(
                 singleLine = true
             )
 
+            // Key list
             if (filtered.isEmpty()) {
                 if (searchQuery.isNotBlank() || filter != "all") {
                     Text(
@@ -180,7 +185,7 @@ fun DashboardScreen(
                     )
                 }
             } else {
-                LazyColumn(modifier = Modifier.size.fillMaxWidth().height(0f).weight(1f)) {
+                LazyColumn(modifier = Modifier.weight(1f)) {
                     items(filtered, key = { it.id }) { key ->
                         KeyRow(
                             key = key,
@@ -192,7 +197,6 @@ fun DashboardScreen(
                             onEdit = { editingKey = key },
                             onDelete = { viewModel.deleteKey(key) },
                             onCopy = {
-                                val clipboard = android.content.ClipboardManager
                                 toastMessage = "Скопировано"
                             }
                         )
@@ -200,6 +204,7 @@ fun DashboardScreen(
                 }
             }
 
+            // Mass actions bar
             if (selectedIds.isNotEmpty()) {
                 MassActionsBar(
                     selectedCount = selectedIds.size,
@@ -229,6 +234,7 @@ fun DashboardScreen(
             }
         }
     }
+
     if (showAddDialog || editingKey != null) {
         AddEditKeyDialog(
             keyToEdit = editingKey,
@@ -258,9 +264,9 @@ private fun FilterChip(
     androidx.compose.material3.FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text("$label") },
+        label = { Text(label) },
         modifier = Modifier.padding(end = 4.dp)
-    }
+    )
 }
 
 @Composable
@@ -298,10 +304,10 @@ private fun MassActionsBar(
                 Text("Снять всё")
             }
             androidx.compose.material3.TextButton(onClick = onRefreshSelected) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text("Обновить")
             }
             androidx.compose.material3.TextButton(onClick = onDeleteSelected) {
-                Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text("Удалить")
             }
         }
     }

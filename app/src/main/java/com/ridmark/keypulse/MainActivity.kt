@@ -6,106 +6,117 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.BottomNavigation
+import androidx.compose.material3.BottomNavigationItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ridmark.keypulse.di.AppContainer
-import com.ridmark.keypulse.di.KeyPulseApplication
 import com.ridmark.keypulse.ui.screens.DashboardScreen
-import com.ridmark.keypulse.ui.screens.DashboardViewModel
 import com.ridmark.keypulse.ui.screens.SettingsScreen
-import com.ridmark.keypulse.ui.theme.KeyPulseTheme
+import com.ridmark.keypulse.ui.screens.DashboardViewModel
+import com.ridmark.keypulse.ui.screens.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var dashboardViewModel: DashboardViewModel
+    private lateinit var settingsViewModel: SettingsViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as KeyPulseApplication).container
+
+        dashboardViewModel = ViewModelProvider(this)[DashboardViewModel::class.java].get()
+        settingsViewModel = ViewModelProvider(this)[SettingsViewModel::class.java].get()
+
         setContent {
             KeyPulseTheme {
-                KeyPulseApp(container)
+                KeyPulseApp(
+                    dashboardViewModel = dashboardViewModel,
+                    settingsViewModel = settingsViewModel
+                )
             }
         }
     }
 }
 
 @Composable
-private fun KeyPulseApp(container: AppContainer) {
-    var selectedIndex by remember { mutableIntStateOf(0) }
-    var addRequest by remember { mutableIntStateOf(0) }
-
-    val dashboardViewModel: DashboardViewModel = viewModel(
-        factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return DashboardViewModel(container.repository) as T
-            }
-        }
-    )
+fun KeyPulseApp(
+    dashboardViewModel: DashboardViewModel,
+    settingsViewModel: SettingsViewModel
+) {
+    var currentTab by remember { mutableStateOf("keys") }
+    var addRequest by remember { mutableStateOf(0) }
 
     Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "Ключи") },
-                    label = { Text("Ключи") },
-                    selected = selectedIndex == 0,
-                    onClick = { selectedIndex = 0 }
-                )
-                // Центральная кнопка "+" между Ключи и Настройки
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    FloatingActionButton(
-                        onClick = {
-                            selectedIndex = 0
-                            addRequest++
-                        },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = CircleShape,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
+        topBar = {
+            TopAppBar(
+                title = { Text("KeyPulse") },
+                actions = {
+                    IconButton(onClick = { dashboardViewModel.refreshAllSequential() }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "Обновить всё")
                     }
-                }
-                NavigationBarItem(
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+        },
+        bottomBar = {
+            BottomNavigation {
+                BottomNavigationItem(
+                    selected = currentTab == "keys",
+                    onClick = { currentTab = "keys" },
+                    icon = { Icon(Icons.Filled.Home, contentDescription = "Ключи") },
+                    label = { Text("Ключи") }
+                )
+                BottomNavigationItem(
+                    selected = false,
+                    onClick = { addRequest += 1 },
+                    icon = { Icon(Icons.Filled.Add, contentDescription = "Добавить") },
+                    label = { Text("+") }
+                )
+                BottomNavigationItem(
+                    selected = currentTab == "settings",
+                    onClick = { currentTab = "settings" },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = "Настройки") },
-                    label = { Text("Настройки") },
-                    selected = selectedIndex == 1,
-                    onClick = { selectedIndex = 1 }
+                    label = { Text("Настройки") }
                 )
             }
         }
-    ) { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            when (selectedIndex) {
-                0 -> DashboardScreen(
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when (currentTab) {
+                "keys" -> DashboardScreen(
+                    viewModel = dashboardViewModel,
+                    addRequest = addRequest,
+                    onOpenSettings = { currentTab = "settings" }
+                )
+                "settings" -> SettingsScreen(
+                    viewModel = settingsViewModel
+                )
+                else -> DashboardScreen(
                     viewModel = dashboardViewModel,
                     addRequest = addRequest
                 )
-                else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
         }
     }
