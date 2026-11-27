@@ -111,7 +111,7 @@ fun KeyRow(
             LinearProgressIndicator(
                 progress = quota.progress,
                 color = quota.color,
-                trackColor = KPColor(0xFF22262E),
+                trackColor = Color(0xFF22262E),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(10.dp)
@@ -165,7 +165,7 @@ private fun quotaOf(key: ApiKeyEntity): QuotaInfo {
         return QuotaInfo(String.format("%.2f / %.2f", limit - limitRemaining, limit), pct, color)
     }
 
-    return QuotaInfo("∞", 0f, KPColor.Color(0xFF6B7280))
+    return QuotaInfo("∞", 0f, Color(0xFF6B7280))
 }
 
 private data class StatusInfo(
@@ -175,16 +175,16 @@ private data class StatusInfo(
 
 private fun statusOf(key: ApiKeyEntity): StatusInfo {
     if (key.freeDailyRemaining != null && key.freeDailyRemaining!! == 0L) {
-        return StatusInfo("лимит", KPColor.Color(0xFFF59E0B))
+        return StatusInfo("лимит", Color(0xFFF59E0B))
     }
     if (key.limitRemaining != null && key.limitRemaining!! <= 0.0) {
-        return StatusInfo("лимит", KPColor.Color(0xFFF59E0B))
+        return StatusInfo("лимит", Color(0xFFF59E0B))
     }
     if (key.lastError != null) {
-        return StatusInfo("ошибка", KPColor.Color(0xFFEF4444))
+        return StatusInfo("ошибка", Color(0xFFEF4444))
     }
     if (key.isFreeTier) {
-        return StatusInfo("free", KPColor.Color(0xFF8B5CF6))
+        return StatusInfo("free", Color(0xFF8B5CF6))
     }
     return StatusInfo("активен", KPColor.statusActive)
 }
