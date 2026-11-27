@@ -248,6 +248,6 @@ private fun quotaColor(frac: Float): UiColor = when {
 }
 
 private fun maskKey(key: String): String {
-    if (key.length <= 12) return "••••••••••••"
-    return key.take(8) + "••••••••" + key.takeLast(4)
+    if (key.length <= 4) return "••••"
+    return "••••" + key.takeLast(4)
 }
