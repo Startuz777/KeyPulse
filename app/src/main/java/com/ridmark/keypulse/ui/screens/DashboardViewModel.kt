@@ -9,10 +9,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.data.repository.KeyRepository
-import com.ridmark.keypulse.data.repository.KeyRepository
 
 class DashboardViewModel(private val repository: KeyRepository) : ViewModel() {
-    val keys: StateFlow<List<ApiKeyEntity>> = repository.getAllKeys().asStateFlow()
+    private val _keys = MutableStateFlow<List<ApiKeyEntity>>(emptyList())
+    val keys: StateFlow<List<ApiKeyEntity>> = _keys.asStateFlow()
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -25,7 +25,7 @@ class DashboardViewModel(private val repository: KeyRepository) : ViewModel() {
     }
 
     fun refreshKey(key: ApiKeyEntity) = viewModelScope.launch {
-        repository.refreshSingleKey(key.id)
+        repository.refreshKey(key.id)
     }
 
     fun refreshAllSequential() = viewModelScope.launch {
@@ -37,19 +37,19 @@ class DashboardViewModel(private val repository: KeyRepository) : ViewModel() {
             return@launch
         }
         for (key in currentKeys) {
-            repository.refreshSingleKey(key.id)
+            repository.refreshKey(key.id)
             delay(2000)
         }
         _isRefreshing.value = false
         _lastRefreshMessage.value = "Все ключи проверены"
     }
 
-    fun saveKey(apiKey: String, label: String) = viewModelScope.launch {
+    fun saveKey(apiKey: String, label: String? = null) = viewModelScope.launch {
         repository.saveKey(apiKey, label)
     }
 
-    fun updateKey(key: ApiKeyEntity, apiKey: String, label: String) = viewModelScope.launch {
-        repository.updateKey(key.id, apiKey, label)
+    fun updateKey(key: ApiKeyEntity) = viewModelScope.launch {
+        repository.updateKey(key)
     }
 
     fun deleteKey(key: ApiKeyEntity) = viewModelScope.launch {
