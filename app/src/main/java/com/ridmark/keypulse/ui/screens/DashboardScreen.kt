@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
-import com.ridmark.keypulse.ui.theme.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +72,7 @@ fun DashboardScreen(
 
     LaunchedEffect(lastRefreshMessage) {
         val msg = lastRefreshMessage
-        if (msg?.isNotBlank() == true) {
+        if (msg != null && msg.isNotBlank()) {
             toastMessage = msg
             viewModel.clearRefreshMessage()
         }
@@ -92,7 +90,6 @@ fun DashboardScreen(
             showAddDialog = true
         }
     }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -108,7 +105,7 @@ fun DashboardScreen(
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.dp,
-                            color = Color.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         IconButton(onClick = { viewModel.refreshAllSequential() }) {
@@ -128,7 +125,6 @@ fun DashboardScreen(
                 .padding(padding)
                 .padding(horizontal = 8.dp)
         ) {
-            // Filter chips row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -157,7 +153,6 @@ fun DashboardScreen(
                 )
             }
 
-            // Search field
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -168,29 +163,24 @@ fun DashboardScreen(
                 singleLine = true
             )
 
-            // Key list
             if (filtered.isEmpty()) {
                 if (searchQuery.isNotBlank() || filter != "all") {
                     Text(
                         "Ключи не найдены",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Text(
                         "Добавьте ключ кнопкой «+»",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn(modifier = Modifier.size.fillMaxWidth().height(0f).weight(1f)) {
                     items(filtered, key = { it.id }) { key ->
                         KeyRow(
                             key = key,
@@ -210,7 +200,6 @@ fun DashboardScreen(
                 }
             }
 
-            // Mass actions bar
             if (selectedIds.isNotEmpty()) {
                 MassActionsBar(
                     selectedCount = selectedIds.size,
@@ -230,21 +219,16 @@ fun DashboardScreen(
                 )
             }
 
-            // Show toast if message present
             if (toastMessage != null) {
                 Text(
                     toastMessage ?: "",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
         }
     }
-
-    // Add/Edit dialog
     if (showAddDialog || editingKey != null) {
         AddEditKeyDialog(
             keyToEdit = editingKey,
