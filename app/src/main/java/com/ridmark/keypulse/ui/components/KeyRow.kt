@@ -66,14 +66,6 @@ fun KeyRow(
     onCopied: () -> Unit
 ) {
     val clipboard = LocalClipboardManager.current
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000L)
-            now = System.currentTimeMillis()
-        }
-    }
-
     val status = statusOf(key)
     val frac = quotaFractionOf(key)
     val last4 = key.apiKey.takeLast(4)
@@ -88,13 +80,16 @@ fun KeyRow(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 4.dp)
         ) {
-            // ── Верхняя строка: чекбокс, метка, бейдж, квота/код/баланс ──
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(0.6f)
+                    .padding(end = 4.dp)
+            ) {
                 Checkbox(
                     checked = isSelected,
                     onCheckedChange = onCheckboxChange,
@@ -103,65 +98,18 @@ fun KeyRow(
                         checkedColor = Color.primary
                     )
                 )
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = key.label.ifBlank { "Ключ #$index" },
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        StatusBadge(status.text, status.color)
-                    }
-                    Text(
-                        text = relativeTime(key.lastCheckedAt, now),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    modifier = Modifier.padding(start = 6.dp)
-                ) {
-                    Text(
-                        text = quotaLabel(key),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = codeText(key),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = status.color,
-                        maxLines = 1
-                    )
-                    balanceText(key)?.let { (txt, col) ->
-                        Text(
-                            text = txt,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = col,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-
-            // ── Нижняя строка: last4, Обновить, Копировать, прогресс, ред./удал. ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Последние 4 символа ключа в кружочке (без маски и без «глазика»)
+                Text(
+                    text = key.label.ifBlank { "Ключ #$index" },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+                StatusBadge(status.text, status.color)
                 Box(
                     modifier = Modifier
                         .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = last4,
@@ -171,55 +119,67 @@ fun KeyRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                // Обновить ТОЛЬКО этот ключ (сеть)
-                IconButton(onClick = onRefresh, modifier = Modifier.width(34.dp)) {
-                    Icon(
-                        Icons.Filled.Refresh,
-                        contentDescription = "Обновить",
-                        tint = Color.primary
-                    )
+                IconButton(onClick = onRefresh, modifier = Modifier.width(30.dp)) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Обновить", tint = Color.primary)
                 }
-                // Копировать ключ
                 IconButton(
                     onClick = {
                         clipboard.setText(AnnotatedString(key.apiKey))
                         onCopied()
                     },
-                    modifier = Modifier.width(34.dp)
+                    modifier = Modifier.width(30.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.ContentCopy,
-                        contentDescription = "Копировать",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "Копировать", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                // Прогресс-бар расхода (0 — пусто, растёт по мере использования)
+                Text(
+                    text = relativeTime(key.lastCheckedAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(0.4f)
+            ) {
+                Text(
+                    text = quotaLabel(key),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
                 if (frac >= 0f) {
                     LinearProgressIndicator(
                         progress = { frac.coerceIn(0f, 1f) },
                         modifier = Modifier
-                            .weight(1f)
                             .height(6.dp)
                             .padding(horizontal = 4.dp),
                         color = quotaColor(frac),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 } else {
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(6.dp))
                 }
-                IconButton(onClick = onEdit, modifier = Modifier.width(34.dp)) {
-                    Icon(
-                        Icons.Filled.Edit,
-                        contentDescription = "Редактировать ключ",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    text = codeText(key),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = status.color,
+                    maxLines = 1
+                )
+                balanceText(key)?.let { (txt, col) ->
+                    Text(
+                        text = txt,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = col,
+                        maxLines = 1
                     )
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.width(34.dp)) {
-                    Icon(
-                        Icons.Filled.Delete,
-                        contentDescription = "Удалить ключ",
-                        tint = Color.error
-                    )
+                IconButton(onClick = onEdit, modifier = Modifier.width(30.dp)) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Редактировать ключ", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = onDelete, modifier = Modifier.width(30.dp)) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Удалить ключ", tint = Color.error)
                 }
             }
         }
@@ -333,9 +293,9 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
  * `01 сек. назад`, `1 мин. назад`, `10 мин. назад`, `1 час назад`,
  * `1 день назад`, `1 год назад`.
  */
-private fun relativeTime(lastCheckedAt: Long?, now: Long): String {
+private fun relativeTime(lastCheckedAt: Long?): String {
     if (lastCheckedAt == null) return "—"
-    val totalSeconds = ((now - lastCheckedAt) / 1000L).coerceAtLeast(0L)
+    val totalSeconds = ((System.currentTimeMillis() - lastCheckedAt) / 1000L).coerceAtLeast(0L)
     return when {
         totalSeconds < 60 ->
             String.format("%02d сек. назад", (totalSeconds % 60).toInt().coerceAtLeast(1))
