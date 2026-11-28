@@ -67,7 +67,7 @@ fun DashboardScreen(
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(lastRefreshMessage) {
-        if (lastRefreshMessage.isNotBlank()) {
+        if (lastRefreshMessage != null && lastRefreshMessage.isNotBlank()) {
             toast = lastRefreshMessage
             viewModel.clearRefreshMessage()
         }
