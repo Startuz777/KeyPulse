@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -67,8 +68,9 @@ fun DashboardScreen(
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(lastRefreshMessage) {
-        if (lastRefreshMessage != null && lastRefreshMessage.isNotBlank()) {
-            toast = lastRefreshMessage
+        val msg = lastRefreshMessage
+        if (msg != null && msg.isNotBlank()) {
+            toast = msg
             viewModel.clearRefreshMessage()
         }
     }
