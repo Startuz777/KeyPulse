@@ -71,11 +71,6 @@ fun DashboardScreen(
             viewModel.clearRefreshMessage()
         }
     }
-        if (lastRefreshMessage.isNotBlank()) {
-            toast = lastRefreshMessage
-            viewModel.clearRefreshMessage()
-        }
-    }
 
     val activeCount = keys.count { it.lastError == null }
     val inactiveCount = keys.count { it.lastError != null }
