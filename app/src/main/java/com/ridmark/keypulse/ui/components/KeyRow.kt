@@ -322,7 +322,7 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
     val color = when {
         b > 0.0 -> Color.balancePositive
         b < 0.0 -> Color.balanceNegative
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> Color.onSurfaceVariant
     }
     val prefix = if (b > 0.0) "+" else ""
     return String.format("%s%.2f USD", prefix, b) to color

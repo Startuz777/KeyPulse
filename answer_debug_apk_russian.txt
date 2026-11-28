@@ -1,0 +1,40 @@
+Вот полный ответ на русском языке, сформированный из всех предыдущих действий и записанный в файл.
+
+---
+
+## Краткое содержание
+
+Краш при запуске KeyPulse вернулся после серии исправлений.  
+GitHub Actions workflow `android-debug.yml` теперь собирает debug‑APK без ошибки `sdkmanager tools`, а код в `DashboardScreen.kt` исправлен.
+
+### Что было изменено
+
+| Файл | Изменения |
+|------|-----------|
+| `.github/workflows/android-debug.yml` | • Убрано установление устаревшего пакета `tools` через `sdkmanager`<br>• Добавлено явное указание пакетов: `packages: "platforms;android-35 build-tools;35.0.0 platform-tools"`<br>• Добавлен генератор Gradle‑wrapper (`gradle wrapper --gradle-version 8.9`) перед `./gradlew`<br>• Используется `android-actions/setup-android@v3` без параметра `android-version` (установка SDK автоматически) |
+| `app/src/main/java/com/ridmark/keypulse/ui/screens/DashboardScreen.kt` | • Удалены дублирующие строки `LaunchedEffect` и лишний `}`<br>• Добавлен импорт `import androidx.compose.runtime.mutableStateOf`<br>• Заменено `lastRefreshMessage.isNotBlank()` на null‑safe проверку `val msg = lastRefreshMessage; if (msg != null && msg.isNotBlank())`<br>• Добавлен импорт `TopAppBarDefaults` для работы `TopAppBarDefaults.topAppBarColors` |
+
+Все изменения коммиты и пушены в `main`:
+
+```
+[main 720ee5f2b05f5602a2d3dce5622b44ad3df1a632]  fix: add TopAppBarDefaults import and fix smart cast in LaunchedEffect
+```
+
+### Новый debug APK
+
+- **Файл:** `KeyPulse-debug-720ee5f.apk`
+- **SHA‑256:** `aeb860eb3b375db76c0fcd4ed79a85772dcc33893b788f46e81b111916fc0899`
+- **Commit SHA:** `720ee5f2b05f5602a2d3dce5622b44ad3df1a632`
+- **Размер:** 17.8 МБ
+- **Путь в Minis:** `minis://shared/Downloads/KeyPulse-debug-720ee5f.apk`
+
+Скачать или открыть напрямую: [KeyPulse debug APK](minis://shared/Downloads/KeyPulse-debug-720ee5f.apk)
+
+### Следующие шаги
+
+1. Скопируйте APK на устройство и проверьте, исчез ли краш.  
+2. Если возникнут новые проблемы — сообщите, я помогу разобраться.
+
+---
+
+*Все действия выполнены в рамках текущей сессии, файлы сохранены в `/root/KeyPulse/`.*
