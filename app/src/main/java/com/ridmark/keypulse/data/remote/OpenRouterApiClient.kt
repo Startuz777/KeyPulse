@@ -27,6 +27,13 @@ import timber.log.Timber
  *     else 20 req/min + 1000 req/day. The per-minute cap is NOT reported by the API;
  *     only free_model_daily_requests ({used, limit, remaining}) comes back.
  *   - Paid model usage: governed by credit balance (limit / limit_remaining).
+ *
+ * Status handling (Ktor does NOT throw on non-2xx by default, so codes are checked explicitly):
+ *   - 200   → valid key, data returned.
+ *   - 401   → invalid / not found key ("User not found").
+ *   - 402   → credit limit exceeded / insufficient balance.
+ *   - 429   → rate limit exceeded.
+ *   - other non-2xx / network / JSON error → error status.
  */
 class OpenRouterApiClient {
 
@@ -47,25 +54,33 @@ class OpenRouterApiClient {
 
     suspend fun getKeyInfo(apiKey: String): OpenRouterKeyInfo {
         return try {
-            val response: OpenRouterKeyResponse = client.get("https://openrouter.ai/api/v1/auth/key") {
+            val response = client.get("https://openrouter.ai/api/v1/auth/key") {
                 header("Authorization", "Bearer ${apiKey.trim()}")
-            }.body()
-            val data = response.data
-            val daily = data?.freeModelDailyRequests
-            OpenRouterKeyInfo(
-                label = data?.label,
-                usage = data?.usage,
-                limit = data?.limit,
-                limitRemaining = data?.limitRemaining,
-                isFreeTier = data?.isFreeTier ?: false,
-                rateLimitRequests = data?.rateLimit?.requests,
-                rateLimitInterval = data?.rateLimit?.interval,
-                freeDailyUsed = daily?.used,
-                freeDailyLimit = daily?.limit,
-                freeDailyRemaining = daily?.remaining,
-                lastCheckedAt = System.currentTimeMillis(),
-                lastError = null
-            )
+            }
+            val httpCode = response.status.value
+            if (httpCode == 200) {
+                val body: OpenRouterKeyResponse = response.body()
+                val data = body.data
+                val daily = data?.freeModelDailyRequests
+                OpenRouterKeyInfo(
+                    label = data?.label,
+                    usage = data?.usage,
+                    limit = data?.limit,
+                    limitRemaining = data?.limitRemaining,
+                    balanceUsd = data?.balanceUsd,
+                    isFreeTier = data?.isFreeTier ?: false,
+                    rateLimitRequests = data?.rateLimit?.requests,
+                    rateLimitInterval = data?.rateLimit?.interval,
+                    freeDailyUsed = daily?.used,
+                    freeDailyLimit = daily?.limit,
+                    freeDailyRemaining = daily?.remaining,
+                    lastCheckedAt = System.currentTimeMillis(),
+                    lastError = null,
+                    httpCode = httpCode
+                )
+            } else {
+                errorInfo(httpCode)
+            }
         } catch (e: Exception) {
             Timber.e("Failed to fetch key info: ${e.message}")
             OpenRouterKeyInfo(
@@ -73,6 +88,7 @@ class OpenRouterApiClient {
                 usage = null,
                 limit = null,
                 limitRemaining = null,
+                balanceUsd = null,
                 isFreeTier = false,
                 rateLimitRequests = null,
                 rateLimitInterval = null,
@@ -80,9 +96,35 @@ class OpenRouterApiClient {
                 freeDailyLimit = null,
                 freeDailyRemaining = null,
                 lastCheckedAt = System.currentTimeMillis(),
-                lastError = "Error ${e.message}"
+                lastError = "Ошибка сети или таймаут",
+                httpCode = null
             )
         }
+    }
+
+    private fun errorInfo(httpCode: Int): OpenRouterKeyInfo {
+        val message = when (httpCode) {
+            401 -> "Недействительный ключ (401)"
+            402 -> "Недостаточно средств (402)"
+            429 -> "Лимит запросов превышен (429)"
+            else -> "Ошибка OpenRouter ($httpCode)"
+        }
+        return OpenRouterKeyInfo(
+            label = null,
+            usage = null,
+            limit = null,
+            limitRemaining = null,
+            balanceUsd = null,
+            isFreeTier = false,
+            rateLimitRequests = null,
+            rateLimitInterval = null,
+            freeDailyUsed = null,
+            freeDailyLimit = null,
+            freeDailyRemaining = null,
+            lastCheckedAt = System.currentTimeMillis(),
+            lastError = message,
+            httpCode = httpCode
+        )
     }
 }
 
@@ -98,6 +140,8 @@ data class OpenRouterKeyData(
     val limit: Double? = null,
     @SerialName("limit_remaining")
     val limitRemaining: Double? = null,
+    @SerialName("balance_usd")
+    val balanceUsd: Double? = null,
     @SerialName("is_free_tier")
     val isFreeTier: Boolean = false,
     @SerialName("free_model_daily_requests")
@@ -124,6 +168,7 @@ data class OpenRouterKeyInfo(
     val usage: Double?,
     val limit: Double?,
     val limitRemaining: Double?,
+    val balanceUsd: Double?,
     val isFreeTier: Boolean,
     val rateLimitRequests: Int?,
     val rateLimitInterval: String?,
@@ -131,5 +176,6 @@ data class OpenRouterKeyInfo(
     val freeDailyLimit: Long?,
     val freeDailyRemaining: Long?,
     val lastCheckedAt: Long?,
-    val lastError: String?
+    val lastError: String?,
+    val httpCode: Int?
 )

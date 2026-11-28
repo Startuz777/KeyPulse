@@ -65,7 +65,9 @@ class KeyRepository(
             freeDailyLimit = info.freeDailyLimit,
             freeDailyRemaining = info.freeDailyRemaining,
             lastCheckedAt = info.lastCheckedAt ?: System.currentTimeMillis(),
-            lastError = info.lastError
+            lastError = info.lastError,
+            httpCode = info.httpCode,
+            balanceUsd = info.balanceUsd
         )
     }
 

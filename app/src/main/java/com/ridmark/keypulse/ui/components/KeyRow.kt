@@ -1,20 +1,21 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -25,8 +26,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,16 +39,20 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Date
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
+import kotlinx.coroutines.delay
 
 /**
- * Компактная строка ключа (высота ~56dp).
- * Показывает: чекбокс, метку (клик = проверить), маску ключа + показать/копировать,
- * статус-бейдж, квоту (дневные запросы free-модели или кредиты), действия.
+ * Компактная строка ключа.
+ *
+ * Показывает: чекбокс, метку + статус-бейдж (Активен / Лимит / Ошибка),
+ * относительное время последней проверки, квоту в формате `used/limit`
+ * (например `0/50`), код ответа и баланс, последние 4 символа ключа в кружочке,
+ * кнопки «Обновить» / «Копировать» / «Редактировать» / «Удалить» и прогресс-бар расхода.
+ *
+ * Относительное время пересчитывается каждую секунду для ВСЕХ строк локально,
+ * без сетевых запросов — поэтому обновление одного ключа не требует перезапроса остальных.
  */
 @Composable
 fun KeyRow(
@@ -54,16 +60,23 @@ fun KeyRow(
     index: Int,
     isSelected: Boolean,
     onCheckboxChange: (Boolean) -> Unit,
-    onLabelClick: () -> Unit,
+    onRefresh: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onCopied: () -> Unit
 ) {
-    var isKeyVisible by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000L)
+            now = System.currentTimeMillis()
+        }
+    }
 
     val status = statusOf(key)
-    val quotaFraction = quotaFractionOf(key)
+    val frac = quotaFractionOf(key)
+    val last4 = key.apiKey.takeLast(4)
 
     Card(
         modifier = Modifier
@@ -75,108 +88,139 @@ fun KeyRow(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 6.dp, vertical = 4.dp)
         ) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = onCheckboxChange,
-                colors = CheckboxDefaults.colors(
-                    uncheckedColor = MaterialTheme.colorScheme.outline,
-                    checkedColor = Color.primary
+            // ── Верхняя строка: чекбокс, метка, бейдж, квота/код/баланс ──
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = onCheckboxChange,
+                    colors = CheckboxDefaults.colors(
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                        checkedColor = Color.primary
+                    )
                 )
-            )
-
-            // Метка + маска ключа
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onLabelClick)
-                    .padding(end = 4.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = key.label.ifBlank { "Ключ #$index" },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        StatusBadge(status.text, status.color)
+                    }
                     Text(
-                        text = key.label.ifBlank { "Ключ #$index" },
-                        style = MaterialTheme.typography.titleSmall,
+                        text = relativeTime(key.lastCheckedAt, now),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.padding(start = 6.dp)
+                ) {
+                    Text(
+                        text = quotaLabel(key),
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f, fill = false)
+                        maxLines = 1
                     )
-                    StatusBadge(status.text, status.color)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (isKeyVisible) key.apiKey else maskKey(key.apiKey),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f, fill = false)
+                        text = codeText(key),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = status.color,
+                        maxLines = 1
                     )
-                    IconButton(
-                        onClick = { isKeyVisible = !isKeyVisible },
-                        modifier = Modifier.width(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isKeyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = if (isKeyVisible) "Скрыть" else "Показать",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            clipboard.setText(AnnotatedString(key.apiKey))
-                            onCopied()
-                        },
-                        modifier = Modifier.width(36.dp)
-                    ) {
-                        Icon(
-                            Icons.Filled.ContentCopy,
-                            contentDescription = "Копировать",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    balanceText(key)?.let { (txt, col) ->
+                        Text(
+                            text = txt,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = col,
+                            maxLines = 1
                         )
                     }
                 }
             }
 
-            // Квота: дневные запросы (free) или остаток кредитов
-            Column(
-                modifier = Modifier.width(78.dp),
-                horizontalAlignment = Alignment.End
+            // ── Нижняя строка: last4, Обновить, Копировать, прогресс, ред./удал. ──
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = quotaLabel(key),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
-                )
-                Text(
-                    text = quotaSubLabel(key),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-                if (quotaFraction >= 0f) {
+                // Последние 4 символа ключа в кружочке (без маски и без «глазика»)
+                Box(
+                    modifier = Modifier
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = last4,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                // Обновить ТОЛЬКО этот ключ (сеть)
+                IconButton(onClick = onRefresh, modifier = Modifier.width(34.dp)) {
+                    Icon(
+                        Icons.Filled.Refresh,
+                        contentDescription = "Обновить",
+                        tint = Color.primary
+                    )
+                }
+                // Копировать ключ
+                IconButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(key.apiKey))
+                        onCopied()
+                    },
+                    modifier = Modifier.width(34.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = "Копировать",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                // Прогресс-бар расхода (0 — пусто, растёт по мере использования)
+                if (frac >= 0f) {
                     LinearProgressIndicator(
-                        progress = { quotaFraction.coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(3.dp).padding(top = 2.dp),
-                        color = quotaColor(quotaFraction),
+                        progress = { frac.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .padding(horizontal = 4.dp),
+                        color = quotaColor(frac),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
-            }
-
-            // Действия
-            IconButton(onClick = onEdit, modifier = Modifier.width(36.dp)) {
-                Icon(Icons.Filled.Edit, contentDescription = "Редактировать", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            IconButton(onClick = onDelete, modifier = Modifier.width(36.dp)) {
-                Icon(Icons.Filled.Delete, contentDescription = "Удалить", tint = Color.error)
+                IconButton(onClick = onEdit, modifier = Modifier.width(34.dp)) {
+                    Icon(
+                        Icons.Filled.Edit,
+                        contentDescription = "Редактировать ключ",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onDelete, modifier = Modifier.width(34.dp)) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = "Удалить ключ",
+                        tint = Color.error
+                    )
+                }
             }
         }
     }
@@ -193,61 +237,111 @@ private fun StatusBadge(text: String, color: UiColor) {
         color = UiColor.White,
         modifier = Modifier
             .padding(start = 6.dp)
-            .background(color, androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
-            .padding(horizontal = 5.dp, vertical = 1.dp)
+            .border(1.dp, color, RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 1.dp)
     )
 }
 
-@Composable
+/**
+ * Статус ключа:
+ *  - «Ошибка» (жёлтый)  — ошибка сети/соединения, ошибка ответа OpenRouter или невалидный ключ.
+ *  - «Лимит» (красный)  — исчерпан суточный лимит запросов (или кредитный лимит).
+ *  - «Активен» (зелёный) — ключ валиден, лимит не исчерпан, ошибок нет.
+ *  - «Не проверен» (серый) — ключ ещё ни разу не проверялся.
+ */
 private fun statusOf(key: ApiKeyEntity): Status = when {
-    key.lastError != null -> Status("ошибка", Color.error)
-    key.freeDailyRemaining != null && key.freeDailyLimit != null && key.freeDailyRemaining!! == 0L -> Status("лимит исчерпан", Color.quotaCritical)
-    key.limitRemaining != null && key.limitRemaining!! <= 0.0 -> Status("лимит исчерпан", Color.quotaCritical)
-    key.isFreeTier -> Status("free", Color.quotaGood)
-    else -> Status("активен", Color.quotaGood)
+    key.lastCheckedAt == null -> Status("Не проверен", Color.outline)
+    key.lastError != null || (key.httpCode != null && key.httpCode != 200) ->
+        Status("Ошибка", Color.warning)
+    isQuotaExhausted(key) -> Status("Лимит", Color.error)
+    else -> Status("Активен", Color.success)
 }
 
-/** Доля остатка 0..1 для прогресс-бара, или -1 если неизвестно. */
-private fun quotaFractionOf(key: ApiKeyEntity): Float {
-    // Приоритет: дневные free-запросы (если пришли)
+/** Исчерпан ли лимит (суточные запросы free-моделей или кредитный лимит). */
+private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     val dl = key.freeDailyLimit
     val dr = key.freeDailyRemaining
-    if (dl != null && dl > 0 && dr != null) return (dr.toFloat() / dl.toFloat())
-    // Иначе кредиты
-    val limit = key.limit
+    if (dl != null && dl > 0) return dr != null && dr <= 0L
+    val lim = key.limit
     val rem = key.limitRemaining
-    if (limit != null && limit > 0 && rem != null) return (rem / limit).toFloat()
+    if (lim != null && lim > 0) return rem != null && rem <= 0.0
+    return false
+}
+
+/** Доля расхода 0..1 (progress-бар), или -1 если неизвестно. */
+private fun quotaFractionOf(key: ApiKeyEntity): Float {
+    val dl = key.freeDailyLimit
+    if (dl != null && dl > 0) {
+        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
+        return used.toFloat() / dl.toFloat()
+    }
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val rem = key.limitRemaining ?: lim
+        return ((lim - rem) / lim).toFloat()
+    }
     return -1f
 }
 
-/** Верхняя строка квоты: "45/50" (запросы) или "10.5" (кредиты). */
+/** Квота в формате `used/limit` без слов «в сутки», напр. `0/50` или `0/1000`. */
 private fun quotaLabel(key: ApiKeyEntity): String {
     val dl = key.freeDailyLimit
-    val dr = key.freeDailyRemaining
-    val du = key.freeDailyUsed
     if (dl != null && dl > 0) {
-        val left = dr ?: (dl - (du ?: 0L))
-        return "$left/$dl"
+        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
+        return "$used/$dl"
     }
-    return key.limitRemaining?.let { String.format("%.2f", it) } ?: "—"
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
+        return String.format("%.2f/%.2f", used, lim)
+    }
+    return "—"
 }
 
-/** Нижняя строка: "сутки" для запросов или "USD" для кредитов + время проверки. */
-private fun quotaSubLabel(key: ApiKeyEntity): String {
-    val timeStr = key.lastCheckedAt?.let { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) } ?: ""
-    val base = if (key.freeDailyLimit != null && key.freeDailyLimit!! > 0) "в сутки"
-        else if (key.limitRemaining != null) "USD"
-        else "без лимита"
-    return if (timeStr.isNotEmpty()) "$base, $timeStr" else base
-}
-
+/**
+ * Цвет прогресс-бара по доле расхода.
+ * Для лимита 50: 1–15 зелёный (≤30%), 16–20 светло-зелёный (≤40%),
+ * 21–35 жёлтый (≤70%), 36–50 красный (>70%). При ином лимите — пропорционально проценту.
+ */
 private fun quotaColor(frac: Float): UiColor = when {
-    frac > 0.5f -> Color.quotaGood
-    frac >= 0.2f -> Color.quotaWarning
+    frac <= 0.30f -> Color.quotaGood
+    frac <= 0.40f -> Color.quotaLightGood
+    frac <= 0.70f -> Color.quotaWarning
     else -> Color.quotaCritical
 }
 
-private fun maskKey(key: String): String {
-    if (key.length <= 12) return "••••••••••••"
-    return key.take(8) + "••••••••" + key.takeLast(4)
+/** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
+private fun codeText(key: ApiKeyEntity): String {
+    key.httpCode?.let { return "HTTP $it" }
+    return if (key.lastError != null) "нет ответа" else "—"
+}
+
+/** Баланс по ключу (положительный/нулевой/отрицательный), если доступен. */
+private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
+    val b = key.balanceUsd ?: key.limitRemaining ?: return null
+    val color = when {
+        b > 0.0 -> Color.balancePositive
+        b < 0.0 -> Color.balanceNegative
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val prefix = if (b > 0.0) "+" else ""
+    return String.format("%s%.2f USD", prefix, b) to color
+}
+
+/**
+ * Относительное время последней проверки:
+ * `01 сек. назад`, `1 мин. назад`, `10 мин. назад`, `1 час назад`,
+ * `1 день назад`, `1 год назад`.
+ */
+private fun relativeTime(lastCheckedAt: Long?, now: Long): String {
+    if (lastCheckedAt == null) return "—"
+    val totalSeconds = ((now - lastCheckedAt) / 1000L).coerceAtLeast(0L)
+    return when {
+        totalSeconds < 60 ->
+            String.format("%02d сек. назад", (totalSeconds % 60).toInt().coerceAtLeast(1))
+        totalSeconds < 3600 -> "${totalSeconds / 60} мин. назад"
+        totalSeconds < 86400 -> "${totalSeconds / 3600} час назад"
+        totalSeconds < 86400L * 365L -> "${totalSeconds / 86400} день назад"
+        else -> "${totalSeconds / (86400L * 365L)} год назад"
+    }
 }

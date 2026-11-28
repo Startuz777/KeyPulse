@@ -49,7 +49,9 @@ interface ApiKeyDao {
             free_daily_limit = :freeDailyLimit,
             free_daily_remaining = :freeDailyRemaining,
             last_checked_at = :lastCheckedAt,
-            last_error = :lastError
+            last_error = :lastError,
+            http_code = :httpCode,
+            balance_usd = :balanceUsd
         WHERE id = :id
     """)
     suspend fun updateQuotaResult(
@@ -64,6 +66,8 @@ interface ApiKeyDao {
         freeDailyLimit: Long?,
         freeDailyRemaining: Long?,
         lastCheckedAt: Long,
-        lastError: String?
+        lastError: String?,
+        httpCode: Int?,
+        balanceUsd: Double?
     ): Int
 }

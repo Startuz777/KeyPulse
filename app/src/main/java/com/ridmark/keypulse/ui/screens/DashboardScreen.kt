@@ -168,7 +168,7 @@ fun DashboardScreen(
                                 selectedIds = if (checked) selectedIds + key.id
                                 else selectedIds - key.id
                             },
-                            onLabelClick = { viewModel.refreshKey(key) },
+                            onRefresh = { viewModel.refreshKey(key) },
                             onEdit = { editingKey = key },
                             onDelete = { viewModel.deleteKey(key) },
                             onCopied = { toast = "Ключ скопирован" }

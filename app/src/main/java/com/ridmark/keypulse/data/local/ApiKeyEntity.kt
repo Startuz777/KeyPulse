@@ -68,6 +68,12 @@ data class ApiKeyEntity(
     @ColumnInfo(name = "last_error")
     var lastError: String? = null,
 
+    @ColumnInfo(name = "http_code")
+    var httpCode: Int? = null,
+
+    @ColumnInfo(name = "balance_usd")
+    var balanceUsd: Double? = null,
+
     @ColumnInfo(name = "created_at")
     var createdAt: Long = System.currentTimeMillis()
 )

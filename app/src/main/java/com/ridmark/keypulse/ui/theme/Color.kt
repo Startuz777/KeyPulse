@@ -28,6 +28,7 @@ object Color {
 
     // Quota progress
     val quotaGood: Color = Color(0xFF10B981)    // >50%
+    val quotaLightGood: Color = Color(0xFF34D399) // ≤40% (светло-зелёный)
     val quotaWarning: Color = Color(0xFFF59E0B) // 20-50%
     val quotaCritical: Color = Color(0xFFDC2626)// <20%
     val quotaUnknown: Color = Color(0xFF333A45) // безлимит
