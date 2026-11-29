@@ -272,8 +272,8 @@ fun CompactBottomBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
