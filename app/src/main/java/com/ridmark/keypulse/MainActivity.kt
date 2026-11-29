@@ -118,7 +118,12 @@ fun KeyPulseApp(container: AppContainer) {
     DisposableEffect(Unit) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) { isConnected = true }
+            override fun onAvailable(network: Network) {
+                val capabilities = cm.getNetworkCapabilities(network)
+                isConnected = capabilities != null
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
             override fun onUnavailable() { isConnected = false }
             override fun onLost(network: Network) { isConnected = false }
         }
@@ -204,15 +209,16 @@ fun KeyPulseApp(container: AppContainer) {
     }
 }
 
-private fun checkOpenRouterConnectivity(context: Context, client: com.ridmark.keypulse.data.remote.OpenRouterApiClient): Boolean {
+private suspend fun checkOpenRouterConnectivity(context: Context, client: com.ridmark.keypulse.data.remote.OpenRouterApiClient): Boolean {
     return try {
         val url = URL("https://openrouter.ai/api/v1/auth/key")
         val conn = url.openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
         conn.connectTimeout = 5000
         conn.readTimeout = 5000
+        val code = conn.responseCode
         conn.disconnect()
-        true
+        code in 200..299
     } catch (e: Exception) {
         false
     }
@@ -296,25 +302,32 @@ fun CompactBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
+            .padding(horizontal = 16.dp)
             .height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         IconButton(onClick = onMenu, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Menu, contentDescription = "Меню" )
         }
-        Button(
+        FilledIconButton(
             onClick = onAdd,
-            modifier = Modifier.size(48.dp, 48.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            modifier = Modifier.size(48.dp, 48.dp)
         ) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить ключ" )
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "Добавить ключ",
+                modifier = Modifier.size(24.dp),
+                tint = Color.White
+            )
         }
         IconButton(onClick = onSearch, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
         }
-        Box(modifier = Modifier.size(48.dp, 48.dp).clickable { onNetworkChecked() }) {
+        Box(
+            modifier = Modifier.size(48.dp, 48.dp).clickable { onNetworkChecked() },
+            contentAlignment = Alignment.Center
+        ) {
             NetworkIndicator(connected = isConnected)
         }
     }
@@ -325,7 +338,8 @@ fun NetworkIndicator(connected: Boolean) {
     Box(
         modifier = Modifier
             .size(24.dp)
-            .background(if (connected) Color.Green else Color.Red, shape = CircleShape)
+            .background(if (connected) Color.Green else Color.Red, shape = CircleShape),
+        contentAlignment = Alignment.Center
     )
 }
 
