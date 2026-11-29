@@ -2,7 +2,6 @@ package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,45 +29,38 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
-import com.ridmark.keypulse.ui.components.AddEditKeyDialog
-import com.ridmark.keypulse.ui.components.KeyRow
-import com.ridmark.keypulse.ui.theme.Color
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
     onOpenSettings: () -> Unit = {}
 ) {
     val keys by viewModel.keys.collectAsState()
+    val intervalMinutes by viewModel.intervalMinutes.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val lastRefreshMessage by viewModel.lastRefreshMessage.collectAsState()
-    var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf("all") }
-    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
-    var showAddDialog by remember { mutableStateOf(false) }
-    var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
-    var toast by remember { mutableStateOf<String?>(null) }
+
+    val query by remember { mutableStateOf("") }
+    val filter by remember { mutableStateOf("all") }
+    val selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+    val editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
+    val showAddDialog by remember { mutableStateOf(false) }
+    val toast by remember { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
-
-    LaunchedEffect(listState) {
-        // Простое обновление при входе/обновлении экрана:
-        // viewModel.isRefreshing уже управляется внешне, здесь можно вызвать
-        // refreshAll при первом показа экрана, если нужно — но оставим кнопку.
-    }
 
     val activeCount = keys.count { it.lastError == null }
     val inactiveCount = keys.count { it.lastError != null }
@@ -87,11 +79,28 @@ fun DashboardScreen(
         matchesQuery && matchesFilter
     }
 
+    // Рефреш времени (без опроса всех ключей) и алерт на результат.
+    LaunchedEffect(lastRefreshMessage) {
+        if (lastRefreshMessage != null) {
+            toast = lastRefreshMessage
+        }
+    }
+
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+                title = {
+                    Text(
+                        text = "KeyPulse",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.onSurface,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                },
                 actions = {
                     IconButton(onClick = { viewModel.refreshAll() }) {
                         if (isRefreshing) {
@@ -101,7 +110,11 @@ fun DashboardScreen(
                                 color = Color.onSurfaceVariant
                             )
                         } else {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Обновить")
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = "Обновить",
+                                tint = Color.onSurfaceVariant
+                            )
                         }
                     }
                 },
@@ -111,6 +124,9 @@ fun DashboardScreen(
                     actionIconContentColor = Color.onSurfaceVariant
                 )
             )
+        },
+        bottomBar = {
+            null
         }
     ) { padding ->
         Column(
@@ -122,12 +138,12 @@ fun DashboardScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Поиск по метке или ключу…", fontSize = 13.sp) },
+                placeholder = { Text(text = "Поиск по метке или ключу…", fontSize = 13.sp) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 6.dp)
-            }
+            )
 
             Row(
                 modifier = Modifier
@@ -154,8 +170,7 @@ fun DashboardScreen(
                             index = (keys.indexOf(key) + 1),
                             isSelected = key.id in selectedIds,
                             onCheckboxChange = { checked ->
-                                selectedIds = if (checked) selectedIds + key.id
-                                else selectedIds - key.id
+                                selectedIds = if (checked) selectedIds + key.id else selectedIds - key.id
                             },
                             onRefresh = { viewModel.refreshKey(key) },
                             onEdit = { editingKey = key },
@@ -170,10 +185,14 @@ fun DashboardScreen(
                 MassActionsBar(
                     count = selectedIds.size,
                     onRefreshSelected = {
-                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
+                        selectedIds.forEach { id ->
+                            keys.find { it.id == id }?.let { viewModel.refreshKey(it) }
+                        }
                     },
                     onDeleteSelected = {
-                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.deleteKey(it) } }
+                        selectedIds.forEach { id ->
+                            keys.find { it.id == id }?.let { viewModel.deleteKey(it) }
+                        }
                         selectedIds = emptySet()
                     },
                     onClear = { selectedIds = emptySet() }
@@ -181,7 +200,6 @@ fun DashboardScreen(
             }
         }
     )
-
 
     if (showAddDialog) {
         AddEditKeyDialog(
@@ -193,6 +211,7 @@ fun DashboardScreen(
             }
         )
     }
+
     editingKey?.let { k ->
         AddEditKeyDialog(
             keyToEdit = k,
@@ -207,7 +226,9 @@ fun DashboardScreen(
     toast?.let { msg ->
         AlertDialog(
             onDismissRequest = { toast = null },
-            confirmButton = { TextButton(onClick = { toast = null }) { Text("OK") } },
+            confirmButton = {
+                TextButton(onClick = { toast = null }) { Text("OK") }
+            },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
