@@ -128,7 +128,7 @@ fun DashboardScreen(
     val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
 
     val filtered = keys.sortedBy { label ->
-        val digits = label.filter { it.isDigit() }
+        val digits = label.filter { d -> d.isDigit() }
         digits.toIntOrNull() ?: Int.MAX_VALUE
     }.filter { k ->
         val q = query.trim()
