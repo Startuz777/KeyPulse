@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +42,7 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
         label = {
             Text(
                 text = "$label ($count)",
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
@@ -52,7 +53,8 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             selectedContainerColor = accent,
             selectedLabelColor = UiColor.White
-        )
+        ),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
     )
 }
 

@@ -245,7 +245,7 @@ fun DashboardScreen(
             ) {
                 Row(
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(1.dp)
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     Checkbox(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
