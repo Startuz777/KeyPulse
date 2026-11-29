@@ -41,8 +41,6 @@ fun AddEditKeyDialog(
     fun validate(): Boolean {
         val trimmedKey = apiKey.trim()
         val trimmedLabel = label.trim()
-        val trimmedKey = apiKey.trim()
-        val trimmedLabel = label.trim()
         val keyRegex = Regex("^sk-or-[A-Za-z0-9_-]{16,}$")
         if (!keyRegex.matches(trimmedKey)) {
             errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
