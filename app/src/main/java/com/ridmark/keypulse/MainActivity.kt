@@ -4,7 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.NetworkCallback
+import android.net.ConnectivityManager.NetworkCallback
+import android.net.ConnectivityManager.NetworkRequest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
