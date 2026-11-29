@@ -40,8 +40,8 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
         onClick = onClick,
         label = {
             Text(
-                text = "$label ($count)",
-                fontSize = 11.sp,
+                text = label,
+                fontSize = 10.sp,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
