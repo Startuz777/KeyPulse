@@ -332,15 +332,16 @@ fun CompactBottomBar(
 
 @Composable
 fun NetworkIndicator(connected: Boolean, showLabel: Boolean = false) {
-    Column(
-        modifier = Modifier.padding(bottom = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Row(
+        modifier = Modifier.padding(end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         if (showLabel) {
             Text(
                 text = "индикатор сети",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Box(
