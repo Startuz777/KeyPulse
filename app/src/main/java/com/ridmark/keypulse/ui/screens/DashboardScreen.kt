@@ -150,16 +150,21 @@ fun DashboardScreen(
                     .focusRequester(searchFocusRequester)
             )
 
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.Center
+                contentAlignment = Alignment.Center
             ) {
-                FilterChipEx("Все", keys.size, filter == "all", Color.primary) { focusManager.clearFocus(); filter = "all" }
-                FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { focusManager.clearFocus(); filter = "active" }
-                FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { focusManager.clearFocus(); filter = "inactive" }
-                FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { focusManager.clearFocus(); filter = "error" }
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChipEx("Все", keys.size, filter == "all", Color.primary) { focusManager.clearFocus(); filter = "all" }
+                    FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { focusManager.clearFocus(); filter = "active" }
+                    FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { focusManager.clearFocus(); filter = "inactive" }
+                    FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { focusManager.clearFocus(); filter = "error" }
+                }
             }
 
             if (filtered.isEmpty()) {
