@@ -247,6 +247,7 @@ private suspend fun exportKeysToUri(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CompactBottomBar(
     onMenu: () -> Unit,
