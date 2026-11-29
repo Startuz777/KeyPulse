@@ -3,8 +3,7 @@ package com.ridmark.keypulse.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -18,19 +17,44 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 
 @Composable
 fun AddEditKeyDialog(
     keyToEdit: ApiKeyEntity? = null,
+    existingKeys: List<ApiKeyEntity> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (apiKey: String, label: String?) -> Unit
 ) {
     var apiKey by remember { mutableStateOf(keyToEdit?.apiKey ?: "") }
     var label by remember { mutableStateOf(keyToEdit?.label ?: "") }
-    var showKey by remember { mutableStateOf(keyToEdit == null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val clipboard = LocalClipboardManager.current
+
+    fun validate(): Boolean {
+        val trimmedKey = apiKey.trim()
+        val trimmedLabel = label.trim()
+        if (!trimmedKey.startsWith("sk-or-")) {
+            errorMessage = "Неверный формат ключа OpenRouter (должен начинаться с sk-or-)"
+            return false
+        }
+        val duplicate = existingKeys.any { k ->
+            k.id != keyToEdit?.id && k.apiKey == trimmedKey
+        } || existingKeys.any { k ->
+            k.id != keyToEdit?.id && k.label.equals(trimmedLabel, ignoreCase = true) && trimmedLabel.isNotEmpty()
+        }
+        if (duplicate) {
+            errorMessage = "Ключ или метка уже существует"
+            return false
+        }
+        errorMessage = null
+        return true
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -38,38 +62,39 @@ fun AddEditKeyDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
-                    value = apiKey,
-                    onValueChange = { apiKey = it },
-                    label = { Text("API Key") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = if (showKey) VisualTransformation.None
-                    else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showKey = !showKey }) {
-                            Icon(
-                                imageVector = if (showKey) Icons.Filled.VisibilityOff
-                                else Icons.Filled.Visibility,
-                                contentDescription = if (showKey) "Скрыть" else "Показать"
-                            )
-                        }
-                    }
-                )
-                OutlinedTextField(
                     value = label,
-                    onValueChange = { label = it },
-                    label = { Text("Название (необязательно)") },
+                    onValueChange = {
+                        label = it
+                        errorMessage = null
+                    },
+                    label = { Text("Метка (название)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                androidx.compose.foundation.layout.Spacer(
+                    modifier = Modifier.height(4.dp)
+                )
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = {
+                        apiKey = it
+                        errorMessage = null
+                    },
+                    label = { Text("API Key") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                errorMessage?.let { Text(text = errorMessage, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
-            Button(onClick = {
-                if (apiKey.trim().startsWith("sk-")) {
-                    onSave(apiKey.trim(), label.trim().takeIf { it.isNotEmpty() })
+            Button(
+                onClick = {
+                    if (validate()) {
+                        onSave(apiKey.trim(), label.trim().takeIf { it.isNotEmpty() })
+                    }
                 }
-            }) {
+            ) {
                 Text(text = "Сохранить")
             }
         },

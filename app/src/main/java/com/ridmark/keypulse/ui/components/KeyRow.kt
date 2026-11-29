@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.ui.components
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,11 +27,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as UiColor
@@ -38,21 +34,16 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
-import kotlinx.coroutines.delay
 
 /**
- * Компактная строка ключа.
+ * Компактная строка ключа (высота ~56dp, две строки).
  *
- * Показывает: чекбокс, метку + статус-бейдж (Активен / Лимит / Ошибка),
- * относительное время последней проверки, квоту в формате `used/limit`
- * (например `0/50`), код ответа и баланс, последние 4 символа ключа в кружочке,
- * кнопки «Обновить» / «Копировать» / «Редактировать» / «Удалить» и прогресс-бар расхода.
- *
- * Относительное время пересчитывается каждую секунду для ВСЕХ строк локально,
- * без сетевых запросов — поэтому обновление одного ключа не требует перезапроса остальных.
+ * Строка 1: чекбокс · метка + бейдж · квота/код/баланс (справа).
+ * Строка 2: кружочек с 4 символами · Обновить · Копировать · прогресс-бар · Редактировать · Удалить · время.
  */
 @Composable
 fun KeyRow(
@@ -80,15 +71,17 @@ fun KeyRow(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp)
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(0.6f)
-                    .padding(end = 4.dp)
+            // ── Строка 1: чекбокс · метка + бейдж · метрики справа ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Checkbox(
                     checked = isSelected,
@@ -103,85 +96,138 @@ fun KeyRow(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 StatusBadge(status.text, status.color)
-                Box(
-                    modifier = Modifier
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                // Метрики справа в одну компактную строку
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = last4,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = quotaLabel(key),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
                     )
+                    Text(
+                        text = codeText(key),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = status.color,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    balanceText(key)?.let { (txt, col) ->
+                        Text(
+                            text = txt,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = col,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
-                IconButton(onClick = onRefresh, modifier = Modifier.width(30.dp)) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Обновить", tint = Color.primary)
-                }
-                IconButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(key.apiKey))
-                        onCopied()
-                    },
-                    modifier = Modifier.width(30.dp)
-                ) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = "Копировать", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(
-                    text = relativeTime(key.lastCheckedAt),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
             }
-            Column(
-                modifier = Modifier
-                    .weight(0.4f)
+
+            // ── Строка 2: кружочек · Обновить · Копировать · прогресс · Редактировать · Удалить ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = quotaLabel(key),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
-                )
+                // Левая группа: кружочек + Обновить + Копировать
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = last4,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    IconButton(onClick = onRefresh, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = "Обновить",
+                            tint = Color.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(key.apiKey))
+                            onCopied()
+                        },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = "Копировать",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+                // По центру: прогресс-бар расхода
                 if (frac >= 0f) {
                     LinearProgressIndicator(
                         progress = { frac.coerceIn(0f, 1f) },
                         modifier = Modifier
-                            .height(6.dp)
-                            .padding(horizontal = 4.dp),
+                            .weight(1f)
+                            .height(5.dp),
                         color = quotaColor(frac),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 } else {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.weight(1f).height(5.dp))
                 }
-                Text(
-                    text = codeText(key),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = status.color,
-                    maxLines = 1
-                )
-                balanceText(key)?.let { (txt, col) ->
-                    Text(
-                        text = txt,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = col,
-                        maxLines = 1
-                    )
-                }
-                IconButton(onClick = onEdit, modifier = Modifier.width(30.dp)) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Редактировать ключ", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = onDelete, modifier = Modifier.width(30.dp)) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Удалить ключ", tint = Color.error)
+                // Правая группа: Редактировать + Удалить
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = "Редактировать ключ",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = "Удалить ключ",
+                            tint = Color.error,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
+
+            // ── Относительное время (компактно, в одну строку) ──
+            Text(
+                text = relativeTime(key.lastCheckedAt),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false
+            )
         }
     }
 }
@@ -195,10 +241,11 @@ private fun StatusBadge(text: String, color: UiColor) {
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         color = UiColor.White,
+        maxLines = 1,
+        softWrap = false,
         modifier = Modifier
-            .padding(start = 6.dp)
             .border(1.dp, color, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp, vertical = 1.dp)
+            .padding(horizontal = 5.dp, vertical = 1.dp)
     )
 }
 

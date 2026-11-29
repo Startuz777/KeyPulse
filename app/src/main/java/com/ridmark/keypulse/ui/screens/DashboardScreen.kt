@@ -1,8 +1,8 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,42 +12,36 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
+import com.ridmark.keypulse.ui.theme.Color
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.ui.theme.Color
@@ -67,12 +61,13 @@ fun DashboardScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(lastRefreshMessage) {
-        val msg = lastRefreshMessage
-        if (msg != null && msg.isNotBlank()) {
-            toast = msg
-            viewModel.clearRefreshMessage()
-        }
+
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(listState) {
+        // Простое обновление при входе/обновлении экрана:
+        // viewModel.isRefreshing уже управляется внешне, здесь можно вызвать
+        // refreshAll при первом показа экрана, если нужно — но оставим кнопку.
     }
 
     val activeCount = keys.count { it.lastError == null }
@@ -87,7 +82,6 @@ fun DashboardScreen(
             "active" -> k.lastError == null
             "inactive" -> k.lastError != null
             "error" -> k.lastError != null
-            "duplicates" -> keys.count { it.apiKey == k.apiKey } > 1
             else -> true
         }
         matchesQuery && matchesFilter
@@ -99,22 +93,16 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
-                    IconButton(onClick = { showAddDialog = true }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
-                    }
-                    if (isRefreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.dp,
-                            color = Color.onSurfaceVariant
-                        )
-                    } else {
-                        IconButton(onClick = { viewModel.refreshAll() }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Проверить ключи")
+                    IconButton(onClick = { viewModel.refreshAll() }) {
+                        if (isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.onSurfaceVariant
+                            )
+                        } else {
+                            Icon(Icons.Filled.Refresh, contentDescription = "Обновить")
                         }
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Настройки")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -131,8 +119,6 @@ fun DashboardScreen(
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            SummaryBar(keys = keys, active = activeCount, inactive = inactiveCount)
-
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -141,7 +127,7 @@ fun DashboardScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 6.dp)
-            )
+            }
 
             Row(
                 modifier = Modifier
@@ -149,16 +135,19 @@ fun DashboardScreen(
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                FilterChipEx("Все", keys.size, filter == "all") { filter = "all" }
-                FilterChipEx("Актив.", activeCount, filter == "active") { filter = "active" }
-                FilterChipEx("Неактив.", inactiveCount, filter == "inactive") { filter = "inactive" }
-                FilterChipEx("Ошибка", inactiveCount, filter == "error") { filter = "error" }
+                FilterChipEx("Все", keys.size, filter == "all", Color.primary) { filter = "all" }
+                FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { filter = "active" }
+                FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { filter = "inactive" }
+                FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { filter = "error" }
             }
 
             if (filtered.isEmpty()) {
-                EmptyState(hasKeys = keys.isNotEmpty())
+                EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { showAddDialog = true })
             } else {
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize()
+                ) {
                     items(filtered, key = { it.id }) { key ->
                         KeyRow(
                             key = key,
@@ -191,11 +180,13 @@ fun DashboardScreen(
                 )
             }
         }
-    }
+    )
+
 
     if (showAddDialog) {
         AddEditKeyDialog(
             keyToEdit = null,
+            existingKeys = keys,
             onDismiss = { showAddDialog = false },
             onSave = { apiKey, label ->
                 viewModel.saveKey(apiKey, label); showAddDialog = false
@@ -205,6 +196,7 @@ fun DashboardScreen(
     editingKey?.let { k ->
         AddEditKeyDialog(
             keyToEdit = k,
+            existingKeys = keys,
             onDismiss = { editingKey = null },
             onSave = { apiKey, label ->
                 viewModel.updateKey(k, apiKey, label); editingKey = null
@@ -216,7 +208,14 @@ fun DashboardScreen(
         AlertDialog(
             onDismissRequest = { toast = null },
             confirmButton = { TextButton(onClick = { toast = null }) { Text("OK") } },
-            text = { Text(msg) }
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = msg, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         )
     }
 }
