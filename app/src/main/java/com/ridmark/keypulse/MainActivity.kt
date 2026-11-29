@@ -278,7 +278,6 @@ fun CompactBottomBar(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = "Поиск", style = MaterialTheme.typography.bodyMedium) },
-                placeholder = { Text(text = "Поиск") },
                 colors = TextFieldDefaults.textFieldColors()
             )
         }
@@ -370,8 +369,11 @@ fun RightDrawer(
                         onClick = onAboutClick
                     )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text(text = "KeyPulse v1.0.0", style = MaterialTheme.typography.bodySmall)
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                    Text(
+                        text = "KeyPulse v1.0.0",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+                    )
                 }
             }
         }
