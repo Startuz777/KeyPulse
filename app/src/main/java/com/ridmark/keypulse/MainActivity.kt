@@ -130,6 +130,18 @@ fun KeyPulseApp(container: AppContainer) {
         }
         val request = NetworkRequest.Builder().build()
         cm.registerNetworkCallback(request, callback)
+
+        // Initial state check
+        val activeNetwork = cm.activeNetwork
+        if (activeNetwork != null) {
+            val capabilities = cm.getNetworkCapabilities(activeNetwork)
+            isConnected = capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } else {
+            isConnected = false
+        }
+
         onDispose {
             cm.unregisterNetworkCallback(callback)
         }
@@ -156,12 +168,7 @@ fun KeyPulseApp(container: AppContainer) {
                 onAdd = { selectedIndex = 0; showAddDialog = true },
                 onSearch = { searchFocus = true },
                 isConnected = isConnected,
-                onNetworkChecked = {
-                    scope.launch(Dispatchers.IO) {
-                        val ok = checkOpenRouterConnectivity(context, openRouterApiClient)
-                        isConnected = ok
-                    }
-                },
+
             )
         }
     ) { paddingValues ->
@@ -297,7 +304,6 @@ fun CompactBottomBar(
     onAdd: () -> Unit,
     onSearch: () -> Unit,
     isConnected: Boolean,
-    onNetworkChecked: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -326,7 +332,7 @@ fun CompactBottomBar(
             Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
         }
         Box(
-            modifier = Modifier.size(48.dp, 48.dp).clickable { onNetworkChecked() },
+            modifier = Modifier.size(48.dp, 48.dp),
             contentAlignment = Alignment.Center
         ) {
             NetworkIndicator(connected = isConnected)

@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,12 +70,14 @@ fun DashboardScreen(
 
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(searchFocus) {
         if (searchFocus) {
             searchFocusRequester.requestFocus()
             keyboardController?.show()
         }
+        searchFocus = false
     }
 
     val listState = rememberLazyListState()
@@ -111,10 +114,10 @@ fun DashboardScreen(
         TopAppBar(
                 title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
-                    IconButton(onClick = { showAddDialog = true }) {
+                    IconButton(onClick = { focusManager.clearFocus(); showAddDialog = true }) {
                         Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
                     }
-                    IconButton(onClick = { viewModel.refreshAll() }) {
+                    IconButton(onClick = { focusManager.clearFocus(); viewModel.refreshAll() }) {
                         if (isRefreshing) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
@@ -136,14 +139,14 @@ fun DashboardScreen(
         if (selectedIds.isNotEmpty()) {
             MassActionsBar(
                     count = selectedIds.size,
-                    onRefreshSelected = {
+                    onRefreshSelected = { focusManager.clearFocus();
                         selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
                     },
-                    onDeleteSelected = {
+                    onDeleteSelected = { focusManager.clearFocus();
                         selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.deleteKey(it) } }
                         selectedIds = emptySet()
                     },
-                    onClear = { selectedIds = emptySet() }
+                    onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
                 )
         }
         OutlinedTextField(
@@ -163,14 +166,14 @@ fun DashboardScreen(
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                FilterChipEx("Все", keys.size, filter == "all", Color.primary) { filter = "all" }
-                FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { filter = "active" }
-                FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { filter = "inactive" }
-                FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { filter = "error" }
+                FilterChipEx("Все", keys.size, filter == "all", Color.primary) { focusManager.clearFocus(); filter = "all" }
+                FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { focusManager.clearFocus(); filter = "active" }
+                FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { focusManager.clearFocus(); filter = "inactive" }
+                FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { focusManager.clearFocus(); filter = "error" }
             }
 
             if (filtered.isEmpty()) {
-                EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { showAddDialog = true })
+                EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { focusManager.clearFocus(); showAddDialog = true })
             } else {
                 LazyColumn(
                     state = listState,
