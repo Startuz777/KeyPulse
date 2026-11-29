@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -40,8 +41,11 @@ fun AddEditKeyDialog(
     fun validate(): Boolean {
         val trimmedKey = apiKey.trim()
         val trimmedLabel = label.trim()
-        if (!trimmedKey.startsWith("sk-or-")) {
-            errorMessage = "Неверный формат ключа OpenRouter (должен начинаться с sk-or-)"
+        val trimmedKey = apiKey.trim()
+        val trimmedLabel = label.trim()
+        val keyRegex = Regex("^sk-or-[A-Za-z0-9_-]{16,}$")
+        if (!keyRegex.matches(trimmedKey)) {
+            errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
             return false
         }
         val duplicate = existingKeys.any { k ->
@@ -83,7 +87,18 @@ fun AddEditKeyDialog(
                     },
                     label = { Text("API Key") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        IconButton(onClick = {
+                            val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                            if (pasted.isNotEmpty()) {
+                                apiKey = pasted
+                                errorMessage = null
+                            }
+                        }) {
+                            Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                        }
+                    }
                 )
                 errorMessage?.let { error ->
                     Text(text = error, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
