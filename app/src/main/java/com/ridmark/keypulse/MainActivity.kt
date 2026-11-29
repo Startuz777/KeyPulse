@@ -118,29 +118,27 @@ fun KeyPulseApp(container: AppContainer) {
 
     DisposableEffect(Unit) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        fun updateFromCapabilities(network: Network?) {
+            val capabilities = network?.let { cm.getNetworkCapabilities(it) }
+            isConnected = capabilities != null &&
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            // NET_CAPABILITY_VALIDATED arrives a bit later, so treat INTERNET as sufficient
+        }
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                val capabilities = cm.getNetworkCapabilities(network)
-                isConnected = capabilities != null
-                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            override fun onAvailable(network: Network) { updateFromCapabilities(network) }
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                isConnected = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             }
             override fun onUnavailable() { isConnected = false }
             override fun onLost(network: Network) { isConnected = false }
         }
-        val request = NetworkRequest.Builder().build()
+        val request = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
         cm.registerNetworkCallback(request, callback)
 
         // Initial state check
-        val activeNetwork = cm.activeNetwork
-        if (activeNetwork != null) {
-            val capabilities = cm.getNetworkCapabilities(activeNetwork)
-            isConnected = capabilities != null
-                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        } else {
-            isConnected = false
-        }
+        updateFromCapabilities(cm.activeNetwork)
 
         onDispose {
             cm.unregisterNetworkCallback(callback)
@@ -318,16 +316,8 @@ fun CompactBottomBar(
         IconButton(onClick = onMenu, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Menu, contentDescription = "Меню" )
         }
-        FilledIconButton(
-            onClick = onAdd,
-            modifier = Modifier.size(48.dp, 48.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Добавить ключ",
-                modifier = Modifier.size(24.dp),
-                tint = Color.White
-            )
+        IconButton(onClick = onAdd, modifier = Modifier.size(48.dp, 48.dp)) {
+            Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить ключ")
         }
         IconButton(onClick = onSearch, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
