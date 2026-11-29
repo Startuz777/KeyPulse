@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,12 +65,12 @@ import com.ridmark.keypulse.ui.theme.KeyPulseTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.regex.Pattern
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,7 +89,7 @@ private fun dashboardViewModelFactory(container: AppContainer): ViewModelProvide
     object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DashboardViewModel(container.repository, container.apiClient) as T
+            return DashboardViewModel(container.repository) as T
         }
     }
 
@@ -111,7 +112,7 @@ fun KeyPulseApp(container: AppContainer) {
     val repository: KeyRepository = container.repository
     val openRouterApiClient = com.ridmark.keypulse.data.remote.OpenRouterApiClient()
 
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(arrayOf("text/plain"))) { uri ->
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         scope.launch { importKeysFromUri(context, uri, repository, openRouterApiClient, { importMessage = it }) }
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -193,14 +194,18 @@ private suspend fun importKeysFromUri(
         val reader = BufferedReader(InputStreamReader(inputStream, java.nio.charset.StandardCharsets.UTF_8))
         val added = mutableListOf<String>()
         val errors = mutableListOf<String>()
+        val keyPattern = Pattern.compile("^sk-or-[A-Za-z0-9_-]{16,}$")
+        val existingKeys = repository.getAllKeys()
+        val existingLabels = existingKeys.map { it.label }
+        val existingApiKeys = existingKeys.map { it.apiKey }
         reader.use { reader ->
             reader.lineSequence().forEach { line ->
                 val parts = line.trim().split(" ", limit = 2)
                 if (parts.size == 2) {
                     val label = parts[0].trim()
                     val key = parts[1].trim()
-                    if (key.matches(Regex("^sk-or-[A-Za-z0-9_-]{16,}$"))) {
-                        if (!repository.isDuplicateKey(key) && !repository.isDuplicateLabel(label)) {
+                    if (keyPattern.matcher(key).matches()) {
+                        if (key !in existingApiKeys && label !in existingLabels) {
                             repository.saveKey(apiKey = key, label = label)
                             added.add(key)
                         } else {
@@ -235,7 +240,7 @@ private suspend fun exportKeysToUri(
         val outputStream = context.contentResolver.openOutputStream(uri, "w") ?: return
         OutputStreamWriter(outputStream, java.nio.charset.StandardCharsets.UTF_8).use { writer ->
             keys.forEach { key ->
-                writer.write("${key.label}${key.apiKey}\n")
+                writer.write("${key.label} ${key.apiKey}\n")
             }
         }
         onResult("Экспортировано ${keys.size} ключ(ей)")
@@ -261,7 +266,7 @@ fun CompactBottomBar(
         Button(
             onClick = onAdd,
             modifier = Modifier.size(48.dp, 48.dp),
-            shape = androidx.compose.foundation.shape.CircleShape,
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = null)
@@ -278,24 +283,18 @@ fun CompactBottomBar(
             )
         }
         Box(modifier = Modifier.size(48.dp, 48.dp)) {
-            CircleScope(connected = isConnected)
+            NetworkIndicator(connected = isConnected)
         }
     }
 }
 
 @Composable
-private fun CircleScope(connected: Boolean) {
-    Canvas(
+fun NetworkIndicator(connected: Boolean) {
+    Box(
         modifier = Modifier
             .size(24.dp)
-            .background(Color.White)
-            .clip(CircleScope)
-    ) {
-        drawCircle(
-            color = if (connected) Color.Green else Color.Red,
-            radius = 12.dp
-        )
-    }
+            .background(if (connected) Color.Green else Color.Red)
+    )
 }
 
 @Composable
@@ -319,7 +318,6 @@ fun RightDrawer(
                 .fillMaxHeight()
                 .width(280.dp)
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, Color.Gray, CircleScope)
         ) {
             Box(modifier = Modifier.fillMaxHeight()) {
                 Column(
