@@ -121,7 +121,7 @@ fun DashboardScreen(
                     Row {
                         Text(text = "KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Free", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.Green)
+                        Text(text = "Free", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.success)
                     }
                 },
                 actions = {
