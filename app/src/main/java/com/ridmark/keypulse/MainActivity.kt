@@ -165,7 +165,7 @@ fun KeyPulseApp(container: AppContainer) {
                 onMenu = { drawerOpen = true },
                 onAdd = { selectedIndex = 0; showAddDialog = true },
                 onSearch = { searchFocus = true },
-                isConnected = isConnected,
+                onRefresh = { dashboardViewModel.refreshAll() },
 
             )
         }
@@ -176,7 +176,8 @@ fun KeyPulseApp(container: AppContainer) {
                     viewModel = dashboardViewModel,
                     onOpenSettings = { selectedIndex = 1 },
                     searchFocus = searchFocus,
-                    onSearchFocusHandled = { searchFocus = false }
+                    onSearchFocusHandled = { searchFocus = false },
+                    isConnected = isConnected
                 )
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
@@ -302,7 +303,7 @@ fun CompactBottomBar(
     onMenu: () -> Unit,
     onAdd: () -> Unit,
     onSearch: () -> Unit,
-    isConnected: Boolean,
+    onRefresh: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -322,11 +323,8 @@ fun CompactBottomBar(
         IconButton(onClick = onSearch, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
         }
-        Box(
-            modifier = Modifier.size(48.dp, 48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            NetworkIndicator(connected = isConnected)
+        IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp, 48.dp)) {
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Обновить")
         }
     }
 }

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
+import com.ridmark.keypulse.NetworkIndicator
 import com.ridmark.keypulse.ui.theme.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,7 +57,8 @@ fun DashboardScreen(
     viewModel: DashboardViewModel,
     onOpenSettings: () -> Unit,
     searchFocus: Boolean = false,
-    onSearchFocusHandled: () -> Unit = {}
+    onSearchFocusHandled: () -> Unit = {},
+    isConnected: Boolean = false
 ) {
     val keys by viewModel.keys.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
@@ -115,20 +117,7 @@ fun DashboardScreen(
         TopAppBar(
                 title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
-                    IconButton(onClick = { focusManager.clearFocus(); showAddDialog = true }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Добавить ключ")
-                    }
-                    IconButton(onClick = { focusManager.clearFocus(); viewModel.refreshAll() }) {
-                        if (isRefreshing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.onSurfaceVariant
-                            )
-                        } else {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Обновить")
-                        }
-                    }
+                    NetworkIndicator(connected = isConnected)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
