@@ -57,7 +57,7 @@ fun DashboardScreen(viewModel: DashboardViewModel, onOpenSettings: () -> Unit) {
     var showAddDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
-    val filter by remember { mutableStateOf("all") }
+    var filter by remember { mutableStateOf("all") }
     val listState = rememberLazyListState()
 
     LaunchedEffect(lastRefreshMessage) {
