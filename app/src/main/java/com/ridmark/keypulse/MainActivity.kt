@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInsets
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -268,10 +269,14 @@ fun CompactBottomBar(
     isConnected: Boolean,
     onNetworkChecked: () -> Unit
 ) {
+    val windowInsets = LocalWindowInsets.current
+    val density = LocalDensity.current
+    val navBottomDp = with(density) { windowInsets.navigationBars.bottom.toDp() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(56.dp)
+            .padding(bottom = navBottomDp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

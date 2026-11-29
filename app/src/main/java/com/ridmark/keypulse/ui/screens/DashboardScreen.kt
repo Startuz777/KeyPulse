@@ -103,10 +103,12 @@ fun DashboardScreen(
         matchesQuery && matchesFilter
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        TopAppBar(
                 title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = { showAddDialog = true }) {
@@ -130,10 +132,9 @@ fun DashboardScreen(
                     actionIconContentColor = Color.onSurfaceVariant
                 )
             )
-        },
-        bottomBar = {
-            if (selectedIds.isNotEmpty()) {
-                MassActionsBar(
+
+        if (selectedIds.isNotEmpty()) {
+            MassActionsBar(
                     count = selectedIds.size,
                     onRefreshSelected = {
                         selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
@@ -144,16 +145,8 @@ fun DashboardScreen(
                     },
                     onClear = { selectedIds = emptySet() }
                 )
-            }
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            OutlinedTextField(
+        OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text("Поиск по метке или ключу…", fontSize = 13.sp) },
@@ -200,7 +193,6 @@ fun DashboardScreen(
                     }
                 }
             }
-        }
     }
 
     if (showAddDialog) {
