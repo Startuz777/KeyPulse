@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +21,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,8 +98,8 @@ fun MassActionsBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -112,58 +110,25 @@ fun MassActionsBar(
                 softWrap = false
             )
             Spacer(Modifier.weight(1f))
-            TextButton(
-                onClick = onClear,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Отмена",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false,
-                    fontSize = 12.sp
-                )
-            }
-            TextButton(
-                onClick = onRefreshSelected,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Обновить",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.primary,
-                    maxLines = 1,
-                    softWrap = false,
-                    fontSize = 12.sp
-                )
-            }
-            TextButton(
-                onClick = onDownloadSelected,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Скачать",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.success,
-                    maxLines = 1,
-                    softWrap = false,
-                    fontSize = 12.sp
-                )
-            }
-            TextButton(
-                onClick = onDeleteSelected,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Удалить",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.error,
-                    maxLines = 1,
-                    softWrap = false,
-                    fontSize = 12.sp
-                )
-            }
+            ActionLabel("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
+            ActionLabel("Обновить", Color.primary, onRefreshSelected)
+            ActionLabel("Скачать", Color.success, onDownloadSelected)
+            ActionLabel("Удалить", Color.error, onDeleteSelected)
         }
     }
+}
+
+@Composable
+private fun ActionLabel(text: String, color: UiColor, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        fontSize = 12.sp,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+    )
 }
