@@ -53,8 +53,7 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             selectedContainerColor = accent,
             selectedLabelColor = UiColor.White
-        ),
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+        )
     )
 }
 
