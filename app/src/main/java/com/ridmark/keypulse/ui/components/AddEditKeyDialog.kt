@@ -85,7 +85,9 @@ fun AddEditKeyDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                errorMessage?.let { Text(text = errorMessage, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
+                errorMessage?.let { error ->
+                    Text(text = error, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
