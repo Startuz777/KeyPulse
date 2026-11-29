@@ -122,7 +122,7 @@ fun KeyPulseApp(container: AppContainer) {
             override fun onUnavailable() { isConnected = false }
             override fun onLost(network: Network) { isConnected = false }
         }
-        val request = ConnectivityManager.NetworkRequest.Builder().build()
+        val request = NetworkRequest.Builder().build()
         cm.registerNetworkCallback(request, callback)
         onDispose {
             cm.unregisterNetworkCallback(callback)
