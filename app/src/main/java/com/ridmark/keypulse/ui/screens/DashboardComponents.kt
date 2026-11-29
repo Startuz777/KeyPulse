@@ -100,7 +100,7 @@ fun MassActionsBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -118,7 +118,7 @@ fun MassActionsBar(
                 Text("Обновить", color = Color.primary)
             }
             TextButton(onClick = onDownloadSelected) {
-                Text("Скачать", color = Color.primary)
+                Text("Скачать", color = Color.success)
             }
             TextButton(onClick = onDeleteSelected) {
                 Text("Удалить", color = Color.error)
