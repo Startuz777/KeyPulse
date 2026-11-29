@@ -40,7 +40,7 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
         onClick = onClick,
         label = {
             Text(
-                text = label,
+                text = "$label ($count)",
                 fontSize = 10.sp,
                 maxLines = 1,
                 softWrap = false,
