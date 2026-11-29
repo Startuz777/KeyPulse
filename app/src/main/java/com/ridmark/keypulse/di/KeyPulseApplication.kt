@@ -11,6 +11,8 @@ import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.worker.QuotaCheckWorker
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.TimeUnit
 
 class KeyPulseApplication : Application() {
@@ -27,15 +29,24 @@ class KeyPulseApplication : Application() {
 
     private fun scheduleQuotaCheck() {
         try {
+            val intervalMinutes = runBlocking { SettingsDataStore.intervalMinutes.first() }
+            val monitoringEnabled = runBlocking { SettingsDataStore.monitoringEnabled.first() }
+            val wm = WorkManager.getInstance(this)
+
+            if (!monitoringEnabled) {
+                wm.cancelUniqueWork("quota-check")
+                return
+            }
+
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
-            val request = PeriodicWorkRequestBuilder<QuotaCheckWorker>(15, TimeUnit.MINUTES)
+            val request = PeriodicWorkRequestBuilder<QuotaCheckWorker>(intervalMinutes, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            wm.enqueueUniquePeriodicWork(
                 "quota-check",
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.REPLACE,
                 request
             )
         } catch (e: Exception) {

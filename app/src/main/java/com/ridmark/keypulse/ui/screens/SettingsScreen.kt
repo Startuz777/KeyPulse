@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +37,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.ridmark.keypulse.data.local.SettingsDataStore
+import com.ridmark.keypulse.worker.QuotaCheckWorker
+import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +58,26 @@ fun SettingsScreen(
     val interval by viewModel.intervalMinutes.collectAsState()
     val threshold by viewModel.thresholdPercent.collectAsState()
     val monitoring by viewModel.monitoringEnabled.collectAsState()
+
+    val context = LocalContext.current
+    LaunchedEffect(interval, monitoring) {
+        val wm = WorkManager.getInstance(context)
+        if (!monitoring) {
+            wm.cancelUniqueWork("quota-check")
+        } else {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<QuotaCheckWorker>(interval, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            wm.enqueueUniquePeriodicWork(
+                "quota-check",
+                ExistingPeriodicWorkPolicy.REPLACE,
+                request
+            )
+        }
+    }
 
     var intervalExpanded by remember { mutableStateOf(false) }
 
