@@ -331,12 +331,24 @@ fun CompactBottomBar(
 }
 
 @Composable
-fun NetworkIndicator(connected: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(24.dp)
-            .background(if (connected) Color.Green else Color.Red, shape = CircleShape)
-    )
+fun NetworkIndicator(connected: Boolean, showLabel: Boolean = false) {
+    Column(
+        modifier = Modifier.padding(bottom = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (showLabel) {
+            Text(
+                text = "индикатор сети",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .background(if (connected) Color.Green else Color.Red, shape = CircleShape)
+        )
+    }
 }
 
 @Composable

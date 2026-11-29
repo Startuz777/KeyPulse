@@ -117,7 +117,7 @@ fun DashboardScreen(
         TopAppBar(
                 title = { Text("KeyPulse", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
                 actions = {
-                    NetworkIndicator(connected = isConnected)
+                    NetworkIndicator(connected = isConnected, showLabel = true)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
