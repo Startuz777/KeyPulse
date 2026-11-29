@@ -52,13 +52,11 @@ fun AddEditKeyDialog(
             errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
             return false
         }
-        val duplicate = existingKeys.any { k ->
-            k.id != keyToEdit?.id && k.apiKey == trimmedKey
-        } || existingKeys.any { k ->
+        val duplicateLabel = existingKeys.any { k ->
             k.id != keyToEdit?.id && k.label.equals(trimmedLabel, ignoreCase = true) && trimmedLabel.isNotEmpty()
         }
-        if (duplicate) {
-            errorMessage = "Ключ или метка уже существует"
+        if (duplicateLabel) {
+            errorMessage = "Метка уже существует"
             return false
         }
         errorMessage = null

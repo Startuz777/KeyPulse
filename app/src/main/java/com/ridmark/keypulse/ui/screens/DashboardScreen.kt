@@ -76,6 +76,7 @@ fun DashboardScreen(
     var toast by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf("all") }
     var deleteTargets by remember { mutableStateOf<List<ApiKeyEntity>>(emptyList()) }
+    var keyExistsDialog by remember { mutableStateOf(false) }
 
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -225,7 +226,12 @@ fun DashboardScreen(
             existingKeys = keys,
             onDismiss = { showAddDialog = false },
             onSave = { apiKey, label ->
-                viewModel.saveKey(apiKey, label); showAddDialog = false
+                if (keys.any { it.apiKey == apiKey.trim() }) {
+                    keyExistsDialog = true
+                } else {
+                    viewModel.saveKey(apiKey, label)
+                    showAddDialog = false
+                }
             }
         )
     }
@@ -263,6 +269,26 @@ fun DashboardScreen(
             },
             dismissButton = {
                 TextButton(onClick = { deleteTargets = emptyList() }) { Text("Отмена") }
+            }
+        )
+    }
+
+    if (keyExistsDialog) {
+        AlertDialog(
+            onDismissRequest = { keyExistsDialog = false },
+            confirmButton = {
+                TextButton(onClick = { keyExistsDialog = false }) { Text("OK") }
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Ключ уже существует",
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                }
             }
         )
     }
