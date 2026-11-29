@@ -227,6 +227,7 @@ fun DashboardScreen(
             onDismiss = { showAddDialog = false },
             onSave = { apiKey, label ->
                 if (keys.any { it.apiKey == apiKey.trim() }) {
+                    showAddDialog = false
                     keyExistsDialog = true
                 } else {
                     viewModel.saveKey(apiKey, label)
