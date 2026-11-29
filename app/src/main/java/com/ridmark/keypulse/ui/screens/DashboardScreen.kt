@@ -123,7 +123,7 @@ fun DashboardScreen(
         }
     }
 
-    var sortedKeys by remember(keys) {
+    val sortedKeys by remember(keys) {
         keys.sortedBy { label ->
             val digits = label.filter { it.isDigit() }
             digits.toIntOrNull() ?: Int.MAX_VALUE
