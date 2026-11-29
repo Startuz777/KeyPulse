@@ -40,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -247,12 +246,12 @@ fun DashboardScreen(
             onDismissRequest = { deleteTargets = emptyList() },
             title = {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?", textAlign = TextAlign.Center)
+                    Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?")
                 }
             },
             text = {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(text = "Действие нельзя отменить.", textAlign = TextAlign.Center)
+                    Text(text = "Действие нельзя отменить.")
                 }
             },
             confirmButton = {
@@ -281,8 +280,7 @@ fun DashboardScreen(
                 ) {
                     Text(
                         text = msg,
-                        style = MaterialTheme.typography.headlineMedium,
-                        textAlign = TextAlign.Center
+                        style = MaterialTheme.typography.headlineMedium
                     )
                 }
             }
