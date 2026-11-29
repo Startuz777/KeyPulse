@@ -5,7 +5,7 @@ import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.ConnectivityManager.NetworkCallback
-import android.net.ConnectivityManager.NetworkRequest
+import android.net.NetworkRequest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
