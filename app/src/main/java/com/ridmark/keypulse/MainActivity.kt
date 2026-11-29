@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -34,16 +35,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +63,6 @@ import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.theme.KeyPulseTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -99,6 +91,7 @@ private fun dashboardViewModelFactory(container: AppContainer): ViewModelProvide
             return DashboardViewModel(container.repository, container.apiClient) as T
         }
     }
+
 @Composable
 fun KeyPulseApp(container: AppContainer) {
     var selectedIndex by remember { mutableIntStateOf(0) }
@@ -115,7 +108,6 @@ fun KeyPulseApp(container: AppContainer) {
 
     val factory = dashboardViewModelFactory(container)
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
-
     val repository: KeyRepository = container.repository
     val openRouterApiClient = com.ridmark.keypulse.data.remote.OpenRouterApiClient()
 
@@ -126,9 +118,7 @@ fun KeyPulseApp(container: AppContainer) {
         scope.launch { exportKeysToUri(context, uri, repository, openRouterApiClient, { exportMessage = it }) }
     }
 
-    LaunchedEffect(Unit) {
-        isConnected = checkOpenRouterConnectivity(context, openRouterApiClient)
-    }
+    LaunchedEffect(Unit) { isConnected = checkOpenRouterConnectivity(context, openRouterApiClient) }
 
     Scaffold(
         bottomBar = {
@@ -168,18 +158,10 @@ fun KeyPulseApp(container: AppContainer) {
             }
 
             if (importMessage != null) {
-                MessageDialog(
-                    title = "Импорт",
-                    message = importMessage ?: "",
-                    onDismiss = { importMessage = null }
-                )
+                MessageDialog(title = "Импорт", message = importMessage ?: "", onDismiss = { importMessage = null })
             }
             if (exportMessage != null) {
-                MessageDialog(
-                    title = "Экспорт",
-                    message = exportMessage ?: "",
-                    onDismiss = { exportMessage = null }
-                )
+                MessageDialog(title = "Экспорт", message = exportMessage ?: "", onDismiss = { exportMessage = null })
             }
         }
     }
@@ -259,6 +241,7 @@ private suspend fun exportKeysToUri(
         onResult("Экспортировано ${keys.size} ключ(ей)")
     }
 }
+
 @Composable
 fun CompactBottomBar(
     onMenu: () -> Unit,
@@ -449,8 +432,4 @@ private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit)
             Text(text = "$title\n$message")
         }
     )
-}}
-        }
-        onResult("Экспортировано ${keys.size} ключ(ей)")
-    }
 }
