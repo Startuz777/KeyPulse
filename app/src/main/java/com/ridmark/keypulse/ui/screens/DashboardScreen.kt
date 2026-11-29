@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -244,8 +245,16 @@ fun DashboardScreen(
     if (deleteTargets.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { deleteTargets = emptyList() },
-            title = { Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?") },
-            text = { Text(text = "Действие нельзя отменить.") },
+            title = {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?", textAlign = TextAlign.Center)
+                }
+            },
+            text = {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(text = "Действие нельзя отменить.", textAlign = TextAlign.Center)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     deleteTargets.forEach { viewModel.deleteKey(it) }
@@ -266,11 +275,15 @@ fun DashboardScreen(
                 TextButton(onClick = { toast = null }) { Text("OK") }
             },
             text = {
-                Column(
+                Box(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(text = msg, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         )
