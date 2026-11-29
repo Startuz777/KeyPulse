@@ -32,7 +32,7 @@ class DashboardViewModel(
         _isRefreshing.value = true
         try {
             repository.refreshAll()
-            _lastRefreshMessage.value = "Проверка ключей через Open Router API..."
+            _lastRefreshMessage.value = "Обновлено"
         } finally {
             _isRefreshing.value = false
         }
