@@ -85,6 +85,7 @@ fun EmptyState(hasKeys: Boolean, onAddClick: () -> Unit) {
 fun MassActionsBar(
     count: Int,
     onRefreshSelected: () -> Unit,
+    onDownloadSelected: () -> Unit,
     onDeleteSelected: () -> Unit,
     onClear: () -> Unit
 ) {
@@ -115,6 +116,9 @@ fun MassActionsBar(
             }
             TextButton(onClick = onRefreshSelected) {
                 Text("Обновить", color = Color.primary)
+            }
+            TextButton(onClick = onDownloadSelected) {
+                Text("Скачать", color = Color.primary)
             }
             TextButton(onClick = onDeleteSelected) {
                 Text("Удалить", color = Color.error)

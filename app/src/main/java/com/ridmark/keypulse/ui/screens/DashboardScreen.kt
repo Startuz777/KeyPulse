@@ -50,6 +50,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import android.net.Uri
+import android.content.ContentResolver
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
@@ -81,6 +86,21 @@ fun DashboardScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+
+    var pendingExportContent by remember { mutableStateOf<String?>(null) }
+
+    val saveLauncher = rememberLauncherForActivityResult(CreateDocument("text/plain")) { uri ->
+        uri?.let { saveUri ->
+            pendingExportContent?.let { content ->
+                context.contentResolver.openOutputStream(saveUri)?.use { os ->
+                    os.write(content.toByteArray())
+                }
+                toast = "Ключи сохранены в файл"
+            }
+            pendingExportContent = null
+        }
+    }
 
     LaunchedEffect(searchFocus) {
         if (searchFocus) {
@@ -146,6 +166,14 @@ fun DashboardScreen(
                     count = selectedIds.size,
                     onRefreshSelected = { focusManager.clearFocus();
                         selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
+                    },
+                    onDownloadSelected = { focusManager.clearFocus();
+                        val content = keys.filter { it.id in selectedIds }
+                            .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
+                        if (content.isNotEmpty()) {
+                            pendingExportContent = content
+                            saveLauncher.launch("keypulse_keys.txt")
+                        }
                     },
                     onDeleteSelected = { focusManager.clearFocus();
                         deleteTargets = keys.filter { it.id in selectedIds }
