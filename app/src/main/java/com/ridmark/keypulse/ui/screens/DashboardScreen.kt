@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +45,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,10 +75,12 @@ fun DashboardScreen(
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf("all") }
+    var deleteTargets by remember { mutableStateOf<List<ApiKeyEntity>>(emptyList()) }
 
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val clipboard = LocalClipboardManager.current
 
     LaunchedEffect(searchFocus) {
         if (searchFocus) {
@@ -99,9 +104,11 @@ fun DashboardScreen(
     val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
 
     val filtered = keys.filter { k ->
-        val matchesQuery = query.isBlank() ||
-            k.label.contains(query, ignoreCase = true) ||
-            k.apiKey.contains(query, ignoreCase = true)
+        val q = query.trim()
+        val matchesQuery = q.isBlank() ||
+            k.label.contains(q, ignoreCase = true) ||
+            k.apiKey.contains(q, ignoreCase = true) ||
+            k.apiKey.equals(q, ignoreCase = true)
         val matchesFilter = when (filter) {
             "active" -> k.lastError == null
             "inactive" -> k.lastError != null
@@ -141,7 +148,7 @@ fun DashboardScreen(
                         selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
                     },
                     onDeleteSelected = { focusManager.clearFocus();
-                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.deleteKey(it) } }
+                        deleteTargets = keys.filter { it.id in selectedIds }
                         selectedIds = emptySet()
                     },
                     onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
@@ -155,7 +162,18 @@ fun DashboardScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .focusRequester(searchFocusRequester)
+                    .focusRequester(searchFocusRequester),
+                trailingIcon = {
+                    IconButton(onClick = {
+                        val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                        if (pasted.isNotEmpty()) {
+                            query = pasted
+                            keyboardController?.show()
+                        }
+                    }) {
+                        Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                    }
+                }
             )
 
             Box(
@@ -193,7 +211,7 @@ fun DashboardScreen(
                             },
                             onRefresh = { viewModel.refreshKey(key) },
                             onEdit = { editingKey = key },
-                            onDelete = { viewModel.deleteKey(key) },
+                            onDelete = { deleteTargets = listOf(key) },
                             onCopied = { toast = "Ключ скопирован" }
                         )
                     }
@@ -219,6 +237,24 @@ fun DashboardScreen(
             onDismiss = { editingKey = null },
             onSave = { apiKey, label ->
                 viewModel.updateKey(k, apiKey, label); editingKey = null
+            }
+        )
+    }
+
+    if (deleteTargets.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { deleteTargets = emptyList() },
+            title = { Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?") },
+            text = { Text(text = "Действие нельзя отменить.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteTargets.forEach { viewModel.deleteKey(it) }
+                    deleteTargets = emptyList()
+                    selectedIds = emptySet()
+                }) { Text("Удалить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTargets = emptyList() }) { Text("Отмена") }
             }
         )
     }

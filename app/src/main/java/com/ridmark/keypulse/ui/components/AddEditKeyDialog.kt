@@ -1,5 +1,6 @@
 package com.ridmark.keypulse.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -41,6 +43,10 @@ fun AddEditKeyDialog(
     fun validate(): Boolean {
         val trimmedKey = apiKey.trim()
         val trimmedLabel = label.trim()
+        if (trimmedLabel.isEmpty()) {
+            errorMessage = "Укажите метку (название) ключа"
+            return false
+        }
         val keyRegex = Regex("^sk-or-[A-Za-z0-9_-]{16,}$")
         if (!keyRegex.matches(trimmedKey)) {
             errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
@@ -61,7 +67,11 @@ fun AddEditKeyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = if (keyToEdit == null) "Добавить ключ" else "Изменить ключ") },
+        title = {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(text = if (keyToEdit == null) "Добавить ключ" else "Изменить ключ")
+            }
+        },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
