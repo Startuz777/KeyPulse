@@ -109,6 +109,7 @@ fun MassActionsBar(
                 maxLines = 1,
                 softWrap = false
             )
+            Spacer(Modifier.width(10.dp))
             ActionLabel("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
             ActionLabel("Обновить", Color.primary, onRefreshSelected)
             ActionLabel("Скачать", Color.success, onDownloadSelected)

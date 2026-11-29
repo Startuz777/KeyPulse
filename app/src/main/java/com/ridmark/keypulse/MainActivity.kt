@@ -488,7 +488,7 @@ private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit)
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
                     text = if (message.isBlank()) title else "$title\n$message",
-                    style = MaterialTheme.typography.headlineMedium
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         }

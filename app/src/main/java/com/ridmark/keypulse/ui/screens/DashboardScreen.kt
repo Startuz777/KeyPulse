@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -121,11 +123,18 @@ fun DashboardScreen(
         }
     }
 
-    val activeCount = keys.count { it.lastError == null }
-    val inactiveCount = keys.count { it.lastError != null }
-    val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
+    var sortedKeys by remember(keys) {
+        keys.sortedBy { label ->
+            val digits = label.filter { it.isDigit() }
+            digits.toIntOrNull() ?: Int.MAX_VALUE
+        }
+    }
 
-    val filtered = keys.filter { k ->
+    val activeCount = sortedKeys.count { it.lastError == null }
+    val inactiveCount = sortedKeys.count { it.lastError != null }
+    val errorCount = sortedKeys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
+
+    val filtered = sortedKeys.filter { k ->
         val q = query.trim()
         val matchesQuery = q.isBlank() ||
             k.label.contains(q, ignoreCase = true) ||
@@ -144,6 +153,9 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .pointerInput(Unit) {
+                detectTapGestures { focusManager.clearFocus() }
+            }
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surface,
@@ -237,7 +249,7 @@ fun DashboardScreen(
             ) {
                 Row(
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    horizontalArrangement = Arrangement.spacedBy(1.dp)
                 ) {
                     Checkbox(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
