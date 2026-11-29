@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.di.AppContainer
 import com.ridmark.keypulse.di.KeyPulseApplication
+import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
 import com.ridmark.keypulse.ui.screens.SettingsScreen
@@ -109,6 +111,7 @@ fun KeyPulseApp(container: AppContainer) {
 
     val factory = dashboardViewModelFactory(container)
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
+    val keys by dashboardViewModel.keys.collectAsState()
     val repository: KeyRepository = container.repository
     val openRouterApiClient = com.ridmark.keypulse.data.remote.OpenRouterApiClient()
 
@@ -140,6 +143,15 @@ fun KeyPulseApp(container: AppContainer) {
                     searchFocus = searchFocus
                 )
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
+            }
+
+            if (showAddDialog) {
+                AddEditKeyDialog(
+                    keyToEdit = null,
+                    existingKeys = keys,
+                    onDismiss = { showAddDialog = false },
+                    onSave = { apiKey, label -> dashboardViewModel.saveKey(apiKey, label); showAddDialog = false }
+                )
             }
 
             if (drawerOpen) {
@@ -257,7 +269,9 @@ fun CompactBottomBar(
     onNetworkChecked: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxHeight(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -272,7 +286,7 @@ fun CompactBottomBar(
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = null)
         }
-        Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.weight(1f).height(40.dp)) {
             OutlinedTextField(
                 value = "",
                 onValueChange = { },
@@ -293,7 +307,7 @@ fun NetworkIndicator(connected: Boolean) {
     Box(
         modifier = Modifier
             .size(24.dp)
-            .background(if (connected) Color.Green else Color.Red)
+            .background(if (connected) Color.Green else Color.Red, shape = CircleShape)
     )
 }
 
