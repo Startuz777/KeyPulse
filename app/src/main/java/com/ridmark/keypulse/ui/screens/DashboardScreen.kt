@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -226,6 +227,16 @@ fun DashboardScreen(
                     modifier = Modifier,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    Checkbox(
+                        checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
+                        onCheckedChange = { checked ->
+                            if (checked) {
+                                selectedIds = filtered.map { it.id }.toSet()
+                            } else {
+                                selectedIds = emptySet()
+                            }
+                        }
+                    )
                     FilterChipEx("Все", keys.size, filter == "all", Color.primary) { focusManager.clearFocus(); filter = "all" }
                     FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { focusManager.clearFocus(); filter = "active" }
                     FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { focusManager.clearFocus(); filter = "inactive" }
