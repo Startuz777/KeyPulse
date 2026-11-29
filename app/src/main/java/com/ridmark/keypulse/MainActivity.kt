@@ -177,7 +177,8 @@ fun KeyPulseApp(container: AppContainer) {
                 0 -> DashboardScreen(
                     viewModel = dashboardViewModel,
                     onOpenSettings = { selectedIndex = 1 },
-                    searchFocus = searchFocus
+                    searchFocus = searchFocus,
+                    onSearchFocusHandled = { searchFocus = false }
                 )
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }

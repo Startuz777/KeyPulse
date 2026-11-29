@@ -55,7 +55,8 @@ import com.ridmark.keypulse.ui.theme.Color
 fun DashboardScreen(
     viewModel: DashboardViewModel,
     onOpenSettings: () -> Unit,
-    searchFocus: Boolean = false
+    searchFocus: Boolean = false,
+    onSearchFocusHandled: () -> Unit = {}
 ) {
     val keys by viewModel.keys.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
@@ -76,8 +77,8 @@ fun DashboardScreen(
         if (searchFocus) {
             searchFocusRequester.requestFocus()
             keyboardController?.show()
+            onSearchFocusHandled()
         }
-        searchFocus = false
     }
 
     val listState = rememberLazyListState()
