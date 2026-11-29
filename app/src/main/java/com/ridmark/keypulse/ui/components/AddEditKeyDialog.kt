@@ -14,6 +14,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +53,15 @@ fun AddEditKeyDialog(
             errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
             return false
         }
+        val duplicateKey = existingKeys.any { k ->
+            k.id != keyToEdit?.id && k.apiKey == trimmedKey
+        }
         val duplicateLabel = existingKeys.any { k ->
             k.id != keyToEdit?.id && k.label.equals(trimmedLabel, ignoreCase = true) && trimmedLabel.isNotEmpty()
+        }
+        if (duplicateKey) {
+            errorMessage = "Ключ уже добавлен"
+            return false
         }
         if (duplicateLabel) {
             errorMessage = "Метка уже существует"
@@ -118,7 +126,9 @@ fun AddEditKeyDialog(
                     }
                 )
                 errorMessage?.let { error ->
-                    Text(text = error, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text(text = error, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         },
