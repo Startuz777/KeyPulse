@@ -82,7 +82,18 @@ fun AddEditKeyDialog(
                     },
                     label = { Text("Метка (название)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        IconButton(onClick = {
+                            val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                            if (pasted.isNotEmpty()) {
+                                label = pasted
+                                errorMessage = null
+                            }
+                        }) {
+                            Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                        }
+                    }
                 )
                 androidx.compose.foundation.layout.Spacer(
                     modifier = Modifier.height(4.dp)
