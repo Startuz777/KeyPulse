@@ -123,18 +123,14 @@ fun DashboardScreen(
         }
     }
 
-    val sortedKeys by remember(keys) {
-        keys.sortedBy { label ->
-            val digits = label.filter { it.isDigit() }
-            digits.toIntOrNull() ?: Int.MAX_VALUE
-        }
-    }
+    val activeCount = keys.count { it.lastError == null }
+    val inactiveCount = keys.count { it.lastError != null }
+    val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
 
-    val activeCount = sortedKeys.count { it.lastError == null }
-    val inactiveCount = sortedKeys.count { it.lastError != null }
-    val errorCount = sortedKeys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
-
-    val filtered = sortedKeys.filter { k ->
+    val filtered = keys.sortedBy { label ->
+        val digits = label.filter { it.isDigit() }
+        digits.toIntOrNull() ?: Int.MAX_VALUE
+    }.filter { k ->
         val q = query.trim()
         val matchesQuery = q.isBlank() ||
             k.label.contains(q, ignoreCase = true) ||
