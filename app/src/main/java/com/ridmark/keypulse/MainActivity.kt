@@ -2,6 +2,9 @@ package com.ridmark.keypulse
 
 import android.content.Context
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCallback
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -110,6 +113,20 @@ fun KeyPulseApp(container: AppContainer) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    DisposableEffect(Unit) {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { isConnected = true }
+            override fun onUnavailable() { isConnected = false }
+            override fun onLost(network: Network) { isConnected = false }
+        }
+        val request = ConnectivityManager.NetworkRequest.Builder().build()
+        cm.registerNetworkCallback(request, callback)
+        onDispose {
+            cm.unregisterNetworkCallback(callback)
+        }
+    }
+
     val factory = dashboardViewModelFactory(container)
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
     val keys by dashboardViewModel.keys.collectAsState()
@@ -123,7 +140,6 @@ fun KeyPulseApp(container: AppContainer) {
         scope.launch { exportKeysToUri(context, uri, repository, openRouterApiClient, { exportMessage = it }) }
     }
 
-    LaunchedEffect(Unit) { isConnected = checkOpenRouterConnectivity(context, openRouterApiClient) }
 
     Scaffold(
         bottomBar = {
@@ -132,7 +148,12 @@ fun KeyPulseApp(container: AppContainer) {
                 onAdd = { selectedIndex = 0; showAddDialog = true },
                 onSearch = { searchFocus = true },
                 isConnected = isConnected,
-                onNetworkChecked = { },
+                onNetworkChecked = {
+                    scope.launch(Dispatchers.IO) {
+                        val ok = checkOpenRouterConnectivity(context, openRouterApiClient)
+                        isConnected = ok
+                    }
+                },
             )
         }
     ) { paddingValues ->
@@ -278,7 +299,7 @@ fun CompactBottomBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         IconButton(onClick = onMenu, modifier = Modifier.size(48.dp, 48.dp)) {
-            Icon(imageVector = Icons.Default.Menu, contentDescription = null)
+            Icon(imageVector = Icons.Default.Menu, contentDescription = "Меню" )
         }
         Button(
             onClick = onAdd,
@@ -286,19 +307,12 @@ fun CompactBottomBar(
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = null)
+            Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить ключ" )
         }
-        Box(modifier = Modifier.weight(1f).height(40.dp)) {
-            OutlinedTextField(
-                value = "",
-                onValueChange = { },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = "Поиск", style = MaterialTheme.typography.bodyMedium) },
-                colors = TextFieldDefaults.textFieldColors()
-            )
+        IconButton(onClick = onSearch, modifier = Modifier.size(48.dp, 48.dp)) {
+            Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
         }
-        Box(modifier = Modifier.size(48.dp, 48.dp)) {
+        Box(modifier = Modifier.size(48.dp, 48.dp).clickable { onNetworkChecked() }) {
             NetworkIndicator(connected = isConnected)
         }
     }
