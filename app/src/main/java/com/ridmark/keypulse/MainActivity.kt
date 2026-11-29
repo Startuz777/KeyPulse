@@ -485,7 +485,12 @@ private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit)
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
         text = {
-            Text(text = "$title\n$message")
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = if (message.isBlank()) title else "$title\n$message",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+            }
         }
     )
 }

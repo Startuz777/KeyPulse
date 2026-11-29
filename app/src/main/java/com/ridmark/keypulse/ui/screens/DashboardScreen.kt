@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -205,14 +206,25 @@ fun DashboardScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp)
                     .focusRequester(searchFocusRequester),
                 trailingIcon = {
-                    IconButton(onClick = {
-                        val pasted = clipboard.getText()?.text?.trim().orEmpty()
-                        if (pasted.isNotEmpty()) {
-                            query = pasted
-                            keyboardController?.show()
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Очистить")
+                            }
                         }
-                    }) {
-                        Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                        IconButton(onClick = {
+                            val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                            if (pasted.isNotEmpty()) {
+                                query = pasted
+                                keyboardController?.show()
+                            }
+                        }) {
+                            Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                        }
                     }
                 }
             )
@@ -225,7 +237,7 @@ fun DashboardScreen(
             ) {
                 Row(
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Checkbox(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,

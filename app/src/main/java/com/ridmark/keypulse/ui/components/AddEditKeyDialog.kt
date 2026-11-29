@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -90,14 +91,28 @@ fun AddEditKeyDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
-                        IconButton(onClick = {
-                            val pasted = clipboard.getText()?.text?.trim().orEmpty()
-                            if (pasted.isNotEmpty()) {
-                                label = pasted
-                                errorMessage = null
+                        Row(
+                            modifier = Modifier,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (label.isNotEmpty()) {
+                                IconButton(onClick = {
+                                    label = ""
+                                    errorMessage = null
+                                }) {
+                                    Icon(Icons.Filled.Close, contentDescription = "Очистить")
+                                }
                             }
-                        }) {
-                            Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                            IconButton(onClick = {
+                                val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                                if (pasted.isNotEmpty()) {
+                                    label = pasted
+                                    errorMessage = null
+                                }
+                            }) {
+                                Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                            }
                         }
                     }
                 )
@@ -114,14 +129,28 @@ fun AddEditKeyDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
-                        IconButton(onClick = {
-                            val pasted = clipboard.getText()?.text?.trim().orEmpty()
-                            if (pasted.isNotEmpty()) {
-                                apiKey = pasted
-                                errorMessage = null
+                        Row(
+                            modifier = Modifier,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (apiKey.isNotEmpty()) {
+                                IconButton(onClick = {
+                                    apiKey = ""
+                                    errorMessage = null
+                                }) {
+                                    Icon(Icons.Filled.Close, contentDescription = "Очистить")
+                                }
                             }
-                        }) {
-                            Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                            IconButton(onClick = {
+                                val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                                if (pasted.isNotEmpty()) {
+                                    apiKey = pasted
+                                    errorMessage = null
+                                }
+                            }) {
+                                Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                            }
                         }
                     }
                 )

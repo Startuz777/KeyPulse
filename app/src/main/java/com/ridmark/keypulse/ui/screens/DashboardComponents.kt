@@ -99,7 +99,7 @@ fun MassActionsBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -109,7 +109,6 @@ fun MassActionsBar(
                 maxLines = 1,
                 softWrap = false
             )
-            Spacer(Modifier.weight(1f))
             ActionLabel("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
             ActionLabel("Обновить", Color.primary, onRefreshSelected)
             ActionLabel("Скачать", Color.success, onDownloadSelected)
@@ -126,9 +125,9 @@ private fun ActionLabel(text: String, color: UiColor, onClick: () -> Unit) {
         color = color,
         maxLines = 1,
         softWrap = false,
-        fontSize = 12.sp,
+        fontSize = 11.sp,
         modifier = Modifier
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
     )
 }
