@@ -44,6 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
@@ -346,14 +351,34 @@ fun DashboardScreen(
                 TextButton(onClick = { toast = null }) { Text("OK") }
             },
             text = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.headlineMedium
+                if (isRefreshing) {
+                    LinearProgressIndicator(
+                        progress = 1f,
+                        indeterminate = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = Brush.linearGradient(
+                            listOf(
+                                Color.Transparent,
+                                Color(0xFF22C55E),
+                                Color.Transparent
+                            )
+                        ),
+                        trackColor = Color.Transparent,
+                        strokeCap = StrokeCap.Round
                     )
+                } else {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
                 }
             }
         )
