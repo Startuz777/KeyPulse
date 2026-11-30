@@ -478,24 +478,10 @@ private fun MenuItem(
 fun AboutDialog(onDismiss: () -> Unit) {
     KeyPulseDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(text = "KeyPulse", style = MaterialTheme.typography.headlineSmall)
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(text = "Приложение бесплатное.", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    text = "Политика конфиденциальности: приложение не собирает личные данные.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
+        title = "KeyPulse",
+        message = "Приложение бесплатное.\nПолитика конфиденциальности: приложение не собирает личные данные.",
+        confirmText = "OK",
+        onConfirm = onDismiss
     )
 }
 
@@ -503,19 +489,9 @@ fun AboutDialog(onDismiss: () -> Unit) {
 private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit) {
     KeyPulseDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(text = title, style = MaterialTheme.typography.headlineSmall)
-            }
-        },
-        text = {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
+        title = title,
+        message = message,
+        confirmText = "OK",
+        onConfirm = onDismiss
     )
 }

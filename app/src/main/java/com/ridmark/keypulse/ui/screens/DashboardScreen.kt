@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -316,26 +315,17 @@ fun DashboardScreen(
     if (deleteTargets.isNotEmpty()) {
         KeyPulseDialog(
             onDismissRequest = { deleteTargets = emptyList() },
-            title = {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(text = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?")
-                }
+            title = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?",
+            message = "Действие нельзя отменить.",
+            confirmText = "Удалить",
+            destructive = true,
+            onConfirm = {
+                deleteTargets.forEach { viewModel.deleteKey(it) }
+                deleteTargets = emptyList()
+                selectedIds = emptySet()
             },
-            text = {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(text = "Действие нельзя отменить.")
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    deleteTargets.forEach { viewModel.deleteKey(it) }
-                    deleteTargets = emptyList()
-                    selectedIds = emptySet()
-                }) { Text("Удалить") }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleteTargets = emptyList() }) { Text("Отмена") }
-            }
+            dismissText = "Отмена",
+            onDismiss = { deleteTargets = emptyList() }
         )
     }
 
@@ -346,20 +336,9 @@ fun DashboardScreen(
     toast?.let { msg ->
         KeyPulseDialog(
             onDismissRequest = { toast = null },
-            confirmButton = {
-                TextButton(onClick = { toast = null }) { Text("OK") }
-            },
-            text = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-            }
+            message = msg,
+            confirmText = "OK",
+            onConfirm = { toast = null }
         )
     }
 }

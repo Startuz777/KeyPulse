@@ -1,7 +1,7 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +52,7 @@ fun AddEditKeyDialog(
         }
         val keyRegex = Regex("^sk-or-[A-Za-z0-9_-]{16,}$")
         if (!keyRegex.matches(trimmedKey)) {
-            errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длину ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
+            errorMessage = "Неверный формат ключа OpenRouter (ожидается префикс sk-or- и длина ≥ 20 символов: ^sk-or-[A-Za-z0-9_-]{16,}$)"
             return false
         }
         val duplicateKey = existingKeys.any { k ->
@@ -74,96 +73,104 @@ fun AddEditKeyDialog(
         return true
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(text = if (keyToEdit == null) "Добавить ключ" else "Изменить ключ")
-            }
-        },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = {
-                        label = it
-                        errorMessage = null
-                    },
-                    label = { Text("Метка (название)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = {
-                        Row(
-                            modifier = Modifier,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (label.isNotEmpty()) {
-                                IconButton(onClick = {
-                                    label = ""
-                                    errorMessage = null
-                                }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Очистить")
-                                }
-                            }
-                            IconButton(onClick = {
-                                val pasted = clipboard.getText()?.text?.trim().orEmpty()
-                                if (pasted.isNotEmpty()) {
-                                    label = pasted
-                                    errorMessage = null
-                                }
-                            }) {
-                                Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
-                            }
+    KeyPulseDialogSurface(onDismissRequest = onDismiss) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(
+                text = if (keyToEdit == null) "Добавить ключ" else "Изменить ключ",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        OutlinedTextField(
+            value = label,
+            onValueChange = {
+                label = it
+                errorMessage = null
+            },
+            label = { Text("Метка (название)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            trailingIcon = {
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (label.isNotEmpty()) {
+                        IconButton(onClick = {
+                            label = ""
+                            errorMessage = null
+                        }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Очистить")
                         }
                     }
-                )
-                androidx.compose.foundation.layout.Spacer(
-                    modifier = Modifier.height(4.dp)
-                )
-                OutlinedTextField(
-                    value = apiKey,
-                    onValueChange = {
-                        apiKey = it
-                        errorMessage = null
-                    },
-                    label = { Text("API Key") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = {
-                        Row(
-                            modifier = Modifier,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (apiKey.isNotEmpty()) {
-                                IconButton(onClick = {
-                                    apiKey = ""
-                                    errorMessage = null
-                                }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Очистить")
-                                }
-                            }
-                            IconButton(onClick = {
-                                val pasted = clipboard.getText()?.text?.trim().orEmpty()
-                                if (pasted.isNotEmpty()) {
-                                    apiKey = pasted
-                                    errorMessage = null
-                                }
-                            }) {
-                                Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
-                            }
+                    IconButton(onClick = {
+                        val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                        if (pasted.isNotEmpty()) {
+                            label = pasted
+                            errorMessage = null
                         }
-                    }
-                )
-                errorMessage?.let { error ->
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text(text = error, style = MaterialTheme.typography.bodyMedium)
+                    }) {
+                        Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
                     }
                 }
             }
-        },
-        confirmButton = {
+        )
+        androidx.compose.foundation.layout.Spacer(
+            modifier = Modifier.height(4.dp)
+        )
+        OutlinedTextField(
+            value = apiKey,
+            onValueChange = {
+                apiKey = it
+                errorMessage = null
+            },
+            label = { Text("API Key") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            trailingIcon = {
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (apiKey.isNotEmpty()) {
+                        IconButton(onClick = {
+                            apiKey = ""
+                            errorMessage = null
+                        }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Очистить")
+                        }
+                    }
+                    IconButton(onClick = {
+                        val pasted = clipboard.getText()?.text?.trim().orEmpty()
+                        if (pasted.isNotEmpty()) {
+                            apiKey = pasted
+                            errorMessage = null
+                        }
+                    }) {
+                        Icon(Icons.Filled.ContentPaste, contentDescription = "Вставить")
+                    }
+                }
+            }
+        )
+        errorMessage?.let { error ->
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text("Отмена", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Button(
                 onClick = {
                     if (validate()) {
@@ -171,13 +178,8 @@ fun AddEditKeyDialog(
                     }
                 }
             ) {
-                Text(text = "Сохранить")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = "Отмена")
+                Text("Сохранить")
             }
         }
-    )
+    }
 }
