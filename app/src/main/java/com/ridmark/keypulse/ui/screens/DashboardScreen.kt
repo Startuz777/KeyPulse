@@ -357,15 +357,15 @@ fun DashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                            .clip(RoundedCornerShape(4.dp, 4.dp)),
                         color = Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color.Transparent,
+                                androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent,
                                 androidx.compose.ui.graphics.Color(0xFF22C55E),
-                                androidx.compose.ui.graphics.Color.Transparent
+                                androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent
                             )
                         ),
-                        trackColor = androidx.compose.ui.graphics.Color.Transparent,
+                        trackColor = androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent,
                         strokeCap = StrokeCap.Round
                     )
                 } else {
