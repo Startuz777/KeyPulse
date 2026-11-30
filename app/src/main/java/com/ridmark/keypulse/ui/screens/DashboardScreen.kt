@@ -68,7 +68,6 @@ import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.NetworkIndicator
-import com.ridmark.keypulse.ui.theme.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -174,14 +173,14 @@ fun DashboardScreen(
                     text = "KeyPulse",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.onSurface
+                    color = com.ridmark.keypulse.ui.theme.Color.onSurface
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "Free",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.success
+                    color = com.ridmark.keypulse.ui.theme.Color.success
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 NetworkIndicator(connected = isConnected, showLabel = true)
@@ -262,10 +261,10 @@ fun DashboardScreen(
                             }
                         }
                     )
-                    FilterChipEx("Все", keys.size, filter == "all", Color.primary) { focusManager.clearFocus(); filter = "all" }
-                    FilterChipEx("Актив.", activeCount, filter == "active", Color.success) { focusManager.clearFocus(); filter = "active" }
-                    FilterChipEx("Лимит", inactiveCount, filter == "inactive", Color.error) { focusManager.clearFocus(); filter = "inactive" }
-                    FilterChipEx("Ошибка", errorCount, filter == "error", Color.warning) { focusManager.clearFocus(); filter = "error" }
+                    FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color.primary) { focusManager.clearFocus(); filter = "all" }
+                    FilterChipEx("Актив.", activeCount, filter == "active", com.ridmark.keypulse.ui.theme.Color.success) { focusManager.clearFocus(); filter = "active" }
+                    FilterChipEx("Лимит", inactiveCount, filter == "inactive", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "inactive" }
+                    FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
                 }
             }
 
@@ -361,12 +360,12 @@ fun DashboardScreen(
                             .clip(RoundedCornerShape(4.dp, 4.dp)),
                         color = Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color.Color.Transparent,
-                                Color(0xFF22C55E),
-                                androidx.compose.ui.graphics.Color.Color.Transparent
+                                androidx.compose.ui.graphics.androidx.compose.ui.graphics.Color.Transparent,
+                                androidx.compose.ui.graphics.Color(0xFF22C55E),
+                                androidx.compose.ui.graphics.androidx.compose.ui.graphics.Color.Transparent
                             )
                         ),
-                        trackColor = androidx.compose.ui.graphics.Color.Color.Transparent,
+                        trackColor = androidx.compose.ui.graphics.androidx.compose.ui.graphics.Color.Transparent,
                         strokeCap = StrokeCap.Round
                     )
                 } else {
