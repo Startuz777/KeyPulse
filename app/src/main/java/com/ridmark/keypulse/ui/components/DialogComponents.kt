@@ -11,16 +11,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,14 +45,34 @@ fun KeyPulseDialog(
     dismissButton: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        dismissButton = dismissButton,
-        title = title,
-        text = text,
-        modifier = modifier
-    )
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(300.dp)
+                .background(MaterialTheme.colorScheme.surface)
+                .clip(RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp, vertical = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                title()
+                text()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    dismissButton()
+                    confirmButton()
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -69,9 +90,9 @@ fun LoadingOverlay(
         )
         Surface(
             modifier = Modifier
-                .width(260.dp)
-                .height(110.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .width(220.dp)
+                .height(96.dp)
+                .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
@@ -80,7 +101,7 @@ fun LoadingOverlay(
                 verticalArrangement = Arrangement.Center
             ) {
                 SliderLoadingBar(
-                    modifier = Modifier.width(180.dp),
+                    modifier = Modifier.width(140.dp),
                     height = 7.dp
                 )
             }
