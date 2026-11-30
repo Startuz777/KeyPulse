@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -90,47 +90,52 @@ fun MassActionsBar(
     onDeleteSelected: () -> Unit,
     onClear: () -> Unit
 ) {
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            .height(64.dp)
+            .navigationBarsPadding()
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalPadding = 16.dp
         ) {
             Text(
                 text = "$count выбрано",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 softWrap = false
             )
-            Spacer(Modifier.width(10.dp))
-            ActionLabel("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
-            ActionLabel("Обновить", Color.primary, onRefreshSelected)
-            ActionLabel("Скачать", Color.success, onDownloadSelected)
-            ActionLabel("Удалить", Color.error, onDeleteSelected)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ActionButton("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
+                ActionButton("Обновить", Color(0xFF22C55E), onRefreshSelected)
+                ActionButton("Скачать", Color(0xFF22C55E), onDownloadSelected)
+                ActionButton("Удалить", Color(0xFFEF4444), onDeleteSelected)
+            }
         }
     }
 }
 
 @Composable
-private fun ActionLabel(text: String, color: UiColor, onClick: () -> Unit) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = color,
-        maxLines = 1,
-        softWrap = false,
-        fontSize = 11.sp,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 4.dp)
-    )
+private fun ActionButton(text: String, color: UiColor, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp, 40.dp),
+        colors = ButtonDefaults.textButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = color
+        )
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp),
+            maxLines = 1
+        )
+    }
 }
