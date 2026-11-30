@@ -354,6 +354,14 @@ fun DashboardScreen(
         )
     }
 
+    if (isRefreshing) {
+        AlertDialog(
+            onDismissRequest = { },
+            confirmButton = {},
+            text = { SliderLoadingBar() }
+        )
+    }
+
     toast?.let { msg ->
         AlertDialog(
             onDismissRequest = { toast = null },
@@ -361,18 +369,14 @@ fun DashboardScreen(
                 TextButton(onClick = { toast = null }) { Text("OK") }
             },
             text = {
-                if (isRefreshing) {
-                    SliderLoadingBar()
-                } else {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = msg,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                    }
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.headlineMedium
+                    )
                 }
             }
         )
