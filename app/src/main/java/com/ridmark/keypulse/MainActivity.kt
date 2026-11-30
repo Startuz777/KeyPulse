@@ -69,6 +69,7 @@ import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.di.AppContainer
 import com.ridmark.keypulse.di.KeyPulseApplication
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
+import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
 import com.ridmark.keypulse.ui.screens.SettingsScreen
@@ -475,33 +476,46 @@ private fun MenuItem(
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    KeyPulseDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        title = {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(text = "KeyPulse", style = MaterialTheme.typography.headlineSmall)
+            }
+        },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = "KeyPulse", style = MaterialTheme.typography.titleMedium)
-                Text(text = "Приложение бесплатное.")
-                Text(text = "Политика конфиденциальности: приложение не собирает личные данные.")
+                Text(text = "Приложение бесплатное.", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Политика конфиденциальности: приложение не собирает личные данные.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
     )
 }
 
 @Composable
 private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit) {
-    AlertDialog(
+    KeyPulseDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        title = {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(text = title, style = MaterialTheme.typography.headlineSmall)
+            }
+        },
         text = {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = if (message.isBlank()) title else "$title\n$message",
+                    text = message,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-        }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } }
     )
 }

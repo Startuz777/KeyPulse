@@ -77,7 +77,9 @@ import android.net.Uri
 import android.content.ContentResolver
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.components.AddEditKeyDialog
+import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.components.KeyRow
+import com.ridmark.keypulse.ui.components.LoadingOverlay
 import com.ridmark.keypulse.NetworkIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -329,7 +331,7 @@ fun DashboardScreen(
     }
 
     if (deleteTargets.isNotEmpty()) {
-        AlertDialog(
+        KeyPulseDialog(
             onDismissRequest = { deleteTargets = emptyList() },
             title = {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -355,15 +357,16 @@ fun DashboardScreen(
     }
 
     if (isRefreshing) {
-        AlertDialog(
-            onDismissRequest = { },
-            confirmButton = {},
-            text = { SliderLoadingBar() }
-        )
+        LoadingOverlay {
+            SliderLoadingBar(
+                modifier = Modifier.width(180.dp),
+                height = 7.dp
+            )
+        }
     }
 
     toast?.let { msg ->
-        AlertDialog(
+        KeyPulseDialog(
             onDismissRequest = { toast = null },
             confirmButton = {
                 TextButton(onClick = { toast = null }) { Text("OK") }
@@ -375,7 +378,7 @@ fun DashboardScreen(
                 ) {
                     Text(
                         text = msg,
-                        style = MaterialTheme.typography.headlineMedium
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }
