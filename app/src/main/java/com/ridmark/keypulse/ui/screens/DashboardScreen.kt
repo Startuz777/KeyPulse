@@ -62,6 +62,7 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.ui.components.LoadingOverlay
+import com.ridmark.keypulse.ui.screens.MassActionsBar
 import com.ridmark.keypulse.NetworkIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -182,27 +183,8 @@ fun DashboardScreen(
             }
         }
 
-        if (selectedIds.isNotEmpty()) {
-            MassActionsBar(
-                    count = selectedIds.size,
-                    onRefreshSelected = { focusManager.clearFocus();
-                        selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
-                    },
-                    onDownloadSelected = { focusManager.clearFocus();
-                        val content = keys.filter { it.id in selectedIds }
-                            .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
-                        if (content.isNotEmpty()) {
-                            pendingExportContent = content
-                            saveLauncher.launch("keypulse_keys.txt")
-                        }
-                    },
-                    onDeleteSelected = { focusManager.clearFocus();
-                        deleteTargets = keys.filter { it.id in selectedIds }
-                        selectedIds = emptySet()
-                    },
-                    onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
-                )
         }
+
         OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -287,6 +269,28 @@ fun DashboardScreen(
                     }
                 }
             }
+    }
+
+    if (selectedIds.isNotEmpty()) {
+        MassActionsBar(
+            count = selectedIds.size,
+            onRefreshSelected = { focusManager.clearFocus();
+                selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
+            },
+            onDownloadSelected = { focusManager.clearFocus();
+                val content = keys.filter { it.id in selectedIds }
+                    .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
+                if (content.isNotEmpty()) {
+                    pendingExportContent = content
+                    saveLauncher.launch("keypulse_keys.txt")
+                }
+            },
+            onDeleteSelected = { focusManager.clearFocus();
+                deleteTargets = keys.filter { it.id in selectedIds }
+                selectedIds = emptySet()
+            },
+            onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
+        )
     }
 
     if (showAddDialog) {
