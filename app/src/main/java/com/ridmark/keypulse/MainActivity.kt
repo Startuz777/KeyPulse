@@ -320,6 +320,7 @@ fun CompactBottomBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(Color(0xFF23272F))
             .navigationBarsPadding()
             .padding(horizontal = 16.dp)
             .height(56.dp),
