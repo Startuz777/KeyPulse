@@ -389,7 +389,7 @@ fun RightDrawer(
             modifier = Modifier
                 .fillMaxHeight()
                 .width(280.dp)
-                .background(MaterialTheme.colorScheme.surface)
+                .background(Color(0xFF23272F))
         ) {
             Box(modifier = Modifier.fillMaxHeight()) {
                 Column(
