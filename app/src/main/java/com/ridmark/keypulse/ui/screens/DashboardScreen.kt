@@ -45,6 +45,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -360,12 +361,12 @@ fun DashboardScreen(
                             .clip(RoundedCornerShape(4.dp, 4.dp)),
                         color = Brush.linearGradient(
                             listOf(
-                                androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent,
-                                androidx.compose.ui.graphics.Color(0xFF22C55E),
-                                androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent
+                                androidx.compose.ui.graphics.Color.Color.Transparent,
+                                Color(0xFF22C55E),
+                                androidx.compose.ui.graphics.Color.Color.Transparent
                             )
                         ),
-                        trackColor = androidx.compose.ui.graphics.Color.androidx.compose.ui.graphics.Color.Transparent,
+                        trackColor = androidx.compose.ui.graphics.Color.Color.Transparent,
                         strokeCap = StrokeCap.Round
                     )
                 } else {
