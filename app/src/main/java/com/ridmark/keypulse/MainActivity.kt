@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Info
@@ -164,6 +165,8 @@ fun KeyPulseApp(container: AppContainer) {
         bottomBar = {
             CompactBottomBar(
                 onMenu = { drawerOpen = true },
+                isMainScreen = (selectedIndex == 0),
+                onBack = { selectedIndex = 0 },
                 onAdd = { selectedIndex = 0; showAddDialog = true },
                 onSearch = { searchFocus = true },
                 onRefresh = { dashboardViewModel.refreshAll() },
@@ -305,6 +308,8 @@ fun CompactBottomBar(
     onAdd: () -> Unit,
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
+    isMainScreen: Boolean = true,
+    onBack: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -315,8 +320,14 @@ fun CompactBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        IconButton(onClick = onMenu, modifier = Modifier.size(48.dp, 48.dp)) {
-            Icon(imageVector = Icons.Default.Menu, contentDescription = "Меню" )
+        IconButton(
+            onClick = if (isMainScreen) onMenu else onBack,
+            modifier = Modifier.size(48.dp, 48.dp)
+        ) {
+            Icon(
+                imageVector = if (isMainScreen) Icons.Default.Menu else Icons.Filled.ArrowBack,
+                contentDescription = if (isMainScreen) "Меню" else "Назад"
+            )
         }
         IconButton(onClick = onAdd, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить ключ")
