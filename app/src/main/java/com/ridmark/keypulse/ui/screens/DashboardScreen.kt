@@ -35,6 +35,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -57,6 +67,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
@@ -351,23 +362,7 @@ fun DashboardScreen(
             },
             text = {
                 if (isRefreshing) {
-                    LinearProgressIndicator(
-                        progress = 1f,
-                        indeterminate = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp, 4.dp)),
-                        color = Brush.linearGradient(
-                            listOf(
-                                androidx.compose.ui.graphics.Color.Transparent,
-                                Color(0xFF22C55E),
-                                androidx.compose.ui.graphics.Color.Transparent
-                            )
-                        ),
-                        trackColor = androidx.compose.ui.graphics.Color.Transparent,
-                        strokeCap = StrokeCap.Round
-                    )
+                    SliderLoadingBar()
                 } else {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -380,6 +375,50 @@ fun DashboardScreen(
                     }
                 }
             }
+        )
+    }
+}
+
+@Composable
+fun SliderLoadingBar(
+    modifier: Modifier = Modifier,
+    trackColor: Color = Color(0xFF22C55E).copy(alpha = 0.14f),
+    barColor: Color = Color(0xFF22C55E),
+    height: Dp = 7.dp,
+    durationMillis: Int = 900
+) {
+    val transition = rememberInfiniteTransition(label = "slider")
+    val progress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "sliderProgress"
+    )
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(RoundedCornerShape(4.dp, 4.dp))
+    ) {
+        val radius = size.height / 2f
+        drawRoundRect(
+            color = trackColor,
+            cornerRadius = CornerRadius(radius, radius)
+        )
+        val segWidth = size.width * 0.45f
+        val start = -segWidth + (size.width + segWidth) * progress
+        drawRoundRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, barColor, Color.Transparent),
+                startX = start,
+                endX = start + segWidth
+            ),
+            topLeft = Offset(start, 0f),
+            size = Size(segWidth, size.height),
+            cornerRadius = CornerRadius(radius, radius)
         )
     }
 }
