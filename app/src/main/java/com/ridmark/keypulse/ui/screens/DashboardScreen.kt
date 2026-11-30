@@ -72,14 +72,16 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     searchFocus: Boolean = false,
     onSearchFocusHandled: () -> Unit = {},
-    isConnected: Boolean = false
+    isConnected: Boolean = false,
+    selectedIds: Set<Long> = emptySet(),
+    onSelectedIdsChange: (Set<Long>) -> Unit = {},
+    onSelectionActiveChange: (Boolean) -> Unit = {}
 ) {
     val keys by viewModel.keys.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val lastRefreshMessage by viewModel.lastRefreshMessage.collectAsState()
 
     var query by remember { mutableStateOf("") }
-    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     var showAddDialog by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<ApiKeyEntity?>(null) }
     var toast by remember { mutableStateOf<String?>(null) }
@@ -112,6 +114,10 @@ fun DashboardScreen(
             keyboardController?.show()
             onSearchFocusHandled()
         }
+    }
+
+    LaunchedEffect(selectedIds.isNotEmpty()) {
+        onSelectionActiveChange(selectedIds.isNotEmpty())
     }
 
     val listState = rememberLazyListState()
@@ -230,9 +236,9 @@ fun DashboardScreen(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
                         onCheckedChange = { checked ->
                             if (checked) {
-                                selectedIds = filtered.map { it.id }.toSet()
+                                onSelectedIdsChange(filtered.map { it.id }.toSet())
                             } else {
-                                selectedIds = emptySet()
+                                onSelectedIdsChange(emptySet())
                             }
                         }
                     )
@@ -261,8 +267,8 @@ fun DashboardScreen(
                                 index = (keys.indexOf(key) + 1),
                                 isSelected = key.id in selectedIds,
                                 onCheckboxChange = { checked ->
-                                    selectedIds = if (checked) selectedIds + key.id
-                                    else selectedIds - key.id
+                                    val newIds = if (checked) selectedIds + key.id else selectedIds - key.id
+                                    onSelectedIdsChange(newIds)
                                 },
                                 onRefresh = { viewModel.refreshKey(key) },
                                 onEdit = { editingKey = key },
@@ -275,26 +281,26 @@ fun DashboardScreen(
             }
 
         if (selectedIds.isNotEmpty()) {
-        MassActionsBar(
-            count = selectedIds.size,
-            onRefreshSelected = { focusManager.clearFocus();
-                selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
-            },
-            onDownloadSelected = { focusManager.clearFocus();
-                val content = keys.filter { it.id in selectedIds }
-                    .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
-                if (content.isNotEmpty()) {
-                    pendingExportContent = content
-                    saveLauncher.launch("keypulse_keys.txt")
-                }
-            },
-            onDeleteSelected = { focusManager.clearFocus();
-                deleteTargets = keys.filter { it.id in selectedIds }
-                selectedIds = emptySet()
-            },
-            onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
-        )
-    }
+            MassActionsBar(
+                count = selectedIds.size,
+                onRefreshSelected = { focusManager.clearFocus();
+                    selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
+                },
+                onDownloadSelected = { focusManager.clearFocus();
+                    val content = keys.filter { it.id in selectedIds }
+                        .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
+                    if (content.isNotEmpty()) {
+                        pendingExportContent = content
+                        saveLauncher.launch("keypulse_keys.txt")
+                    }
+                },
+                onDeleteSelected = { focusManager.clearFocus();
+                    deleteTargets = keys.filter { it.id in selectedIds }
+                    onSelectedIdsChange(emptySet())
+                },
+                onClear = { focusManager.clearFocus(); onSelectedIdsChange(emptySet()) }
+            )
+        }
     }
 
     if (showAddDialog) {
@@ -330,7 +336,7 @@ fun DashboardScreen(
             onConfirm = {
                 deleteTargets.forEach { viewModel.deleteKey(it) }
                 deleteTargets = emptyList()
-                selectedIds = emptySet()
+                onSelectedIdsChange(emptySet())
             },
             dismissText = "Отмена",
             onDismiss = { deleteTargets = emptyList() }

@@ -95,7 +95,6 @@ fun MassActionsBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .navigationBarsPadding()
             .height(56.dp)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
