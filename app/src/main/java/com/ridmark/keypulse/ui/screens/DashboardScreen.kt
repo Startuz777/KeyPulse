@@ -183,8 +183,6 @@ fun DashboardScreen(
             }
         }
 
-        }
-
         OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -245,32 +243,38 @@ fun DashboardScreen(
                 }
             }
 
-            if (filtered.isEmpty()) {
-                EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { focusManager.clearFocus(); showAddDialog = true })
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(filtered, key = { it.id }) { key ->
-                        KeyRow(
-                            key = key,
-                            index = (keys.indexOf(key) + 1),
-                            isSelected = key.id in selectedIds,
-                            onCheckboxChange = { checked ->
-                                selectedIds = if (checked) selectedIds + key.id
-                                else selectedIds - key.id
-                            },
-                            onRefresh = { viewModel.refreshKey(key) },
-                            onEdit = { editingKey = key },
-                            onDelete = { deleteTargets = listOf(key) },
-                            onCopied = { toast = "Ключ скопирован" }
-                        )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                if (filtered.isEmpty()) {
+                    EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { focusManager.clearFocus(); showAddDialog = true })
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(filtered, key = { it.id }) { key ->
+                            KeyRow(
+                                key = key,
+                                index = (keys.indexOf(key) + 1),
+                                isSelected = key.id in selectedIds,
+                                onCheckboxChange = { checked ->
+                                    selectedIds = if (checked) selectedIds + key.id
+                                    else selectedIds - key.id
+                                },
+                                onRefresh = { viewModel.refreshKey(key) },
+                                onEdit = { editingKey = key },
+                                onDelete = { deleteTargets = listOf(key) },
+                                onCopied = { toast = "Ключ скопирован" }
+                            )
+                        }
                     }
                 }
             }
 
-    if (selectedIds.isNotEmpty()) {
+        if (selectedIds.isNotEmpty()) {
         MassActionsBar(
             count = selectedIds.size,
             onRefreshSelected = { focusManager.clearFocus();
@@ -290,6 +294,7 @@ fun DashboardScreen(
             },
             onClear = { focusManager.clearFocus(); selectedIds = emptySet() }
         )
+    }
     }
 
     if (showAddDialog) {
