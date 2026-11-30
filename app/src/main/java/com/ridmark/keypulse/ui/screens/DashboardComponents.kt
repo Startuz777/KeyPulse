@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
@@ -97,10 +98,11 @@ fun MassActionsBar(
             .navigationBarsPadding()
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalPadding = 16.dp
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "$count выбрано",
@@ -114,9 +116,9 @@ fun MassActionsBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ActionButton("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
-                ActionButton("Обновить", Color(0xFF22C55E), onRefreshSelected)
-                ActionButton("Скачать", Color(0xFF22C55E), onDownloadSelected)
-                ActionButton("Удалить", Color(0xFFEF4444), onDeleteSelected)
+                ActionButton("Обновить", UiColor(0xFF22C55E), onRefreshSelected)
+                ActionButton("Скачать", UiColor(0xFF22C55E), onDownloadSelected)
+                ActionButton("Удалить", UiColor(0xFFEF4444), onDeleteSelected)
             }
         }
     }
