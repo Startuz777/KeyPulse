@@ -3,84 +3,55 @@ package com.ridmark.keypulse.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color as UiColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Transparent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ridmark.keypulse.ui.theme.Color
+import com.ridmark.keypulse.ui.components.Key
+import com.ridmark.keypulse.ui.screens.AddEditKeyDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, onClick: () -> Unit) {
+fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: Color, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = {
             Text(
-                text = "$label ($count)",
-                fontSize = 9.sp,
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         },
+        leading = null,
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             selectedContainerColor = accent,
-            selectedLabelColor = UiColor.White
+            selectedLabelColor = Color.White
         )
     )
-}
-
-@Composable
-fun EmptyState(hasKeys: Boolean, onAddClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .clickable { onAddClick() },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Add,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.size(36.dp)
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = if (hasKeys) "Ключей нет по выбранным фильтрам"
-            else "Ключей нет. Нажмите, чтобы добавить первый ключ",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
 }
 
 @Composable
@@ -112,25 +83,26 @@ fun MassActionsBar(
                 softWrap = false
             )
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ActionButton("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
-                ActionButton("Обновить", UiColor(0xFF22C55E), onRefreshSelected)
-                ActionButton("Скачать", UiColor(0xFF22C55E), onDownloadSelected)
-                ActionButton("Удалить", UiColor(0xFFEF4444), onDeleteSelected)
+                ActionButton("Обновить", Color(0xFF22C55E), onRefreshSelected)
+                ActionButton("Скачать", Color(0xFF22C55E), onDownloadSelected)
+                ActionButton("Удалить", Color(0xFFEF4444), onDeleteSelected)
             }
         }
     }
 }
 
 @Composable
-private fun ActionButton(text: String, color: UiColor, onClick: () -> Unit) {
+private fun ActionButton(text: String, color: Color, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         modifier = Modifier.size(48.dp, 40.dp),
         colors = ButtonDefaults.textButtonColors(
-            containerColor = Color.Transparent,
+            containerColor = UiTransparent,
             contentColor = color
         )
     ) {
