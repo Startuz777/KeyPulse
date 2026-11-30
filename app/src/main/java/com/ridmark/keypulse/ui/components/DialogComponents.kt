@@ -81,7 +81,7 @@ fun KeyPulseDialogSurface(
         )
         Column(
             modifier = Modifier
-                .widthIn(min = 140.dp, max = 320.dp)
+                .widthIn(min = 120.dp, max = 280.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -95,9 +95,9 @@ fun KeyPulseDialogSurface(
                     indication = null,
                     onClick = {}
                 )
-                .padding(horizontal = 20.dp, vertical = 18.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content
         )
     }
