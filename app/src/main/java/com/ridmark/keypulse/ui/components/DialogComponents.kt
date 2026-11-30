@@ -1,5 +1,6 @@
 package com.ridmark.keypulse.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
@@ -47,15 +49,16 @@ fun LoadingOverlay(
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
-            color = Color(0x7F000000)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x7F000000))
         )
         Surface(
             modifier = Modifier
                 .width(260.dp)
                 .height(110.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            color = MaterialTheme.colorScheme.surface
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
