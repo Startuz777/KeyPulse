@@ -269,7 +269,6 @@ fun DashboardScreen(
                     }
                 }
             }
-    }
 
     if (selectedIds.isNotEmpty()) {
         MassActionsBar(
