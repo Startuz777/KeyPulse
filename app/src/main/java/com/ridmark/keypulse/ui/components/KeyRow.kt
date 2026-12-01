@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
-import com.ridmark.keypulse.ui.theme.Color
+
 
 @Composable
 fun KeyRow(
@@ -108,10 +108,10 @@ fun KeyRow(
                     text = code.toString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
-                        code == 200 -> Color.success
-                        code == 429 -> Color.warning
-                        code >= 500 -> Color.error
-                        else -> Color.onSurfaceVariant
+                        code == 200 -> com.ridmark.keypulse.ui.theme.Color.success
+                        code == 429 -> com.ridmark.keypulse.ui.theme.Color.warning
+                        code >= 500 -> com.ridmark.keypulse.ui.theme.Color.error
+                        else -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
                     },
                     maxLines = 1
                 )
@@ -236,10 +236,10 @@ internal fun statusOf(key: ApiKeyEntity): String = when {
 }
 
 internal fun statusColorOf(key: ApiKeyEntity): Color = when {
-    key.isEnabled.not() -> Color.onSurfaceVariant
-    key.quotaExhausted == true -> Color.error
-    key.usage == 0 && key.limit == 0 -> Color.warning
-    else -> Color.success
+    key.isEnabled.not() -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
+    key.quotaExhausted == true -> com.ridmark.keypulse.ui.theme.Color.error
+    key.usage == 0 && key.limit == 0 -> com.ridmark.keypulse.ui.theme.Color.warning
+    else -> com.ridmark.keypulse.ui.theme.Color.success
 }
 
 internal fun quotaFractionOf(key: ApiKeyEntity): Float {
@@ -250,9 +250,9 @@ internal fun quotaFractionOf(key: ApiKeyEntity): Float {
 internal fun quotaColorOf(key: ApiKeyEntity): Color {
     val fraction = quotaFractionOf(key)
     return when {
-        fraction > 0.8f -> Color.error
-        fraction > 0.5f -> Color.warning
-        else -> Color.success
+        fraction > 0.8f -> com.ridmark.keypulse.ui.theme.Color.error
+        fraction > 0.5f -> com.ridmark.keypulse.ui.theme.Color.warning
+        else -> com.ridmark.keypulse.ui.theme.Color.success
     }
 }
 
