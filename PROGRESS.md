@@ -32,13 +32,14 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- Latest release APK: `KeyPulse-v1.0.35-372.apk` (13.5 MB, SHA‑256 `...`)
+- Latest release APK: `app-release-unsigned.apk` (v1.0.35, 13.5 MB, SHA‑256 `e92e103bb7e9b987e3381f7aca9d298642e987b36eee37d265b5cffaa3705540`)
 - Debug APK available from last GitHub Actions run: `KeyPulse-debug-720ee5f.apk` (17.8 MB)
 - All builds stored in `/var/minis/attachments/`
+- **APK v1.0.35 verified** (downloaded from GitHub Release v1.0.35): SHA‑256 `e92e103bb7e9b987e3381f7aca9d298642e987b36eee37d265b5cffaa3705540`, size 13,051,871 bytes.
 
 ### 🛠 Next Actions (Stage 7)
 1. **Set GitHub secrets** for keystore signing (4 values above).
-2. **Trigger Release v1.0.0** (signed) using the APK from the green CI run.
+2. **Release v1.0.35** (unsigned) already created via CI run `46678632761` — completed; asset `app-release-unsigned.apk` published on GitHub Release v1.0.35.
 3. **Download APK to device** and verify installation.
 4. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion.
 
