@@ -66,7 +66,6 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.ui.components.LoadingOverlay
-import com.ridmark.keypulse.ui.components.Status
 import com.ridmark.keypulse.ui.components.statusOf
 import com.ridmark.keypulse.NetworkIndicator
 
@@ -127,9 +126,9 @@ fun DashboardScreen(
         }
     }
 
-    val activeCount = keys.count { statusOf(it).text == "Активен" }
-    val limitCount = keys.count { statusOf(it).text == "Лимит" }
-    val errorCount = keys.count { statusOf(it).text == "Ошибка" }
+    val activeCount = keys.count { statusOf(it) == "active" }
+    val limitCount = keys.count { statusOf(it) == "exhausted" }
+    val errorCount = keys.count { statusOf(it) == "off" }
 
     val filtered = keys.sortedBy { k ->
         val digits = k.label.filter { d -> d.isDigit() }
@@ -141,9 +140,9 @@ fun DashboardScreen(
             k.apiKey.contains(q, ignoreCase = true) ||
             k.apiKey.equals(q, ignoreCase = true)
         val matchesFilter = when (filter) {
-            "active" -> statusOf(k).text == "Активен"
-            "limit" -> statusOf(k).text == "Лимит"
-            "error" -> statusOf(k).text == "Ошибка"
+            "active" -> statusOf(k) == "active"
+            "limit" -> statusOf(k) == "exhausted"
+            "error" -> statusOf(k) == "off"
             else -> true
         }
         matchesQuery && matchesFilter
@@ -333,57 +332,57 @@ fun DashboardScreen(
                     }
                 }
             }
-        }
 
-        if (showAddDialog) {
-            AddEditKeyDialog(
-                keyToEdit = null,
-                existingKeys = keys,
-                onDismiss = { showAddDialog = false },
-                onSave = { apiKey, label ->
-                    viewModel.saveKey(apiKey, label)
-                    showAddDialog = false
-                }
-            )
-        }
 
-        editingKey?.let { k ->
-            AddEditKeyDialog(
-                keyToEdit = k,
-                existingKeys = keys,
-                onDismiss = { editingKey = null },
-                onSave = { apiKey, label ->
-                    viewModel.updateKey(k, apiKey, label); editingKey = null
-                }
-            )
-        }
-
-        if (deleteTargets.isNotEmpty()) {
-            KeyPulseDialog(
-                onDismissRequest = { deleteTargets = emptyList() },
-                title = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?",
-                message = "Действие нельзя отменить.",
-                confirmText = "Удалить",
-                destructive = true,
-                onConfirm = {
-                    deleteTargets.forEach { viewModel.deleteKey(it) }
-                    deleteTargets = emptyList()
-                },
-                dismissText = "Отмена",
-                onDismiss = { deleteTargets = emptyList() }
-            )
-        }
-
-        if (isRefreshing) {
-            LoadingOverlay()
-        }
-
-        toast?.let { msg ->
-            KeyPulseDialog(
-                onDismissRequest = { toast = null },
-                message = msg,
-                confirmText = "OK",
-                onConfirm = { toast = null }
-            )
-        }
+    if (showAddDialog) {
+        AddEditKeyDialog(
+            keyToEdit = null,
+            existingKeys = keys,
+            onDismiss = { showAddDialog = false },
+            onSave = { apiKey, label ->
+                viewModel.saveKey(apiKey, label)
+                showAddDialog = false
+            }
+        )
     }
+
+    editingKey?.let { k ->
+        AddEditKeyDialog(
+            keyToEdit = k,
+            existingKeys = keys,
+            onDismiss = { editingKey = null },
+            onSave = { apiKey, label ->
+                viewModel.updateKey(k, apiKey, label); editingKey = null
+            }
+        )
+    }
+
+    if (deleteTargets.isNotEmpty()) {
+        KeyPulseDialog(
+            onDismissRequest = { deleteTargets = emptyList() },
+            title = if (deleteTargets.size == 1) "Удалить ключ?" else "Удалить ключи (" + deleteTargets.size + ")?",
+            message = "Действие нельзя отменить.",
+            confirmText = "Удалить",
+            destructive = true,
+            onConfirm = {
+                deleteTargets.forEach { viewModel.deleteKey(it) }
+                deleteTargets = emptyList()
+            },
+            dismissText = "Отмена",
+            onDismiss = { deleteTargets = emptyList() }
+        )
+    }
+
+    if (isRefreshing) {
+        LoadingOverlay()
+    }
+
+    toast?.let { msg ->
+        KeyPulseDialog(
+            onDismissRequest = { toast = null },
+            message = msg,
+            confirmText = "OK",
+            onConfirm = { toast = null }
+        )
+    }
+}

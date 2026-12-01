@@ -41,10 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
-import com.ridmark.keypulse.ui.theme.Critical
-import com.ridmark.keypulse.ui.theme.Good
-import com.ridmark.keypulse.ui.theme.Neutral
-import com.ridmark.keypulse.ui.theme.Warning
+import com.ridmark.keypulse.ui.theme.Color
 
 @Composable
 fun KeyRow(
@@ -111,10 +108,10 @@ fun KeyRow(
                     text = code.toString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
-                        code == 200 -> Good
-                        code == 429 -> Warning
-                        code >= 500 -> Critical
-                        else -> Neutral
+                        code == 200 -> Color.success
+                        code == 429 -> Color.warning
+                        code >= 500 -> Color.error
+                        else -> Color.onSurfaceVariant
                     },
                     maxLines = 1
                 )
@@ -231,40 +228,40 @@ fun KeyActionsDialog(
     )
 }
 
-private fun statusOf(key: ApiKeyEntity): String = when {
+internal fun statusOf(key: ApiKeyEntity): String = when {
     key.isEnabled.not() -> "off"
     key.quotaExhausted == true -> "exhausted"
     key.usage == 0 && key.limit == 0 -> "new"
     else -> "active"
 }
 
-private fun statusColorOf(key: ApiKeyEntity): Color = when {
-    key.isEnabled.not() -> Neutral
-    key.quotaExhausted == true -> Critical
-    key.usage == 0 && key.limit == 0 -> Warning
-    else -> Good
+internal fun statusColorOf(key: ApiKeyEntity): Color = when {
+    key.isEnabled.not() -> Color.onSurfaceVariant
+    key.quotaExhausted == true -> Color.error
+    key.usage == 0 && key.limit == 0 -> Color.warning
+    else -> Color.success
 }
 
-private fun quotaFractionOf(key: ApiKeyEntity): Float {
+internal fun quotaFractionOf(key: ApiKeyEntity): Float {
     val limit = key.limit
     return if (limit > 0) (key.usage.toFloat() / limit).coerceIn(0f, 1f) else 0f
 }
 
-private fun quotaColorOf(key: ApiKeyEntity): Color {
+internal fun quotaColorOf(key: ApiKeyEntity): Color {
     val fraction = quotaFractionOf(key)
     return when {
-        fraction > 0.8f -> Critical
-        fraction > 0.5f -> Warning
-        else -> Good
+        fraction > 0.8f -> Color.error
+        fraction > 0.5f -> Color.warning
+        else -> Color.success
     }
 }
 
-private fun quotaTextOf(key: ApiKeyEntity): String {
+internal fun quotaTextOf(key: ApiKeyEntity): String {
     val limit = key.limit
     return if (limit > 0) "${key.usage}/${limit}" else "—"
 }
 
-private fun formatTimestamp(ts: Long): String {
+internal fun formatTimestamp(ts: Long): String {
     val sdf = java.text.SimpleDateFormat("dd.MM.yy HH:mm", java.util.Locale.getDefault())
     return sdf.format(java.util.Date(ts))
 }
