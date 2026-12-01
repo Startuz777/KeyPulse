@@ -177,7 +177,7 @@ fun DashboardScreen(
                 modifier = Modifier
                     .statusBarsPadding()
                     .fillMaxWidth()
-                    .height(30.dp)
+                    .height(20.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
