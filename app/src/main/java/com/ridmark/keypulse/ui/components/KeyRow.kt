@@ -324,7 +324,7 @@ private fun quotaColor(frac: Float): UiColor = when {
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа.
  *  Если дневной лимит free-тарифа исчерпан — показываем 429 вместо HTTP 200. */
 private fun codeText(key: ApiKeyEntity): String {
-    if (isQuotaExhausted(key)) return "429 Too Many"
+    if (isQuotaExhausted(key)) return "HTTP 429"
     key.httpCode?.let { return "HTTP $it" }
     return if (key.lastError != null) "нет ответа" else "—"
 }
