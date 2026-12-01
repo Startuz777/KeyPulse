@@ -171,13 +171,21 @@ fun KeyRow(
                 )
             }
 
-            Box(
+Box(
                     modifier = Modifier
                         .size(28.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(last4) ... // keep last4 Text as is
+                    Text(
+                        text = last4,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
                 Text(
                     text = "·",
