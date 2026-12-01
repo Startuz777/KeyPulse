@@ -11,12 +11,15 @@ import com.ridmark.keypulse.data.local.KeyPulseDatabase
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.data.repository.KeyRepository
 import com.ridmark.keypulse.worker.QuotaCheckWorker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
-class KeyPulseApplication : Application() {
+class KeyPulseApplication : Application(), CoroutineScope {
     lateinit var container: AppContainer
+    override val coroutineContext = Dispatchers.IO
 
     override fun onCreate() {
         super.onCreate()
@@ -27,15 +30,15 @@ class KeyPulseApplication : Application() {
         Log.d("KeyPulse", "KeyPulseApplication created — container initialized")
     }
 
-    private fun scheduleQuotaCheck() {
+    private fun scheduleQuotaCheck() = launch {
         try {
-            val intervalMinutes = runBlocking { SettingsDataStore.intervalMinutes.first() }
-            val monitoringEnabled = runBlocking { SettingsDataStore.monitoringEnabled.first() }
-            val wm = WorkManager.getInstance(this)
+            val intervalMinutes = SettingsDataStore.intervalMinutes.first()
+            val monitoringEnabled = SettingsDataStore.monitoringEnabled.first()
+            val wm = WorkManager.getInstance(this@KeyPulseApplication)
 
             if (!monitoringEnabled) {
                 wm.cancelUniqueWork("quota-check")
-                return
+                return@launch
             }
 
             val constraints = Constraints.Builder()

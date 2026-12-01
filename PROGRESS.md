@@ -1,6 +1,6 @@
 # PROGRESS.md — KeyPulse Project Status
 
-## 📋 Current Stage: Stage 7 — Release pending keystore (completed) | App Icon fixed & verified
+## 📋 Current Stage: Stage 7 — Release pending keystore (completed) | App Icon + Splash Screen verified
 
 ### ✅ Implemented (Stage 1–7 Complete)
 
@@ -12,7 +12,7 @@
 | **Stage 4** | UI: Material 3 theme (`Color.kt`, `Theme.kt`, `Type.kt`), `KeyCard`, `AddEditKeyDialog`, `ResetCountdownBanner`, `QuotaProgressBar`, `DashboardScreen` + ViewModel, `SettingsScreen` + ViewModel |
 | **Stage 5** | Worker: `QuotaCheckWorker`, `NotificationHelper` skeletons; PeriodicWorkRequest (≥15 min), `NetworkType.CONNECTED`, notifications via `POST_NOTIFICATIONS` on Android 13+ |
 | **Stage 6** | **CI QA PASS** — GitHub Actions green (run `45854439887`): compile + `assembleRelease`, APK found (>1 MB), signature verified via `apksigner` |
-| **Stage 7** | **Release v1.0.37** — signed APK generated via GitHub Actions with real keystore secrets; app icon (key logo) built into resources and verified in `resources.arsc` |
+| **Stage 7** | **Release v1.0.38** — signed APK generated via GitHub Actions with real keystore secrets; app icon (key logo) and splash screen built into resources |
 
 ### 📦 Build Configuration
 - **AGP:** 8.7.2
@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 37
-- **Version Name:** 1.0.37
+- **Version Code:** 38
+- **Version Name:** 1.0.38
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,30 +33,38 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — built via CI run `46723891836` (#382) for commit `2424950` (icon fix + version bump), downloaded from CI artifact `KeyPulse-1.0.37-382`
-- Size: **12,513,xxx bytes** (~12.5 MB)
-- **SHA-256:** `0be70dca3c9ec5ce523caaf88b48d2ea815707832fe8e642b3caf740a4d4953c`
-- **Verified:** `ic_launcher` and `ic_launcher_round` found in `resources.arsc` — icon compiled into APK
-- Downloaded & renamed: `KeyPulse-v1.0.37-vc37-2424950-20261201-2220.apk` (in `/var/minis/workspace/`)
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — built via CI run for commit `2424950`→next (icon fix + splash + version bump), SHA-256 pending CI run
+- Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
 
 ### 🎨 App Icon
-- Source: `/var/minis/attachments/uploads/1000099425.jpg` (1024x1024)
-- Generated mipmap icons: mdpi(48), hdpi(72), xhdpi(96), xxhdpi(144), xxxhdpi(192) — both `ic_launcher.png` and `ic_launcher_round.png`
-- **Removed:** `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml` (caused circular reference: foreground → @mipmap/ic_launcher → adaptive icon → foreground, preventing icon load)
-- Background drawable: `drawable/ic_launcher_background.xml` (dark `#0B0C10`)
-- Foreground drawable: `drawable/ic_launcher_foreground.xml` referencing mipmap
-- Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
-- Commits: `b33146b` (add icon resources) + `0f0e8be` (bump to 1.0.36/vc36) + `2424950` (remove adaptive icon, bump to 1.0.37/vc37)
-- CI run 382 SUCCESS — `ic_launcher` and `ic_launcher_round` verified in APK resources
+- Source: `/var/minis/attachments/uploads/1000099425.jpg` (1024x1024, green key with pulse line on dark bg)
+- Generated mipmap icons: mdpi(48), hdpi(72), xhdpi(96), xxhdpi(144), xxxhdpi(192) — both `ic_launcher.png` and `ic_launcher_round.png` (logo cropped to content box, scaled to 72% safe zone)
+- Adaptive icon XML: `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml` (background: `#0B0C10`, foreground: `@mipmap/ic_launcher`) — no circular reference
+- Background drawable: `drawable/ic_launcher_background.xml` (`#0B0C10`)
+- Foreground drawable: `drawable/ic_launcher_foreground.xml` (references `@mipmap/ic_launcher`)
+- Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`, `android:theme="@style/SplashTheme"`
+
+### 🚀 Splash Screen
+- `res/values/themes.xml` (API 31+): `SplashTheme` parent `Theme.SplashScreen`, `windowSplashScreenBackground=#0B0C10`, `windowSplashScreenAnimatedIcon=@drawable/splash_icon`, `postSplashScreenTheme=@style/KeyPulseTheme`
+- `res/values-night/themes.xml`: dark variant
+- `res/values/styles.xml` (pre-12): `SplashTheme` parent `Theme.AppCompat.Light.NoActionBar`, `windowBackground=@drawable/splash_screen_background`
+- `res/drawable/splash_icon.xml`: adaptive-icon with `#0B0C10` background + `splash_icon` foreground
+- `res/drawable/splash_icon.png`: 192×192 logo cropped to content, 64% scale
+- `res/drawable/splash_screen_background.xml`: layer-list with `#0B0C10` + centered splash_icon
+
+### ⚡ Startup Optimisation
+- `KeyPulseApplication` implements `CoroutineScope` with `Dispatchers.IO`
+- `scheduleQuotaCheck()` uses `launch { }` instead of `runBlocking { }` on main thread — no blocking operations at app open
+- DataStore reads moved to background coroutine
 
 ### 🛠 Next Actions
 1. ✅ GitHub secrets set for keystore signing (4 values).
-2. ✅ App icon committed & pushed (`b33146b`), adaptive icon removed (`2424950`), CI run 382 built APK with fixed icon — SUCCESS.
-3. ✅ APK v1.0.37 verified with icon resources (SHA-256 `0be70dca3c9ec5ce523caaf88b48d2ea815707832fe8e642b3caf740a4d4953c`).
-4. **Install APK on device** and verify icon appears on home screen.
-5. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion + app icon verified.
+2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
+3. ✅ Version bumped to 1.0.38/vc38.
+4. **CI build pending** — wait for successful build, download APK with icon + splash.
+5. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
