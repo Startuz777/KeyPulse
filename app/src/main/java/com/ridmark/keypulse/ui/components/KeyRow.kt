@@ -117,7 +117,7 @@ fun KeyRow(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -128,6 +128,12 @@ fun KeyRow(
                         maxLines = 1,
                         softWrap = false
                     )
+                    Text(
+                        text = "·",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp)
+                    )
                     balanceText(key)?.let { (txt, col) ->
                         Text(
                             text = txt,
@@ -137,6 +143,12 @@ fun KeyRow(
                             softWrap = false
                         )
                     }
+                    Text(
+                        text = "·",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp)
+                    )
                     Text(
                         text = codeText(key),
                         style = MaterialTheme.typography.labelSmall,
@@ -159,29 +171,20 @@ fun KeyRow(
                 )
             }
 
-            // ── Строка 3: ключ · код · баланс · время · chevron ──
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
+            Box(
                     modifier = Modifier
                         .size(28.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = last4,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false
-                    )
+                    Text(last4) ... // keep last4 Text as is
                 }
-                Divider()
+                Text(
+                    text = "·",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
+                )
                 Text(
                     text = codeText(key),
                     style = MaterialTheme.typography.labelSmall,
@@ -189,7 +192,12 @@ fun KeyRow(
                     maxLines = 1,
                     softWrap = false
                 )
-                Divider()
+                Text(
+                    text = "·",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
+                )
                 balanceText(key)?.let { (txt, col) ->
                     Text(
                         text = txt,
@@ -207,7 +215,6 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                Divider()
                 Text(
                     text = relativeTime(key.lastCheckedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -385,10 +392,3 @@ private fun StatusBadge(text: String, color: UiColor) {
             .padding(horizontal = 6.dp, vertical = 1.dp)
     )
 }
-
-@Composable
-private fun Divider() =
-    Box(
-        modifier = Modifier.size(1.dp, 10.dp)
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
-    )
