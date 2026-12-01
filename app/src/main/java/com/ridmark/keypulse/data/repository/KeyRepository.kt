@@ -81,6 +81,7 @@ class KeyRepository(
     suspend fun refreshKey(id: Long) = withContext(Dispatchers.IO) {
         val key = dao.getKeyById(id) ?: return@withContext
         val info = apiClient.getKeyInfo(key.apiKey)
-        updateQuotaResultFromInfo(id, info)
+        val accountBalance = apiClient.getAccountBalance(key.apiKey)?.balanceUsd
+        updateQuotaResultFromInfo(id, info, accountBalance)
     }
 }

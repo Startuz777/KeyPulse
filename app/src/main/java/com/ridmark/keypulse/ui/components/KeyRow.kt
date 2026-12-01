@@ -331,27 +331,14 @@ private fun codeText(key: ApiKeyEntity): String {
 
 /** Баланс аккаунта (общий для всех ключей аккаунта), если доступен. */
 private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
-    val b = key.balanceUsd
-    if (b != null) {
-        val color = when {
-            b > 0.0 -> Color.balancePositive
-            b < 0.0 -> Color.balanceNegative
-            else -> Color.onSurfaceVariant
-        }
-        val prefix = if (b > 0.0) "+" else ""
-        return String.format("%s%.2f USD", prefix, b) to color
+    val b = key.balanceUsd ?: return null
+    val color = when {
+        b > 0.0 -> Color.balancePositive
+        b < 0.0 -> Color.balanceNegative
+        else -> Color.onSurfaceVariant
     }
-    // fallback: если аккаунт-баланс не известен — показываем остаток по ключу
-    val lim = key.limitRemaining
-    if (lim != null && lim > 0.0) {
-        val color = when {
-            lim > 0.0 -> Color.balancePositive
-            lim < 0.0 -> Color.balanceNegative
-            else -> Color.onSurfaceVariant
-        }
-        return String.format("%.2f USD", lim) to color
-    }
-    return null
+    val prefix = if (b > 0.0) "+" else ""
+    return String.format("%s%.2f USD", prefix, b) to color
 }
 
 /**
