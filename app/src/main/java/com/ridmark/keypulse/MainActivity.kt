@@ -116,8 +116,6 @@ fun KeyPulseApp(container: AppContainer) {
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
     var searchFocus by remember { mutableStateOf(false) }
-    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
-    var hasSelection by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -167,14 +165,13 @@ fun KeyPulseApp(container: AppContainer) {
 
     Scaffold(
         bottomBar = {
-            if (!hasSelection) CompactBottomBar(
+            CompactBottomBar(
                 onMenu = { drawerOpen = !drawerOpen },
                 isMainScreen = (selectedIndex == 0),
                 onBack = { selectedIndex = 0 },
                 onAdd = { selectedIndex = 0; showAddDialog = true },
                 onSearch = { searchFocus = true },
                 onRefresh = { dashboardViewModel.refreshAll() },
-
             )
         }
     ) { paddingValues ->
@@ -185,10 +182,7 @@ fun KeyPulseApp(container: AppContainer) {
                     onOpenSettings = { selectedIndex = 1 },
                     searchFocus = searchFocus,
                     onSearchFocusHandled = { searchFocus = false },
-                    isConnected = isConnected,
-                    selectedIds = selectedIds,
-                    onSelectedIdsChange = { selectedIds = it },
-                    onSelectionActiveChange = { hasSelection = it }
+                    isConnected = isConnected
                 )
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
