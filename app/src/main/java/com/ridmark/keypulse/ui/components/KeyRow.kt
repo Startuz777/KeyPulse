@@ -128,12 +128,6 @@ fun KeyRow(
                         maxLines = 1,
                         softWrap = false
                     )
-                    Text(
-                        text = "·",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                    )
                     balanceText(key)?.let { (txt, col) ->
                         Text(
                             text = txt,
@@ -143,12 +137,6 @@ fun KeyRow(
                             softWrap = false
                         )
                     }
-                    Text(
-                        text = "·",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                    )
                     Text(
                         text = codeText(key),
                         style = MaterialTheme.typography.labelSmall,
@@ -171,7 +159,13 @@ fun KeyRow(
                 )
             }
 
-Box(
+            // ── Строка 3: ключ · код · баланс · время · chevron ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
                     modifier = Modifier
                         .size(28.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
@@ -187,12 +181,7 @@ Box(
                         softWrap = false
                     )
                 }
-                Text(
-                    text = "·",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                )
+                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
                 Text(
                     text = codeText(key),
                     style = MaterialTheme.typography.labelSmall,
@@ -200,12 +189,7 @@ Box(
                     maxLines = 1,
                     softWrap = false
                 )
-                Text(
-                    text = "·",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                )
+                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
                 balanceText(key)?.let { (txt, col) ->
                     Text(
                         text = txt,
@@ -223,6 +207,7 @@ Box(
                         softWrap = false
                     )
                 }
+                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
                 Text(
                     text = relativeTime(key.lastCheckedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -243,7 +228,7 @@ Box(
             if (expanded.value) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     IconButton(onClick = onRefresh) {
                         Icon(
@@ -398,4 +383,12 @@ private fun StatusBadge(text: String, color: UiColor) {
         modifier = Modifier
             .border(1.dp, color, RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp)
+    )
+}
+
+@Composable
+private fun Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp)) =
+    Box(
+        modifier = Modifier.size(1.dp, 10.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
     )
