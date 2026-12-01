@@ -260,7 +260,8 @@ internal fun quotaColorOf(key: ApiKeyEntity): Color {
 
 internal fun quotaTextOf(key: ApiKeyEntity): String {
     val limit = key.limit
-    return if (limit > 0) "${key.usage?.toString()?.take(5) ?: "?}/${limit?.toString() ?: "?"}" else "—"
+    val usage = key.usage
+    return if (limit != null && limit > 0 && usage != null) "${usage.toString().take(5)}/${limit.toString()}" else "—"
 }
 
 internal fun formatTimestamp(ts: Long): String {
