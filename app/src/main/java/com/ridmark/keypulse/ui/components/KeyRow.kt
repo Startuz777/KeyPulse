@@ -148,7 +148,7 @@ fun KeyRow(
             // ── Строка 2: полоса прогресса (современная, 4dp) ──
             if (frac >= 0f) {
                 LinearProgressIndicator(
-                    progress = { frac.coerceIn(0f, 1f) },
+                    progress = { frac },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp),
@@ -159,9 +159,7 @@ fun KeyRow(
 
             // ── Строка 3: ключ · код · баланс · время · chevron ──
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { expanded.value = !expanded.value },
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
