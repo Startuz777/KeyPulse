@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Splash screen for Android 12+ (API 31+)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val splashScreen = SplashScreen.installSplashScreen(this)
+            val splashScreen = installSplashScreen()
             splashScreen.setKeepOnScreenCondition { false }
             splashScreen.setIconResource(R.drawable.splash_icon)
         }

@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 43
-- **Version Name:** 1.0.43
+- **Version Code:** 44
+- **Version Name:** 1.0.44
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#388 failed (theme, resource, color, Kotlin compilation issues). Fix committed as v1.0.43/vc43 with core-splashscreen dependency and proper SplashScreen API calls, CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#389 failed (theme, resource, color, Kotlin compilation issues). Fix committed as v1.0.44/vc44 with `installSplashScreen()` extension call fix, CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -64,9 +64,9 @@
 2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
 3. ✅ Themes use `android:style/Theme.Material.NoActionBar` (compile-safe).
 4. ✅ Fixed `splash_screen_background.xml` color reference.
-5. ✅ Added `core-splashscreen:1.0.1` dependency and proper `SplashScreen.installSplashScreen()` calls.
-6. ✅ Version bumped to 1.0.43/vc43.
-7. **CI build pending** — wait for successful build (#389+), download APK with icon + splash.
+5. ✅ Added `core-splashscreen:1.0.1` dependency, fixed `installSplashScreen()` extension call.
+6. ✅ Version bumped to 1.0.44/vc44.
+7. **CI build pending** — wait for successful build (#390+), download APK with icon + splash.
 8. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
