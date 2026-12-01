@@ -9,6 +9,7 @@ import android.net.NetworkRequest
 import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Build
+import androidx.core.splashscreen.SplashScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Splash screen for Android 12+ (API 31+)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val splashScreen = splashScreen
+            val splashScreen = SplashScreen.installSplashScreen(this)
             splashScreen.setKeepOnScreenCondition { false }
             splashScreen.setIconResource(R.drawable.splash_icon)
         }
