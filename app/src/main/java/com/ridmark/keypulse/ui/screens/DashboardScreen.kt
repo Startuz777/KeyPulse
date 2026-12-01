@@ -1,7 +1,8 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
@@ -243,20 +245,32 @@ fun DashboardScreen(
                     .padding(horizontal = 8.dp)
                     .background(Color(0xFF23272F))
                     .pointerInput(filter) {
-                        var acc = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { acc = 0f },
-                            onHorizontalDrag = { _, d -> acc += d },
-                            onDragEnd = {
-                                if (acc > 60f) {
-                                    val i = filterOrder.indexOf(filter)
-                                    if (i > 0) filter = filterOrder[i - 1]
-                                } else if (acc < -60f) {
-                                    val i = filterOrder.indexOf(filter)
-                                    if (i < filterOrder.lastIndex) filter = filterOrder[i + 1]
+                        val order = listOf("all", "active", "inactive", "error")
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var totalX = 0f
+                            var totalY = 0f
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                val d = change.position - change.previousPosition
+                                totalX += d.x
+                                totalY += d.y
+                                if (!change.pressed) break
+                                if (kotlin.math.abs(totalX) > 40f && kotlin.math.abs(totalX) > kotlin.math.abs(totalY)) {
+                                    change.consume()
                                 }
                             }
-                        )
+                            if (kotlin.math.abs(totalX) > 60f && kotlin.math.abs(totalX) > kotlin.math.abs(totalY)) {
+                                if (totalX < 0f) {
+                                    val i = order.indexOf(filter)
+                                    if (i in 0 until order.lastIndex) filter = order[i + 1]
+                                } else {
+                                    val i = order.indexOf(filter)
+                                    if (i > 0) filter = order[i - 1]
+                                }
+                            }
+                        }
                     },
                 contentAlignment = Alignment.Center
             ) {
