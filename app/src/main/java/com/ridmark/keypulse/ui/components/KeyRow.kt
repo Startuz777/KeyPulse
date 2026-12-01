@@ -181,7 +181,7 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
+                DotSeparator())
                 Text(
                     text = codeText(key),
                     style = MaterialTheme.typography.labelSmall,
@@ -189,7 +189,7 @@ fun KeyRow(
                     maxLines = 1,
                     softWrap = false
                 )
-                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
+                DotSeparator())
                 balanceText(key)?.let { (txt, col) ->
                     Text(
                         text = txt,
@@ -207,7 +207,7 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp))
+                DotSeparator())
                 Text(
                     text = relativeTime(key.lastCheckedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -387,7 +387,7 @@ private fun StatusBadge(text: String, color: UiColor) {
 }
 
 @Composable
-private fun Text(text = "·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp)) =
+private fun DotSeparator()) =
     Box(
         modifier = Modifier.size(1.dp, 10.dp)
             .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
