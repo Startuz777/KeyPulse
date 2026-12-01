@@ -46,13 +46,20 @@ class KeyRepository(
     }
 
     suspend fun refreshAll() = withContext(Dispatchers.IO) {
-        dao.getAllKeysOnce().forEach { key ->
+        val keys = dao.getAllKeysOnce()
+        val firstKey = keys.firstOrNull()
+        val accountBalance = firstKey?.let { apiClient.getAccountBalance(it.apiKey) }?.balanceUsd
+        keys.forEach { key ->
             val info = apiClient.getKeyInfo(key.apiKey)
-            updateQuotaResultFromInfo(key.id, info)
+            updateQuotaResultFromInfo(key.id, info, accountBalance)
         }
     }
 
-    suspend fun updateQuotaResultFromInfo(id: Long, info: OpenRouterKeyInfo) = withContext(Dispatchers.IO) {
+    suspend fun updateQuotaResultFromInfo(
+        id: Long,
+        info: OpenRouterKeyInfo,
+        accountBalance: Double? = null
+    ) = withContext(Dispatchers.IO) {
         dao.updateQuotaResult(
             id = id,
             usage = info.usage,
@@ -67,7 +74,7 @@ class KeyRepository(
             lastCheckedAt = info.lastCheckedAt ?: System.currentTimeMillis(),
             lastError = info.lastError,
             httpCode = info.httpCode,
-            balanceUsd = info.balanceUsd
+            balanceUsd = accountBalance ?: info.balanceUsd
         )
     }
 

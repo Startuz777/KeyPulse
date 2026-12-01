@@ -126,6 +126,25 @@ class OpenRouterApiClient {
             httpCode = httpCode
         )
     }
+
+    /** Баланс аккаунта (общий для всех ключей одного аккаунта): total_credits − total_usage. */
+    suspend fun getAccountBalance(apiKey: String): AccountCredits? {
+        return try {
+            val response = client.get("https://openrouter.ai/api/v1/credits") {
+                header("Authorization", "Bearer ${apiKey.trim()}")
+            }
+            val httpCode = response.status.value
+            if (httpCode == 200) {
+                response.body<AccountCreditsResponse>().data?.toAccountCredits()
+            } else {
+                Timber.w("Account credits endpoint returned $httpCode")
+                null
+            }
+        } catch (e: Exception) {
+            Timber.e("Failed to fetch account credits: ${e.message}")
+            null
+        }
+    }
 }
 
 @Serializable
@@ -162,6 +181,31 @@ data class OpenRouterRateLimit(
     val requests: Int? = null,
     val interval: String? = null
 )
+
+@Serializable
+data class AccountCreditsResponse(
+    val data: AccountCreditsData? = null
+)
+
+@Serializable
+data class AccountCreditsData(
+    @SerialName("total_credits")
+    val totalCredits: Double? = null,
+    @SerialName("total_usage")
+    val totalUsage: Double? = null
+)
+
+data class AccountCredits(
+    val totalCredits: Double?,
+    val totalUsage: Double?,
+    val balanceUsd: Double?
+)
+
+fun AccountCreditsData?.toAccountCredits(): AccountCredits? {
+    if (this == null) return null
+    val balance = (totalCredits ?: 0.0) - (totalUsage ?: 0.0)
+    return AccountCredits(totalCredits, totalUsage, balance)
+}
 
 data class OpenRouterKeyInfo(
     val label: String?,

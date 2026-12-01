@@ -323,9 +323,9 @@ private fun codeText(key: ApiKeyEntity): String {
     return if (key.lastError != null) "нет ответа" else "—"
 }
 
-/** Баланс по ключу (положительный/нулевой/отрицательный), если доступен. */
+/** Баланс аккаунта (общий для всех ключей аккаунта), если доступен. */
 private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
-    val b = key.balanceUsd ?: key.limitRemaining ?: return null
+    val b = key.balanceUsd ?: return null
     val color = when {
         b > 0.0 -> Color.balancePositive
         b < 0.0 -> Color.balanceNegative
