@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 46
-- **Version Name:** 1.0.46
+- **Version Code:** 47
+- **Version Name:** 1.0.47
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#391 failed (theme, resource, color, core-splashscreen compilation issues). Fix committed as v1.0.46/vc46 — removed core-splashscreen dependency, programmatic SplashScreen API; using values-v31/themes.xml with Theme.SplashScreen parent for API 31+, CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#392 failed (theme, resource, color, core-splashscreen compilation issues). Fix committed as v1.0.47/vc47 — removed values-v31 Theme.SplashScreen (compile-time unavailable), using `windowBackground=@drawable/splash_screen_background` in `values/themes.xml` (Theme.Material.NoActionBar, works on all API), CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -61,10 +61,10 @@
 ### 🛠 Next Actions
 1. ✅ GitHub secrets set for keystore signing (4 values).
 2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
-3. ✅ Themes split by API: values/ (Material.NoActionBar) + values-v31/ (Theme.SplashScreen).
-4. ✅ Removed core-splashscreen dependency and programmatic SplashScreen API (compilation issues).
-5. ✅ Version bumped to 1.0.46/vc46.
-6. **CI build pending** — wait for successful build (#392+), download APK with icon + splash.
+3. ✅ Themes use `Theme.Material.NoActionBar` with `windowBackground=@drawable/splash_screen_background` — works on all API levels.
+4. ✅ Removed core-splashscreen dependency and values-v31 (compilation issues).
+5. ✅ Version bumped to 1.0.47/vc47.
+6. **CI build pending** — wait for successful build (#393+), download APK with icon + splash.
 7. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
