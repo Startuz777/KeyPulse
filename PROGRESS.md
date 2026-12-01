@@ -1,6 +1,6 @@
 # PROGRESS.md — KeyPulse Project Status
 
-## 📋 Current Stage: Stage 7 — Release pending keystore (completed)
+## 📋 Current Stage: Stage 7 — Release pending keystore (completed) | App Icon added
 
 ### ✅ Implemented (Stage 1–7 Complete)
 
@@ -39,11 +39,21 @@
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
 
-### 🛠 Next Actions (Stage 7 — completed)
-1. ✅ GitHub secrets set for keystore signing (4 values above).
-2. ✅ Release v1.0.35 signed APK generated via GitHub Actions run `46681808601` — success, asset uploaded to GitHub Release v1.0.35.
+### 🎨 App Icon
+- Source: `/var/minis/attachments/uploads/1000099425.jpg` (1024x1024)
+- Generated mipmap icons: mdpi(48), hdpi(72), xhdpi(96), xxhdpi(144), xxxhdpi(192) — both `ic_launcher.png` and `ic_launcher_round.png`
+- Adaptive icon XML: `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml`
+- Background drawable: `drawable/ic_launcher_background.xml` (dark `#0B0C10`)
+- Foreground drawable: `drawable/ic_launcher_foreground.xml` referencing mipmap
+- Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
+- **NOT yet committed/pushed** — will trigger new CI build to produce APK with new icon
+
+### 🛠 Next Actions
+1. ✅ GitHub secrets set for keystore signing (4 values).
+2. ✅ Release v1.0.35 signed APK generated via GitHub Actions run `46681808601` — success, asset uploaded.
 3. ✅ APK v1.0.35 verified (SHA-256 `fa31eac027f6ec1b4525a62c2e3442de3f677cc6b4ea65e43a6c7a7dc3fc0ab7`).
-4. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion.
+4. **New CI build needed** to produce APK with the new app icon (currently committed locally, not yet pushed).
+5. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion + app icon added.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
