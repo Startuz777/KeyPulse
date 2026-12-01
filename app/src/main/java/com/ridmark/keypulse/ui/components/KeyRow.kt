@@ -387,7 +387,7 @@ private fun StatusBadge(text: String, color: UiColor) {
 }
 
 @Composable
-private fun DotSeparator()) =
+private fun DotSeparator() =
     Box(
         modifier = Modifier.size(1.dp, 10.dp)
             .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
