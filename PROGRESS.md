@@ -12,7 +12,7 @@
 | **Stage 4** | UI: Material 3 theme (`Color.kt`, `Theme.kt`, `Type.kt`), `KeyCard`, `AddEditKeyDialog`, `ResetCountdownBanner`, `QuotaProgressBar`, `DashboardScreen` + ViewModel, `SettingsScreen` + ViewModel |
 | **Stage 5** | Worker: `QuotaCheckWorker`, `NotificationHelper` skeletons; PeriodicWorkRequest (≥15 min), `NetworkType.CONNECTED`, notifications via `POST_NOTIFICATIONS` on Android 13+ |
 | **Stage 6** | **CI QA PASS** — GitHub Actions green (run `45854439887`): compile + `assembleRelease`, APK found (>1 MB), signature verified via `apksigner` |
-| **Stage 7** | **Release v1.0.38** — signed APK generated via GitHub Actions with real keystore secrets; app icon (key logo) and splash screen built into resources |
+| **Stage 7** | **Release v1.0.46** — keystore secrets set in GitHub; app icon (key logo) and splash screen built into resources; CI build pending |
 
 ### 📦 Build Configuration
 - **AGP:** 8.7.2
@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 45
-- **Version Name:** 1.0.45
+- **Version Code:** 46
+- **Version Name:** 1.0.46
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#390 failed. Fix committed as v1.0.45/vc45 with `installSplashScreen` import added, CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#391 failed (theme, resource, color, core-splashscreen compilation issues). Fix committed as v1.0.46/vc46 — removed core-splashscreen dependency, programmatic SplashScreen API; using values-v31/themes.xml with Theme.SplashScreen parent for API 31+, CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -47,28 +47,25 @@
 - Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`, `android:theme="@style/SplashTheme"`
 
 ### 🚀 Splash Screen
-- `res/values/themes.xml` (API 31+): `SplashTheme` parent `Theme.SplashScreen`, `windowSplashScreenBackground=#0B0C10`, `windowSplashScreenAnimatedIcon=@drawable/splash_icon`, `postSplashScreenTheme=@style/KeyPulseTheme`
-- `res/values-night/themes.xml`: dark variant
-- `res/values/styles.xml` (pre-12): `SplashTheme` parent `Theme.AppCompat.Light.NoActionBar`, `windowBackground=@drawable/splash_screen_background`
-- `res/drawable/splash_icon.xml`: adaptive-icon with `#0B0C10` background + `splash_icon` foreground
+- `res/values/themes.xml` (API <31): `SplashTheme` parent `Theme.Material.NoActionBar`, `windowBackground=#0B0C10`
+- `res/values-v31/themes.xml` (API 31+): `SplashTheme` parent `Theme.SplashScreen`, `windowSplashScreenBackground=#0B0C10`, `windowSplashScreenAnimatedIcon=@drawable/splash_icon`, `postSplashScreenTheme=@style/KeyPulseTheme`
 - `res/drawable/splash_icon.png`: 192×192 logo cropped to content, 64% scale
-- `res/drawable/splash_screen_background.xml`: layer-list with `#0B0C10` + centered splash_icon
+- `res/drawable/splash_screen_background.xml`: layer-list with `<color android:color=#0B0C10>` + centered splash_icon
 
 ### ⚡ Startup Optimisation
 - `KeyPulseApplication` implements `CoroutineScope` with `Dispatchers.IO`
 - `scheduleQuotaCheck()` uses `launch { }` instead of `runBlocking { }` on main thread — no blocking operations at app open
 - DataStore reads moved to background coroutine
+- MainActivity.onCreate — no splash screen programmatic code, no blocking operations
 
 ### 🛠 Next Actions
 1. ✅ GitHub secrets set for keystore signing (4 values).
 2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
-3. ✅ Themes use `android:style/Theme.Material.NoActionBar` (compile-safe).
-4. ✅ Fixed `splash_screen_background.xml` color reference.
-5. ✅ Added `core-splashscreen:1.0.1` dependency.
-6. ✅ Fixed `installSplashScreen()` import — extension function needs explicit import.
-7. ✅ Version bumped to 1.0.45/vc45.
-8. **CI build pending** — wait for successful build (#391+), download APK with icon + splash.
-9. **Install APK on device** and verify icon + splash screen.
+3. ✅ Themes split by API: values/ (Material.NoActionBar) + values-v31/ (Theme.SplashScreen).
+4. ✅ Removed core-splashscreen dependency and programmatic SplashScreen API (compilation issues).
+5. ✅ Version bumped to 1.0.46/vc46.
+6. **CI build pending** — wait for successful build (#392+), download APK with icon + splash.
+7. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
