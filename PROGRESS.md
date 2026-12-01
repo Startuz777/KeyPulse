@@ -15,7 +15,7 @@
 | **4. Worker** | ✅ Готово | WorkManager + NotificationHelper |
 | **5. UI** | 🔄 В процессе | Compose Material3 dark theme, KeyPulseDialog, CompactBottomBar — **KeyRow переработан (компактная карточка)** |
 | **6. CI QA** | ✅ Готово | GitHub Actions: compile + assembleRelease |
-| **7. Release v1.0.52** | 🔄 В процессе | CI build pending |
+| **7. Release v1.0.53** | 🔄 В процессе | CI build pending |
 
 ---
 
@@ -50,13 +50,13 @@
 - **SHA-256:** `658155d31af20227f53a9814aa42687f07ca5843d829dc992416633dbb3dd4e0`
 - **Size:** ~12.5 MB
 
-### Latest: v1.0.52 / vc52 (commit pending)
+### Latest: v1.0.53 / vc53 (commit pending)
 - **CI build:** pending (after this commit)
-- **Filename:** `KeyPulse-v1.0.52-vc52-<hash>-<timestamp>.apk`
+- **Filename:** `KeyPulse-v1.0.53-vc53-<hash>-<timestamp>.apk`
 - **SHA-256:** TBD
 
 ---
 
 ## 🛠 Next Actions
-1. **CI build** — wait for successful build (#399+), download APK
+1. **CI build** — wait for successful build (#401+), download APK
 2. **Install APK on device** and verify compact KeyRow design

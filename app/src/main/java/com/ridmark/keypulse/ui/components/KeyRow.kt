@@ -293,4 +293,4 @@ private fun codeText(key: ApiKeyEntity): String {
 }
 
 /** Данные статуса. */
-private data class Status(val text: String, val color: UiColor)
+data class Status(val text: String, val color: UiColor)
