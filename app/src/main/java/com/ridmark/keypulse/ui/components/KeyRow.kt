@@ -268,7 +268,11 @@ private fun statusOf(key: ApiKeyEntity): Status = when {
 private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     val dl = key.freeDailyLimit
     val dr = key.freeDailyRemaining
-    if (dl != null && dl > 0) return dr != null && dr <= 0L
+    val du = key.freeDailyUsed
+    if (dl != null && dl > 0) {
+        // Если remaining явно 0 или null, но used >= limit — лимит исчерпан
+        return (dr != null && dr <= 0L) || (dr == null && du != null && du >= dl)
+    }
     val lim = key.limit
     val rem = key.limitRemaining
     if (lim != null && lim > 0) return rem != null && rem <= 0.0
