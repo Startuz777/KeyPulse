@@ -199,7 +199,7 @@ fun DashboardScreen(
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF23272F),
                     unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF23272F),
-                    focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF3A4150),
+                    focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF3B82F6),
                     unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF3A4150)
                 ),
                 modifier = Modifier
