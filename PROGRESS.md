@@ -1,8 +1,8 @@
 # PROGRESS.md — KeyPulse Project Status
 
-## 📋 Current Stage: Stage 7 — Release pending keystore
+## 📋 Current Stage: Stage 7 — Release pending keystore (completed)
 
-### ✅ Implemented (Stage 1–6 Complete)
+### ✅ Implemented (Stage 1–7 Complete)
 
 | Stage | Description |
 |-------|-------------|
@@ -12,6 +12,7 @@
 | **Stage 4** | UI: Material 3 theme (`Color.kt`, `Theme.kt`, `Type.kt`), `KeyCard`, `AddEditKeyDialog`, `ResetCountdownBanner`, `QuotaProgressBar`, `DashboardScreen` + ViewModel, `SettingsScreen` + ViewModel |
 | **Stage 5** | Worker: `QuotaCheckWorker`, `NotificationHelper` skeletons; PeriodicWorkRequest (≥15 min), `NetworkType.CONNECTED`, notifications via `POST_NOTIFICATIONS` on Android 13+ |
 | **Stage 6** | **CI QA PASS** — GitHub Actions green (run `45854439887`): compile + `assembleRelease`, APK found (>1 MB), signature verified via `apksigner` |
+| **Stage 7** | **Release v1.0.35** — signed APK generated via GitHub Actions with real keystore secrets; unsigned APK asset replaced on GitHub Release v1.0.35 |
 
 ### 📦 Build Configuration
 - **AGP:** 8.7.2
@@ -23,7 +24,7 @@
 - **Version Code:** 35
 - **Version Name:** 1.0.35
 
-### 🔐 Secrets Required (Stage 7)
+### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
 - `KEYSTORE_PASSWORD`
 - `KEY_ALIAS`
@@ -32,15 +33,16 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- Latest release APK: `app-release-unsigned.apk` (v1.0.35, 13.5 MB, SHA‑256 `e92e103bb7e9b987e3381f7aca9d298642e987b36eee37d265b5cffaa3705540`)
-- Debug APK available from last GitHub Actions run: `KeyPulse-debug-720ee5f.apk` (17.8 MB)
+- **GitHub Release v1.0.35** (Latest): `app-release-unsigned.apk` — freshly signed via CI, updated `2026-12-01T15:41:45Z`
+- Size: **12,403,107 bytes** (~12.4 MB)
+- **SHA-256:** `fa31eac027f6ec1b4525a62c2e3442de3f677cc6b4ea65e43a6c7a7dc3fc0ab7`
+- Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
-- **APK v1.0.35 verified** (downloaded from GitHub Release v1.0.35): SHA‑256 `e92e103bb7e9b987e3381f7aca9d298642e987b36eee37d265b5cffaa3705540`, size 13,051,871 bytes.
 
-### 🛠 Next Actions (Stage 7)
-1. **Set GitHub secrets** for keystore signing (4 values above).
-2. **Release v1.0.35** (unsigned) already created via CI run `46678632761` — completed; asset `app-release-unsigned.apk` published on GitHub Release v1.0.35.
-3. **Download APK to device** and verify installation.
+### 🛠 Next Actions (Stage 7 — completed)
+1. ✅ GitHub secrets set for keystore signing (4 values above).
+2. ✅ Release v1.0.35 signed APK generated via GitHub Actions run `46681808601` — success, asset uploaded to GitHub Release v1.0.35.
+3. ✅ APK v1.0.35 verified (SHA-256 `fa31eac027f6ec1b4525a62c2e3442de3f677cc6b4ea65e43a6c7a7dc3fc0ab7`).
 4. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion.
 
 ### 🗂 Related Files
