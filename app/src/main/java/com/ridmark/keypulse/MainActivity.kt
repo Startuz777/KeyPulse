@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -167,7 +168,7 @@ fun KeyPulseApp(container: AppContainer) {
     Scaffold(
         bottomBar = {
             if (!hasSelection) CompactBottomBar(
-                onMenu = { drawerOpen = true },
+                onMenu = { drawerOpen = !drawerOpen },
                 isMainScreen = (selectedIndex == 0),
                 onBack = { selectedIndex = 0 },
                 onAdd = { selectedIndex = 0; showAddDialog = true },
@@ -391,6 +392,10 @@ fun RightDrawer(
                 .fillMaxHeight()
                 .width(280.dp)
                 .background(Color(0xFF23272F))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { /* клики внутри панели меню не закрывают её */ }
         ) {
             Box(modifier = Modifier.fillMaxHeight()) {
                 Column(
