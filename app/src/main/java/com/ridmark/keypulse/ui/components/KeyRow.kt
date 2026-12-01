@@ -208,7 +208,7 @@ fun KeyActionsDialog(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                key.lastChecked?.let {
+                key.lastCheckedAt?.let {
                     Text(
                         text = "Проверено: ${formatTimestamp(it)}",
                         style = MaterialTheme.typography.labelSmall,
@@ -229,22 +229,24 @@ fun KeyActionsDialog(
 }
 
 internal fun statusOf(key: ApiKeyEntity): String = when {
-    key.isEnabled.not() -> "off"
-    key.quotaExhausted == true -> "exhausted"
-    key.usage == 0 && key.limit == 0 -> "new"
+    key.lastCheckedAt == null -> "new"
+    key.usage != null && key.limit != null && key.usage >= key.limit -> "exhausted"
     else -> "active"
 }
 
 internal fun statusColorOf(key: ApiKeyEntity): Color = when {
-    key.isEnabled.not() -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
-    key.quotaExhausted == true -> com.ridmark.keypulse.ui.theme.Color.error
-    key.usage == 0 && key.limit == 0 -> com.ridmark.keypulse.ui.theme.Color.warning
+    key.lastCheckedAt == null -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
+    key.usage != null && key.limit != null && key.usage >= key.limit -> com.ridmark.keypulse.ui.theme.Color.error
+    key.usage != null && key.limit != null && key.usage * 2 <= key.limit -> com.ridmark.keypulse.ui.theme.Color.warning
     else -> com.ridmark.keypulse.ui.theme.Color.success
 }
 
 internal fun quotaFractionOf(key: ApiKeyEntity): Float {
     val limit = key.limit
-    return if (limit > 0) (key.usage.toFloat() / limit).coerceIn(0f, 1f) else 0f
+    val usage = key.usage
+    return if (limit != null && limit > 0f && usage != null) {
+        (usage.toFloat() / limit).coerceIn(0f, 1f)
+    } else 0f
 }
 
 internal fun quotaColorOf(key: ApiKeyEntity): Color {
@@ -258,7 +260,7 @@ internal fun quotaColorOf(key: ApiKeyEntity): Color {
 
 internal fun quotaTextOf(key: ApiKeyEntity): String {
     val limit = key.limit
-    return if (limit > 0) "${key.usage}/${limit}" else "—"
+    return if (limit > 0) "${key.usage?.toString()?.take(5) ?: "?}/${limit?.toString() ?: "?"}" else "—"
 }
 
 internal fun formatTimestamp(ts: Long): String {
