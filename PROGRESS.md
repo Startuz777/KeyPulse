@@ -33,9 +33,10 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest): `app-release-unsigned.apk` — freshly signed via CI, updated `2026-12-01T15:41:45Z`
-- Size: **12,403,107 bytes** (~12.4 MB)
-- **SHA-256:** `fa31eac027f6ec1b4525a62c2e3442de3f677cc6b4ea65e43a6c7a7dc3fc0ab7`
+- **GitHub Release v1.0.35** (Latest): `app-release-unsigned.apk` — built via CI run `46714985680` (#378) for commit `b33146b` (app icon), updated `2026-12-01T18:29:15Z`
+- Size: **13,126,383 bytes** (~13.1 MB)
+- **SHA-256:** `89f8041889656ce425d49bb35bd1cb49eb83cfe804b4ec831d43ff088cef8702`
+- Downloaded & renamed: `KeyPulse-v1.0.35-vc35-b33146b-20261201-2150.apk` (in `/tmp/`)
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
 
@@ -46,14 +47,14 @@
 - Background drawable: `drawable/ic_launcher_background.xml` (dark `#0B0C10`)
 - Foreground drawable: `drawable/ic_launcher_foreground.xml` referencing mipmap
 - Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
-- **NOT yet committed/pushed** — will trigger new CI build to produce APK with new icon
+- Committed & pushed: commit `b33146b` — CI run `46714985680` (#378) SUCCESS, APK built with new icon
 
 ### 🛠 Next Actions
 1. ✅ GitHub secrets set for keystore signing (4 values).
-2. ✅ Release v1.0.35 signed APK generated via GitHub Actions run `46681808601` — success, asset uploaded.
-3. ✅ APK v1.0.35 verified (SHA-256 `fa31eac027f6ec1b4525a62c2e3442de3f677cc6b4ea65e43a6c7a7dc3fc0ab7`).
-4. **New CI build needed** to produce APK with the new app icon (currently committed locally, not yet pushed).
-5. Update `KEYPULSE_STATE.md` to reflect Stage 7 completion + app icon added.
+2. ✅ App icon committed & pushed (`b33146b`), CI run `46714985680` built APK with new icon — SUCCESS.
+3. ✅ APK v1.0.35 verified with new icon (SHA-256 `89f8041889656ce425d49bb35bd1cb49eb83cfe804b4ec831d43ff088cef8702`, 13,126,383 bytes).
+4. **Note:** Version not bumped for `b33146b` (commit predates reglement). Next code/resource commit will bump `versionCode` to 36 and `versionName` to `1.0.36`.
+5. Update `KEYPULSE_STATE.md` to reflect CI run 378 completion + APK with icon verified.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
