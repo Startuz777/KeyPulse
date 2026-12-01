@@ -300,6 +300,34 @@ fun DashboardScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .pointerInput(filter) {
+                        val order = listOf("all", "active", "inactive", "error")
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            var totalX = 0f
+                            var totalY = 0f
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                val d = change.position - change.previousPosition
+                                totalX += d.x
+                                totalY += d.y
+                                if (!change.pressed) break
+                                if (kotlin.math.abs(totalX) > 40f && kotlin.math.abs(totalX) > kotlin.math.abs(totalY)) {
+                                    change.consume()
+                                }
+                            }
+                            if (kotlin.math.abs(totalX) > 60f && kotlin.math.abs(totalX) > kotlin.math.abs(totalY)) {
+                                if (totalX < 0f) {
+                                    val i = order.indexOf(filter)
+                                    if (i in 0 until order.lastIndex) filter = order[i + 1]
+                                } else {
+                                    val i = order.indexOf(filter)
+                                    if (i > 0) filter = order[i - 1]
+                                }
+                            }
+                        }
+                    },
             ) {
                 if (filtered.isEmpty()) {
                     EmptyState(hasKeys = keys.isNotEmpty(), filter = filter, onAddClick = { focusManager.clearFocus(); showAddDialog = true })
