@@ -50,8 +50,8 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
             )
         },
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = UiColor(0xFF23272F),
+            labelColor = UiColor.White,
             selectedContainerColor = accent,
             selectedLabelColor = UiColor.White
         )

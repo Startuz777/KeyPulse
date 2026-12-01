@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
@@ -160,7 +161,7 @@ fun DashboardScreen(
             }
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = androidx.compose.ui.graphics.Color(0xFF23272F),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -194,6 +195,12 @@ fun DashboardScreen(
                 onValueChange = { query = it },
                 placeholder = { Text("Поиск по метке или ключу…", fontSize = 13.sp) },
                 singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF23272F),
+                    unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF23272F),
+                    focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF3A4150),
+                    unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF3A4150)
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 6.dp)
