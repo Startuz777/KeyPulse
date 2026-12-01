@@ -228,17 +228,23 @@ fun KeyActionsDialog(
     )
 }
 
-internal fun statusOf(key: ApiKeyEntity): String = when {
-    key.lastCheckedAt == null -> "new"
-    key.usage != null && key.limit != null && key.usage >= key.limit -> "exhausted"
-    else -> "active"
-}
-
-internal fun statusColorOf(key: ApiKeyEntity): Color {
+internal fun statusOf(key: ApiKeyEntity): String {
+    val lastCheckedAt = key.lastCheckedAt
     val usage = key.usage
     val limit = key.limit
     return when {
-        key.lastCheckedAt == null -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
+        lastCheckedAt == null -> "new"
+        usage != null && limit != null && usage >= limit -> "exhausted"
+        else -> "active"
+    }
+}
+
+internal fun statusColorOf(key: ApiKeyEntity): Color {
+    val lastCheckedAt = key.lastCheckedAt
+    val usage = key.usage
+    val limit = key.limit
+    return when {
+        lastCheckedAt == null -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
         usage != null && limit != null && usage >= limit -> com.ridmark.keypulse.ui.theme.Color.error
         usage != null && limit != null && usage * 2 <= limit -> com.ridmark.keypulse.ui.theme.Color.warning
         else -> com.ridmark.keypulse.ui.theme.Color.success
