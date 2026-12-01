@@ -67,6 +67,8 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.ui.components.LoadingOverlay
+import com.ridmark.keypulse.ui.components.Status
+import com.ridmark.keypulse.ui.components.statusOf
 import com.ridmark.keypulse.ui.screens.MassActionsBar
 import com.ridmark.keypulse.NetworkIndicator
 
@@ -134,9 +136,9 @@ fun DashboardScreen(
         }
     }
 
-    val activeCount = keys.count { it.lastError == null }
-    val inactiveCount = keys.count { it.lastError != null }
-    val errorCount = keys.count { it.lastError != null && it.lastError!!.contains("401", ignoreCase = true) }
+    val activeCount = keys.count { statusOf(it).text == "Активен" }
+    val limitCount = keys.count { statusOf(it).text == "Лимит" }
+    val errorCount = keys.count { statusOf(it).text == "Ошибка" }
 
     val filtered = keys.sortedBy { k ->
         val digits = k.label.filter { d -> d.isDigit() }
@@ -148,9 +150,9 @@ fun DashboardScreen(
             k.apiKey.contains(q, ignoreCase = true) ||
             k.apiKey.equals(q, ignoreCase = true)
         val matchesFilter = when (filter) {
-            "active" -> k.lastError == null
-            "inactive" -> k.lastError != null
-            "error" -> k.lastError != null
+            "active" -> statusOf(k).text == "Активен"
+            "limit" -> statusOf(k).text == "Лимит"
+            "error" -> statusOf(k).text == "Ошибка"
             else -> true
         }
         matchesQuery && matchesFilter
@@ -238,14 +240,14 @@ fun DashboardScreen(
                 }
             )
 
-            val filterOrder = listOf("all", "active", "inactive", "error")
+            val filterOrder = listOf("all", "active", "limit", "error")
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
                     .background(Color(0xFF23272F))
                     .pointerInput(filter) {
-                        val order = listOf("all", "active", "inactive", "error")
+                        val order = listOf("all", "active", "limit", "error")
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                             var totalX = 0f
@@ -290,7 +292,7 @@ fun DashboardScreen(
                     )
                     FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color.primary) { focusManager.clearFocus(); filter = "all" }
                     FilterChipEx("Актив.", activeCount, filter == "active", com.ridmark.keypulse.ui.theme.Color.success) { focusManager.clearFocus(); filter = "active" }
-                    FilterChipEx("Лимит", inactiveCount, filter == "inactive", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "inactive" }
+                    FilterChipEx("Лимит", limitCount, filter == "limit", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "limit" }
                     FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
                 }
             }
@@ -301,7 +303,7 @@ fun DashboardScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .pointerInput(filter) {
-                        val order = listOf("all", "active", "inactive", "error")
+                        val order = listOf("all", "active", "limit", "error")
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                             var totalX = 0f

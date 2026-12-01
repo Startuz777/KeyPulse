@@ -232,7 +232,7 @@ fun KeyRow(
     }
 }
 
-private data class Status(val text: String, val color: UiColor)
+internal data class Status(val text: String, val color: UiColor)
 
 @Composable
 private fun StatusBadge(text: String, color: UiColor) {
@@ -256,11 +256,11 @@ private fun StatusBadge(text: String, color: UiColor) {
  *  - «Активен» (зелёный) — ключ валиден, лимит не исчерпан, ошибок нет.
  *  - «Не проверен» (серый) — ключ ещё ни разу не проверялся.
  */
-private fun statusOf(key: ApiKeyEntity): Status = when {
+internal fun statusOf(key: ApiKeyEntity): Status = when {
     key.lastCheckedAt == null -> Status("Не проверен", Color.outline)
+    isQuotaExhausted(key) -> Status("Лимит", Color.error)
     key.lastError != null || (key.httpCode != null && key.httpCode != 200) ->
         Status("Ошибка", Color.warning)
-    isQuotaExhausted(key) -> Status("Лимит", Color.error)
     else -> Status("Активен", Color.success)
 }
 
@@ -331,14 +331,27 @@ private fun codeText(key: ApiKeyEntity): String {
 
 /** Баланс аккаунта (общий для всех ключей аккаунта), если доступен. */
 private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
-    val b = key.balanceUsd ?: return null
-    val color = when {
-        b > 0.0 -> Color.balancePositive
-        b < 0.0 -> Color.balanceNegative
-        else -> Color.onSurfaceVariant
+    val b = key.balanceUsd
+    if (b != null) {
+        val color = when {
+            b > 0.0 -> Color.balancePositive
+            b < 0.0 -> Color.balanceNegative
+            else -> Color.onSurfaceVariant
+        }
+        val prefix = if (b > 0.0) "+" else ""
+        return String.format("%s%.2f USD", prefix, b) to color
     }
-    val prefix = if (b > 0.0) "+" else ""
-    return String.format("%s%.2f USD", prefix, b) to color
+    // fallback: если аккаунт-баланс не известен — показываем остаток по ключу
+    val lim = key.limitRemaining
+    if (lim != null && lim > 0.0) {
+        val color = when {
+            lim > 0.0 -> Color.balancePositive
+            lim < 0.0 -> Color.balanceNegative
+            else -> Color.onSurfaceVariant
+        }
+        return String.format("%.2f USD", lim) to color
+    }
+    return null
 }
 
 /**
