@@ -161,6 +161,11 @@ fun DashboardScreen(
                 detectTapGestures { focusManager.clearFocus() }
             }
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF23272F))
+        ) {
         Surface(
             color = androidx.compose.ui.graphics.Color(0xFF23272F),
             modifier = Modifier.fillMaxWidth()
@@ -257,6 +262,7 @@ fun DashboardScreen(
                     FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
                 }
             }
+        } // end top section wrapper (#23272F)
 
             Box(
                 modifier = Modifier
