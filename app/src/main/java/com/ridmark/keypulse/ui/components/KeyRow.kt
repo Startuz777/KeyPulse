@@ -399,4 +399,3 @@ private fun StatusBadge(text: String, color: UiColor) {
             .border(1.dp, color, RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp)
     )
-}
