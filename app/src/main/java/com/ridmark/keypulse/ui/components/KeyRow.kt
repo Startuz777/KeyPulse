@@ -165,7 +165,7 @@ fun KeyActionsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "ID: ${key.id.take(8)}…",
+                    text = "ID: ${key.id.toString().take(8)}…",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -234,19 +234,24 @@ internal fun statusOf(key: ApiKeyEntity): String = when {
     else -> "active"
 }
 
-internal fun statusColorOf(key: ApiKeyEntity): Color = when {
-    key.lastCheckedAt == null -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
-    key.usage != null && key.limit != null && key.usage >= key.limit -> com.ridmark.keypulse.ui.theme.Color.error
-    key.usage != null && key.limit != null && key.usage * 2 <= key.limit -> com.ridmark.keypulse.ui.theme.Color.warning
-    else -> com.ridmark.keypulse.ui.theme.Color.success
+internal fun statusColorOf(key: ApiKeyEntity): Color {
+    val usage = key.usage
+    val limit = key.limit
+    return when {
+        key.lastCheckedAt == null -> com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant
+        usage != null && limit != null && usage >= limit -> com.ridmark.keypulse.ui.theme.Color.error
+        usage != null && limit != null && usage * 2 <= limit -> com.ridmark.keypulse.ui.theme.Color.warning
+        else -> com.ridmark.keypulse.ui.theme.Color.success
+    }
 }
 
 internal fun quotaFractionOf(key: ApiKeyEntity): Float {
     val limit = key.limit
     val usage = key.usage
-    return if (limit != null && limit > 0f && usage != null) {
-        (usage.toFloat() / limit).coerceIn(0f, 1f)
-    } else 0f
+    if (limit != null && limit > 0.0 && usage != null) {
+        return (usage.toFloat() / limit.toFloat()).coerceIn(0.0f, 1.0f)
+    }
+    return 0.0f
 }
 
 internal fun quotaColorOf(key: ApiKeyEntity): Color {
