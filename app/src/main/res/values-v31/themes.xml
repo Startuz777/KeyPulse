@@ -7,7 +7,7 @@
         <item name="postSplashScreenTheme">@style/KeyPulseTheme</item>
     </style>
 
-    <style name="KeyPulseTheme" parent="Theme.AppCompat.NoActionBar">
+    <style name="KeyPulseTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowBackground">#0B0C10</item>
     </style>
 </resources>

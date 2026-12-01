@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 39
-- **Version Name:** 1.0.39
+- **Version Code:** 40
+- **Version Name:** 1.0.40
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI run #384 failed (duplicate resources: `splash_icon.xml`/`.png`, `themes.xml`/`styles.xml`). Fix committed as v1.0.39/vc39, CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI run #384 and #385 failed (duplicate resources, then API 31+ theme issues). Fix committed as v1.0.40/vc40, CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -62,9 +62,10 @@
 ### 🛠 Next Actions
 1. ✅ GitHub secrets set for keystore signing (4 values).
 2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
-3. ✅ Duplicate resources removed (`splash_icon.xml`, `values/styles.xml`), version bumped to 1.0.39/vc39.
-4. **CI build pending** — wait for successful build (#385+), download APK with icon + splash.
-5. **Install APK on device** and verify icon + splash screen.
+3. ✅ Theme split by API level (`values/` for all, `values-v31/` for SplashScreen API 31+).
+4. ✅ Version bumped to 1.0.40/vc40.
+5. **CI build pending** — wait for successful build (#386+), download APK with icon + splash.
+6. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
