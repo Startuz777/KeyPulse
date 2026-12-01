@@ -181,7 +181,7 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                DotSeparator())
+                DotSeparator()
                 Text(
                     text = codeText(key),
                     style = MaterialTheme.typography.labelSmall,
@@ -189,7 +189,7 @@ fun KeyRow(
                     maxLines = 1,
                     softWrap = false
                 )
-                DotSeparator())
+                DotSeparator()
                 balanceText(key)?.let { (txt, col) ->
                     Text(
                         text = txt,
@@ -207,7 +207,7 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                DotSeparator())
+                DotSeparator()
                 Text(
                     text = relativeTime(key.lastCheckedAt),
                     style = MaterialTheme.typography.labelSmall,
