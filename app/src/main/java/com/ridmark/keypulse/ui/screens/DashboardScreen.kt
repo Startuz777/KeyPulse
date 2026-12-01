@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -174,7 +175,7 @@ fun DashboardScreen(
                 modifier = Modifier
                     .statusBarsPadding()
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(30.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -235,16 +236,33 @@ fun DashboardScreen(
                 }
             )
 
+            val filterOrder = listOf("all", "active", "inactive", "error")
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
-                    .background(Color(0xFF23272F)),
+                    .background(Color(0xFF23272F))
+                    .pointerInput(filter) {
+                        var acc = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { acc = 0f },
+                            onHorizontalDrag = { _, d -> acc += d },
+                            onDragEnd = {
+                                if (acc > 60f) {
+                                    val i = filterOrder.indexOf(filter)
+                                    if (i > 0) filter = filterOrder[i - 1]
+                                } else if (acc < -60f) {
+                                    val i = filterOrder.indexOf(filter)
+                                    if (i < filterOrder.lastIndex) filter = filterOrder[i + 1]
+                                }
+                            }
+                        )
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Row(
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Checkbox(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
