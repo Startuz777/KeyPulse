@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#0B0C10" />
+    <item>
+        <color android:color="#0B0C10" />
+    </item>
     <item>
         <bitmap
             android:src="@drawable/splash_icon"

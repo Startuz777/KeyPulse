@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 41
-- **Version Name:** 1.0.41
+- **Version Code:** 42
+- **Version Name:** 1.0.42
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#386 failed (theme/resource issues). Fix committed as v1.0.41/vc41 with programmatic splash screen, CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#387 failed (theme, resource, color issues). Fix committed as v1.0.42/vc42 with corrected splash_background color, CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -63,9 +63,10 @@
 1. ✅ GitHub secrets set for keystore signing (4 values).
 2. ✅ App icon fixed (adaptive XML without circular ref), splash screen added, startup blocking removed.
 3. ✅ Themes use `android:style/Theme.Material.NoActionBar` (compile-safe), splash set programmatically in MainActivity for API 31+.
-4. ✅ Version bumped to 1.0.41/vc41.
-5. **CI build pending** — wait for successful build (#387+), download APK with icon + splash.
-6. **Install APK on device** and verify icon + splash screen.
+4. ✅ Fixed `splash_screen_background.xml` color reference (`<color android:color>` instead of `android:drawable`).
+5. ✅ Version bumped to 1.0.42/vc42.
+6. **CI build pending** — wait for successful build (#388+), download APK with icon + splash.
+7. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
 - `KEYPULSE_STATE.md` — operational tracker
