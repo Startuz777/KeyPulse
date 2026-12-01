@@ -79,10 +79,7 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     searchFocus: Boolean = false,
     onSearchFocusHandled: () -> Unit = {},
-    isConnected: Boolean = false,
-    selectedIds: Set<Long> = emptySet(),
-    onSelectedIdsChange: (Set<Long>) -> Unit = {},
-    onSelectionActiveChange: (Boolean) -> Unit = {}
+    isConnected: Boolean = false
 ) {
     val keys by viewModel.keys.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
@@ -123,9 +120,7 @@ fun DashboardScreen(
         }
     }
 
-    LaunchedEffect(selectedIds.isNotEmpty()) {
-        onSelectionActiveChange(selectedIds.isNotEmpty())
-    }
+    
 
     val listState = rememberLazyListState()
 
@@ -280,16 +275,7 @@ fun DashboardScreen(
                     modifier = Modifier,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Checkbox(
-                        checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
-                        onCheckedChange = { checked ->
-                            if (checked) {
-                                onSelectedIdsChange(filtered.map { it.id }.toSet())
-                            } else {
-                                onSelectedIdsChange(emptySet())
-                            }
-                        }
-                    )
+
                     FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color.primary) { focusManager.clearFocus(); filter = "all" }
                     FilterChipEx("Актив.", activeCount, filter == "active", com.ridmark.keypulse.ui.theme.Color.success) { focusManager.clearFocus(); filter = "active" }
                     FilterChipEx("Лимит", limitCount, filter == "limit", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "limit" }
@@ -357,28 +343,6 @@ fun DashboardScreen(
                 }
             }
 
-        if (selectedIds.isNotEmpty()) {
-            MassActionsBar(
-                count = selectedIds.size,
-                onRefreshSelected = { focusManager.clearFocus();
-                    selectedIds.forEach { id -> keys.find { it.id == id }?.let { viewModel.refreshKey(it) } }
-                },
-                onDownloadSelected = { focusManager.clearFocus();
-                    val content = keys.filter { it.id in selectedIds }
-                        .joinToString(separator = "\n") { "${it.label} ${it.apiKey}" }
-                    if (content.isNotEmpty()) {
-                        pendingExportContent = content
-                        saveLauncher.launch("keypulse_keys.txt")
-                    }
-                },
-                onDeleteSelected = { focusManager.clearFocus();
-                    deleteTargets = keys.filter { it.id in selectedIds }
-                    onSelectedIdsChange(emptySet())
-                },
-                onClear = { focusManager.clearFocus(); onSelectedIdsChange(emptySet()) }
-            )
-        }
-    }
 
     if (showAddDialog) {
         AddEditKeyDialog(
