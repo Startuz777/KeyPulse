@@ -12,7 +12,7 @@
 | **Stage 4** | UI: Material 3 theme (`Color.kt`, `Theme.kt`, `Type.kt`), `KeyCard`, `AddEditKeyDialog`, `ResetCountdownBanner`, `QuotaProgressBar`, `DashboardScreen` + ViewModel, `SettingsScreen` + ViewModel |
 | **Stage 5** | Worker: `QuotaCheckWorker`, `NotificationHelper` skeletons; PeriodicWorkRequest (≥15 min), `NetworkType.CONNECTED`, notifications via `POST_NOTIFICATIONS` on Android 13+ |
 | **Stage 6** | **CI QA PASS** — GitHub Actions green (run `45854439887`): compile + `assembleRelease`, APK found (>1 MB), signature verified via `apksigner` |
-| **Stage 7** | **Release v1.0.49** — keystore secrets set in GitHub; app icon (key logo) and splash screen built into resources; CI build pending |
+| **Stage 7** | **Release v1.0.50** — keystore secrets set in GitHub; app icon (key logo) and splash screen built into resources; CI build pending |
 
 ### 📦 Build Configuration
 - **AGP:** 8.7.2
@@ -21,8 +21,8 @@
 - **Compile SDK:** 35
 - **Target SDK:** 35
 - **Min SDK:** 26
-- **Version Code:** 49
-- **Version Name:** 1.0.49
+- **Version Code:** 50
+- **Version Name:** 1.0.50
 
 ### 🔐 Secrets (Stage 7 — already set in GitHub)
 - `KEYSTORE_BASE64`
@@ -33,7 +33,7 @@
 *(All stored in GitHub Secrets; never committed to repo.)*
 
 ### 📂 APK Artifacts
-- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI run #393 SUCCESS (v1.0.47/vc47) but icon still showed default Android robot due to circular reference in adaptive icon XML. Fix committed as v1.0.49/vc49 — foreground now references `@mipmap/xxxhdpi/ic_launcher_foreground` (PNG), not `@mipmap/ic_launcher` (cyclic). CI pending.
+- **GitHub Release v1.0.35** (Latest tag): `app-release-unsigned.apk` — CI runs #384-#396 failed (icon, theme, core-splashscreen issues). Fix committed as v1.0.50/vc50 — foreground references `@drawable/ic_launcher_foreground` (layer-list bitmap from `@mipmap/xxxhdpi/ic_launcher`), not `@mipmap/ic_launcher` (cyclic). CI pending.
 - Size: ~12.5 MB
 - Debug APK: not needed — CI now produces signed release with real keystore
 - All builds stored in `/var/minis/attachments/`
@@ -43,7 +43,7 @@
 - Generated mipmap icons: mdpi(48), hdpi(72), xhdpi(96), xxhdpi(144), xxxhdpi(192) — both `ic_launcher.png` and `ic_launcher_round.png` (logo cropped to content box, scaled to 72% safe zone)
 - Adaptive icon XML: `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml` (background: `#0B0C10`, foreground: `@mipmap/xxxhdpi/ic_launcher_foreground`) — **no circular reference**
 - Background drawable: `drawable/ic_launcher_background.xml` (`#0B0C10`)
-- Foreground drawable: `drawable/ic_launcher_foreground.xml` (layer-list with `@mipmap/ic_launcher_foreground` bitmap)
+- Foreground drawable: `drawable/ic_launcher_foreground.xml` (layer-list with `@mipmap/xxxhdpi/ic_launcher` bitmap)
 - Manifest: `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`, `android:theme="@style/SplashTheme"`
 
 ### 🚀 Splash Screen
@@ -62,8 +62,8 @@
 2. ✅ App icon circular reference fixed — foreground references drawable, not mipmap.
 3. ✅ Splash screen via `windowBackground` drawable — works on all API levels.
 4. ✅ Removed core-splashscreen dependency and values-v31 (compilation issues).
-5. ✅ Version bumped to 1.0.49/vc49.
-6. **CI build pending** — wait for successful build (#395+), download APK with fixed icon.
+5. ✅ Version bumped to 1.0.50/vc50.
+6. **CI build pending** — wait for successful build (#397+), download APK with fixed icon.
 7. **Install APK on device** and verify icon + splash screen.
 
 ### 🗂 Related Files
