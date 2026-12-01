@@ -8,6 +8,7 @@ import android.net.ConnectivityManager.NetworkCallback
 import android.net.NetworkRequest
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -88,6 +89,12 @@ import java.util.regex.Pattern
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Splash screen for Android 12+ (API 31+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val splashScreen = splashScreen
+            splashScreen.setKeepOnScreenCondition { false }
+            splashScreen.setIconResource(R.drawable.splash_icon)
+        }
         val container = (application as KeyPulseApplication).container
         setContent {
             KeyPulseTheme {
