@@ -24,7 +24,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Checkbox
+
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -69,7 +69,7 @@ import com.ridmark.keypulse.ui.components.KeyRow
 import com.ridmark.keypulse.ui.components.LoadingOverlay
 import com.ridmark.keypulse.ui.components.Status
 import com.ridmark.keypulse.ui.components.statusOf
-import com.ridmark.keypulse.ui.screens.MassActionsBar
+
 import com.ridmark.keypulse.NetworkIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -328,11 +328,7 @@ fun DashboardScreen(
                             KeyRow(
                                 key = key,
                                 index = (keys.indexOf(key) + 1),
-                                isSelected = key.id in selectedIds,
-                                onCheckboxChange = { checked ->
-                                    val newIds = if (checked) selectedIds + key.id else selectedIds - key.id
-                                    onSelectedIdsChange(newIds)
-                                },
+                                onClick = { },
                                 onRefresh = { viewModel.refreshKey(key) },
                                 onEdit = { editingKey = key },
                                 onDelete = { deleteTargets = listOf(key) },
@@ -377,7 +373,6 @@ fun DashboardScreen(
             onConfirm = {
                 deleteTargets.forEach { viewModel.deleteKey(it) }
                 deleteTargets = emptyList()
-                onSelectedIdsChange(emptySet())
             },
             dismissText = "Отмена",
             onDismiss = { deleteTargets = emptyList() }
