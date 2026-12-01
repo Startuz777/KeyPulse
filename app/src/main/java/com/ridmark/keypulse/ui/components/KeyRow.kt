@@ -338,11 +338,10 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
             b < 0.0 -> Color.balanceNegative
             else -> Color.onSurfaceVariant
         }
-        val prefix = if (b > 0.0) "+" else ""
-        return String.format("%s%.2f USD", prefix, b) to color
+        return String.format("%.4f USD", b) to color
     }
-    // баланс всегда показывается — даже когда аккаунт-баланс ещё не получен
-    return "— USD" to Color.onSurfaceVariant
+    // баланс всегда показывается — даже когда аккаунт-баланс неизвестен
+    return "0.0000 USD" to Color.onSurfaceVariant
 }
 
 /**
