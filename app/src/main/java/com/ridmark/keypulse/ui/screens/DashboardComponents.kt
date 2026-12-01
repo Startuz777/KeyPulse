@@ -59,24 +59,32 @@ fun FilterChipEx(label: String, count: Int, selected: Boolean, accent: UiColor, 
 }
 
 @Composable
-fun EmptyState(hasKeys: Boolean, onAddClick: () -> Unit) {
+fun EmptyState(
+    hasKeys: Boolean,
+    filter: String,
+    onAddClick: () -> Unit
+) {
+    val showAdd = filter == "all"
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clickable { onAddClick() },
+            .clickable(enabled = showAdd) { onAddClick() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Filled.Add,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            modifier = Modifier.size(36.dp)
-        )
-        Spacer(Modifier.height(8.dp))
+        if (showAdd) {
+            Icon(
+                imageVector = Icons.Filled.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Text(
             text = if (hasKeys) "Ключей нет по выбранным фильтрам"
-            else "Ключей нет. Нажмите, чтобы добавить первый ключ",
+            else if (showAdd) "Ключей нет. Нажмите, чтобы добавить первый ключ"
+            else "Ключей нет по выбранным фильтрам",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

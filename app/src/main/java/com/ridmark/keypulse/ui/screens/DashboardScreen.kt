@@ -174,7 +174,7 @@ fun DashboardScreen(
                 modifier = Modifier
                     .statusBarsPadding()
                     .fillMaxWidth()
-                    .height(30.dp)
+                    .height(48.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -244,7 +244,7 @@ fun DashboardScreen(
             ) {
                 Row(
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(0.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Checkbox(
                         checked = filtered.isNotEmpty() && selectedIds.size == filtered.size,
@@ -270,7 +270,7 @@ fun DashboardScreen(
                     .fillMaxWidth()
             ) {
                 if (filtered.isEmpty()) {
-                    EmptyState(hasKeys = keys.isNotEmpty(), onAddClick = { focusManager.clearFocus(); showAddDialog = true })
+                    EmptyState(hasKeys = keys.isNotEmpty(), filter = filter, onAddClick = { focusManager.clearFocus(); showAddDialog = true })
                 } else {
                     LazyColumn(
                         state = listState,
