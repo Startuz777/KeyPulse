@@ -114,14 +114,37 @@ fun KeyRow(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 StatusBadge(status.text, status.color)
-                Text(
-                    text = quotaLabel(key),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = quotaColor(frac),
-                    maxLines = 1,
-                    softWrap = false
-                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = quotaLabel(key),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    balanceText(key)?.let { (txt, col) ->
+                        Text(
+                            text = txt,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = col,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    Text(
+                        text = codeText(key),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = status.color,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
 
             // ── Строка 2: полоса прогресса (современная, 4dp) ──
@@ -140,7 +163,7 @@ fun KeyRow(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -158,12 +181,7 @@ fun KeyRow(
                         softWrap = false
                     )
                 }
-                Text(
-                    text = "·",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                )
+                Divider()
                 Text(
                     text = codeText(key),
                     style = MaterialTheme.typography.labelSmall,
@@ -171,19 +189,25 @@ fun KeyRow(
                     maxLines = 1,
                     softWrap = false
                 )
-                Text(
-                    text = "·",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp)
-                )
-                Text(
-                    text = balanceText(key) ?: "0.00 USD",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = balanceText(key)?.let { it.second } ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                Divider()
+                balanceText(key)?.let { (txt, col) ->
+                    Text(
+                        text = txt,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = col,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                } ?: run {
+                    Text(
+                        text = "0.00 USD",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+                Divider()
                 Text(
                     text = relativeTime(key.lastCheckedAt),
                     style = MaterialTheme.typography.labelSmall,
@@ -362,3 +386,9 @@ private fun StatusBadge(text: String, color: UiColor) {
     )
 }
 
+@Composable
+private fun Divider() =
+    Box(
+        modifier = Modifier.size(1.dp, 10.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
+    )
