@@ -7,6 +7,7 @@ import android.net.Network
 import android.net.ConnectivityManager.NetworkCallback
 import android.net.NetworkRequest
 import android.net.NetworkCapabilities
+import com.ridmark.keypulse.BuildConfig
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
