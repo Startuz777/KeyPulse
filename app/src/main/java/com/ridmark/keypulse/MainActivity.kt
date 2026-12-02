@@ -7,7 +7,6 @@ import android.net.Network
 import android.net.ConnectivityManager.NetworkCallback
 import android.net.NetworkRequest
 import android.net.NetworkCapabilities
-import com.ridmark.keypulse.BuildConfig
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -450,7 +449,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v${BuildConfig.VERSION_NAME}",
+                        text = "KeyPulse v1.1.4",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )
