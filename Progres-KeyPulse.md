@@ -3,29 +3,30 @@
 ## Версия 1.1.7 (текущая)
 
 ### Изменения
-- **Исправление иконки приложения (launcher icon)**:
-  - **Корневая причина**: foreground (формы логотипа) был пропорционально уменьшен к размеру всего холста 1024×1024, что давало только 29×29 пикселей (7.2% холста) видимого логотипа на финальной иконке. Это выглядело как сплошной черный квадрат, так как фон #0B0C10 покрывал большую часть, а сам ключ был в 27 раз меньше безопасной зоны.
-  - **Решение**: foreground теперь содержит логотип, **обрезанный по границам** (cropped) и масштабированный занять **66% безопасной зоны** (71×69 пикселей из 108×108), как требует Material Design для adaptive icons. Прозрачность вокруг логотипа позволяет фону показываться по краям.
-  - **Регенерация всех ресурсов**:
-    - `mipmap-anydpi-v26/ic_launcher_background.png` — 108×108, сплошной #0B0C10
-    - `mipmap-anydpi-v26/ic_launcher_foreground.png` — 108×108, логотип (69×71 пиксель) с прозрачностью вокруг
-    - Все `mipmap-*/ic_launcher.png` и `ic_launcher_round.png` для mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi — логотип с прозрачным фоном и паддингом
-    - `AndroidManifest.xml` — `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
-  - **CI run 46968529537 — SUCCESS**. APK `KeyPulse-1.1.7-436` (13.18 MB).
+- **Исправление иконки приложения (launcher icon) — тёмный фон**:
+  - **Adaptive Icon** (API 26+) в `mipmap-anydpi-v26/`:
+    - `ic_launcher_background.png` — 108×108, сплошной тёмный фон `#0B0C10` (цвет темы приложения)
+    - `ic_launcher_foreground.png` — 108×108, только форма логотипа ключа с пульсом сердца (зелёный) с прозрачностью вокруг, занимает 66% safe zone (71×71 пиксель)
+    - `ic_launcher_round.png` — то же для круглой иконки
+  - **Legacy иконки** для всех плотностей (mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi):
+    - `ic_launcher.png` — логотип с тёмным фоном #0B0C10, запечённым в PNG
+    - `ic_launcher_round.png` — то же в круге
+  - **AndroidManifest.xml** — `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
+  - **CI run 46973538301 — SUCCESS**. APK `KeyPulse-1.1.7-439` (13.18 MB).
 
 - **Версия в приложении**: `versionCode = 34`, `versionName = "1.1.7"`.
 - **Версия в UI**: строки версии `KeyPulse v1.1.7` в `MainActivity.kt` и `SettingsScreen.kt`.
 
 ### CI / Сборка
-- Последняя сборка: run **46968529537** (commit `9980b23`) — **SUCCESS**.
-- APK: `KeyPulse-1.1.7-436`, артефакт ID `15651828632`, 12.5 MB ZIP.
+- Последняя сборка: run **46973538301** (commit `467160d`) — **SUCCESS**.
+- APK: `KeyPulse-1.1.7-439`, артефакт ID `15655434415`, 12.5 MB ZIP.
 - APK скопирован в 4 места: attachments, Download, C6D4-CB99/KeyPulsfiles, mounts/KeyPulsfiles.
 
 ### История версий
 | Версия | versionCode | Дата | Основные изменения |
 |--------|-------------|------|-------------------|
-| 1.1.7 | 34 | 2026-12-02 | **Исправление иконки (cropped logo, 66% safe zone)**, transparent foreground, v1.1.7, APK v1.1.7-436 |
-| 1.1.6 | 33 | 2026-12-02 | Bump версии до 1.1.6 |
+| 1.1.7 | 34 | 2026-12-03 | **Тёмный фон иконки (#0B0C10)**, adaptive + legacy mipmap, APK v1.1.7-439 |
+| 1.1.7 | 34 | 2026-12-02 | Bump версии до 1.1.7 |
 | 1.1.4 | 31 | 2026-12-02 | Иконка приложения, динамическая версия в UI |
 | 1.1.3 | 30 | 2026-12-02 | Исправлен баланс до 2 знаков |
 | 1.1.2 | 29 | 2026-12-02 | Исправлен баланс |
@@ -38,9 +39,11 @@
 
 | Версия | key | Дата | Что изменилось |
 |--------|-----|------|----------------|
-| 1.1.7 | `9980b23` | 2026-12-02 | **Иконка: логотип обрезан, занимает 66% safe zone** |
+| 1.1.7 | `467160d` | 2026-12-03 | **Иконка: тёмный фон #0B0C10, adaptive + legacy mipmap** |
+| 1.1.7 | `80106c1` | 2026-12-02 | Убрана адаптивная иконка, только legacy mipmap с прозрачным фоном |
+| 1.1.7 | `9980b23` | 2026-12-02 | Cropped logo, 66% safe zone, transparent foreground |
+| 1.1.7 | `072db3c` | 2026-12-02 | Transparent foreground |
 | 1.1.7 | `1ded4d3` | 2026-12-02 | Bump to 1.1.7, APK v1.1.7-432 (иконка неисправлена) |
-| 1.1.7 | `072db3c` | 2026-12-02 | Transparent foreground, APK v1.1.7-434 |
 | 1.1.4 | `f32beaca` | 2026-12-02 | Иконка + динамическая версия |
 | 1.1.3 | — | 2026-12-02 | Balance display fix |
 | 1.1.2 | — | 2026-12-02 | Balance display fix |
@@ -51,13 +54,15 @@
 
 ### ✅ ГОТОВО К УСТАНОВКЕ
 
-**Файл:** `KeyPulse-1.1.7-436.apk` (13.18 MB)
+**Файл:** `KeyPulse-1.1.7-439.apk` (13.18 MB)
 
 | Путь |
 |------|
-| `/var/minis/mounts/KeyPulsfiles/KeyPulse-1.1.7-436.apk` |
-| `/var/minis/attachments/KeyPulse-1.1.7-436.apk` |
-| `/storage/emulated/0/Download/KeyPulse-1.1.7-436.apk` |
-| `/storage/C6D4-CB99/KeyPulsfiles/KeyPulse-1.1.7-436.apk` |
+| `/var/minis/mounts/KeyPulsfiles/KeyPulse-1.1.7-439.apk` |
+| `/var/minis/attachments/KeyPulse-1.1.7-439.apk` |
+| `/storage/emulated/0/Download/KeyPulse-1.1.7-439.apk` |
+| `/storage/C6D4-CB99/KeyPulsfiles/KeyPulse-1.1.7-439.apk` |
 
-**Что исправлено:** логотип ключа с пульсом сердца теперь отображается с правильным размером (66% безопасной зоны), с прозрачностью вокруг, на тёмном фоне #0B0C10. На иконке 48×48 ключ виден четко.
+**Что изменено:** фон иконки теперь тёмный (#0B0C10, как тема приложения), а не светлый/белый. Зелёный ключ с пульсом сердца чётко виден на тёмном фоне.
+
+**Важно:** удалите предыдущую версию приложения перед установкой этой, чтобы лаунчер Android обновил иконку.
