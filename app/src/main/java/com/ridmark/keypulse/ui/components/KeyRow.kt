@@ -338,10 +338,10 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
             b < 0.0 -> Color.balanceNegative
             else -> Color.onSurfaceVariant
         }
-        return String.format("%.4f USD", b) to color
+        return String.format("%.2f USD", b) to color
     }
     // баланс всегда показывается — даже когда аккаунт-баланс неизвестен
-    return "0.0000 USD" to Color.onSurfaceVariant
+    return "0.00 USD" to Color.onSurfaceVariant
 }
 
 /**
