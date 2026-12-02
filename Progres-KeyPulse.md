@@ -3,29 +3,29 @@
 ## Версия 1.1.7 (текущая)
 
 ### Изменения
-- **Исправление иконки приложения (launcher icon) — тёмный фон**:
+- **Исправление иконки приложения (launcher icon) — скруглённые углы + тёмный фон**:
+  - **Обычные иконки** (mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi): `ic_launcher.png` теперь имеет **встроенные скруглённые углы** (прозрачные углы в самом PNG), фон `#0B0C10`, логотип ключа с пульсом сердца.
+  - **Круглые иконки**: `ic_launcher_round.png` — круглая версия с тем же фоном и логотипом.
   - **Adaptive Icon** (API 26+) в `mipmap-anydpi-v26/`:
-    - `ic_launcher_background.png` — 108×108, сплошной тёмный фон `#0B0C10` (цвет темы приложения)
-    - `ic_launcher_foreground.png` — 108×108, только форма логотипа ключа с пульсом сердца (зелёный) с прозрачностью вокруг, занимает 66% safe zone (71×71 пиксель)
-    - `ic_launcher_round.png` — то же для круглой иконки
-  - **Legacy иконки** для всех плотностей (mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi):
-    - `ic_launcher.png` — логотип с тёмным фоном #0B0C10, запечённым в PNG
-    - `ic_launcher_round.png` — то же в круге
+    - `ic_launcher_background.png` — 108×108, сплошной `#0B0C10`
+    - `ic_launcher_foreground.png` — 108×108, только форма логотипа с прозрачностью, 66% safe zone
+    - `ic_launcher_round.png` — то же для круглой версии
   - **AndroidManifest.xml** — `android:icon="@mipmap/ic_launcher"`, `android:roundIcon="@mipmap/ic_launcher_round"`
-  - **CI run 46973538301 — SUCCESS**. APK `KeyPulse-1.1.7-439` (13.18 MB).
+  - **CI run 46978601954 — SUCCESS**. APK `KeyPulse-1.1.7-441` (13.18 MB).
 
 - **Версия в приложении**: `versionCode = 34`, `versionName = "1.1.7"`.
 - **Версия в UI**: строки версии `KeyPulse v1.1.7` в `MainActivity.kt` и `SettingsScreen.kt`.
 
 ### CI / Сборка
-- Последняя сборка: run **46973538301** (commit `467160d`) — **SUCCESS**.
-- APK: `KeyPulse-1.1.7-439`, артефакт ID `15655434415`, 12.5 MB ZIP.
+- Последняя сборка: run **46978601954** (commit `09ceab9`) — **SUCCESS**.
+- APK: `KeyPulse-1.1.7-441`, артефакт ID `15658670422`, 12.5 MB ZIP.
 - APK скопирован в 4 места: attachments, Download, C6D4-CB99/KeyPulsfiles, mounts/KeyPulsfiles.
 
 ### История версий
 | Версия | versionCode | Дата | Основные изменения |
 |--------|-------------|------|-------------------|
-| 1.1.7 | 34 | 2026-12-03 | **Тёмный фон иконки (#0B0C10)**, adaptive + legacy mipmap, APK v1.1.7-439 |
+| 1.1.7 | 34 | 2026-12-03 | **Иконка: скруглённые углы в PNG + тёмный фон**, APK v1.1.7-441 |
+| 1.1.7 | 34 | 2026-12-03 | Тёмный фон #0B0C10, adaptive + legacy mipmap, APK v1.1.7-439 |
 | 1.1.7 | 34 | 2026-12-02 | Bump версии до 1.1.7 |
 | 1.1.4 | 31 | 2026-12-02 | Иконка приложения, динамическая версия в UI |
 | 1.1.3 | 30 | 2026-12-02 | Исправлен баланс до 2 знаков |
@@ -39,7 +39,8 @@
 
 | Версия | key | Дата | Что изменилось |
 |--------|-----|------|----------------|
-| 1.1.7 | `467160d` | 2026-12-03 | **Иконка: тёмный фон #0B0C10, adaptive + legacy mipmap** |
+| 1.1.7 | `09ceab9` | 2026-12-03 | **Иконка: скруглённые углы в ic_launcher.png, тёмный фон** |
+| 1.1.7 | `467160d` | 2026-12-03 | Тёмный фон #0B0C10, adaptive + legacy mipmap |
 | 1.1.7 | `80106c1` | 2026-12-02 | Убрана адаптивная иконка, только legacy mipmap с прозрачным фоном |
 | 1.1.7 | `9980b23` | 2026-12-02 | Cropped logo, 66% safe zone, transparent foreground |
 | 1.1.7 | `072db3c` | 2026-12-02 | Transparent foreground |
@@ -54,15 +55,15 @@
 
 ### ✅ ГОТОВО К УСТАНОВКЕ
 
-**Файл:** `KeyPulse-1.1.7-439.apk` (13.18 MB)
+**Файл:** `KeyPulse-1.1.7-441.apk` (13.18 MB)
 
 | Путь |
 |------|
-| `/var/minis/mounts/KeyPulsfiles/KeyPulse-1.1.7-439.apk` |
-| `/var/minis/attachments/KeyPulse-1.1.7-439.apk` |
-| `/storage/emulated/0/Download/KeyPulse-1.1.7-439.apk` |
-| `/storage/C6D4-CB99/KeyPulsfiles/KeyPulse-1.1.7-439.apk` |
+| `/var/minis/mounts/KeyPulsfiles/KeyPulse-1.1.7-441.apk` |
+| `/var/minis/attachments/KeyPulse-1.1.7-441.apk` |
+| `/storage/emulated/0/Download/KeyPulse-1.1.7-441.apk` |
+| `/storage/C6D4-CB99/KeyPulsfiles/KeyPulse-1.1.7-441.apk` |
 
-**Что изменено:** фон иконки теперь тёмный (#0B0C10, как тема приложения), а не светлый/белый. Зелёный ключ с пульсом сердца чётко виден на тёмном фоне.
+**Что изменено:** иконка ярлыка теперь имеет **скруглённые углы** (встроены в сам PNG) и **тёмный фон** `#0B0C10`. Зелёный ключ с пульсом сердца чётко виден.
 
 **Важно:** удалите предыдущую версию приложения перед установкой этой, чтобы лаунчер Android обновил иконку.
