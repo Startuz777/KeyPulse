@@ -1,6 +1,21 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.16 (текущая)
+## Версия 1.1.17 (текущая)
+
+### Изменения
+- **Компактная карточка**: `padding(horizontal = 8.dp, vertical = 2.dp)`, `verticalArrangement = Arrangement.spacedBy(2.dp)` между строками.
+- **Интерактивные элементы**: чекбокс, кнопка «⋮», кнопка «Обновить» — `widthIn(min = 32.dp, max = 34.dp)` вместо `size(44.dp)` / `width(44.dp)`.
+- **Метка ключа**: `Modifier.weight(1f).widthIn(min = 64.dp)`, maxLines = 1, softWrap = false, overflow = Ellipsis — без изменений.
+- **Полоса прогресса**: `widthIn(min = 32.dp, max = 64.dp)`, height 8dp — без изменений.
+- **Меню**: «Копировать ключ» → «Редактировать ключ» — без изменений.
+- **Версия в приложении**: `versionCode = 43`, `versionName = "1.1.16"` (в build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
+- **Коммит**: `c4aaf6d`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
+- **CI**: run #47136423785 — **success**.
+- **APK**: `KeyPulse-1.1.16-compactcard.apk` (13.19 MB).
+
+---
+
+## Версия 1.1.16 (предыдущая)
 
 ### Изменения
 - **Метка ключа всегда отображается**: `Modifier.weight(1f).widthIn(min = 64.dp)`, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis.
