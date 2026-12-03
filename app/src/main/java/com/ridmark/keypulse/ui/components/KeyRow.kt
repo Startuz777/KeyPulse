@@ -90,7 +90,9 @@ fun KeyRow(
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -231,7 +233,9 @@ fun KeyRow(
 
             // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс (справа) ──
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
