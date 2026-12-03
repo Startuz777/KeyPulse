@@ -139,10 +139,10 @@ fun KeyRow(
                 }
                 // Три точки меню в конце верхней строки
                 IconButton(onClick = { menuOpen = !menuOpen }, modifier = Modifier.size(28.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Меню",
-                        tint = Color.primary,
+                    Text(
+                        text = "⋮",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.primary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
