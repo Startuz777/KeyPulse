@@ -330,38 +330,6 @@ private fun quotaFractionOf(key: ApiKeyEntity): Float {
     return -1f
 }
 
-/** Остаток квоты (limit − used). Возвращает строку или "—" еслиunknown. */
-private fun quotaRemaining(key: ApiKeyEntity): String? {
-    val lim = key.limit
-    if (lim != null && lim > 0) {
-        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
-        val remaining = lim - used
-        return String.format(Locale.US, "%.2f", remaining)
-    }
-    return null
-}
-
-/** Потрачено квоты (used). Возвращает строку или "—" если unknown. */
-private fun quotaUsed(key: ApiKeyEntity): String? {
-    val lim = key.limit
-    if (lim != null && lim > 0) {
-        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
-        return String.format(Locale.US, "%.2f", used)
-    }
-    return null
-}
-
-/**
- * Цвет прогресс-бара по доле расхода.
- * Для лимита 50: 1–15 зелёный (≤30%), 16–20 светло-зелёный (≤40%),
- * 21–35 жёлтый (≤70%), 36–50 красный (>70%). При ином лимите — пропорционально проценту.
- */
-private fun quotaColor(frac: Float): UiColor = when {
-    frac <= 0.30f -> Color.quotaGood
-    frac <= 0.40f -> Color.quotaLightGood
-    frac <= 0.70f -> Color.quotaWarning
-    else -> Color.quotaCritical
-}
 
 /** Возвращает остаток квоты (первое число, перед полосой). */
 private fun quotaRemaining(key: ApiKeyEntity): String {
