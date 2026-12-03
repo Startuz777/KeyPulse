@@ -75,7 +75,7 @@ fun KeyRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 0.dp)
             .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)

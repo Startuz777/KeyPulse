@@ -170,7 +170,7 @@ fun SettingsScreen(
 
         // О приложении
         SectionTitle("О приложении")
-        InfoRow("Версия", "KeyPulse v1.1.20")
+        InfoRow("Версия", "KeyPulse v1.1.21")
         Text(
             "Мониторинг квот API-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день при покупке <10 кредитов.",
             style = MaterialTheme.typography.bodySmall,
