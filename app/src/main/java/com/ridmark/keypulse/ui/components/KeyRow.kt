@@ -75,7 +75,7 @@ fun KeyRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 0.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
             .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
@@ -86,13 +86,13 @@ fun KeyRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -235,7 +235,7 @@ fun KeyRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -299,7 +299,7 @@ private fun StatusBadge(text: String, color: UiColor) {
         softWrap = false,
         modifier = Modifier
             .border(1.dp, color, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp, vertical = 0.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
 
