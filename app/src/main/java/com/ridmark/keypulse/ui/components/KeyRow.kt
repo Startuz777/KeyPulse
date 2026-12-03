@@ -1,21 +1,20 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.animation.animateFloatAsState
-import androidx.compose.animation.core.linearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Clip
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -24,6 +23,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,22 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
+import java.util.Locale
 
 /**
  * Компактная адаптивная карточка ключа.
  *
  * Карточка не содержит раскрываемых секций внутри — только две строки.
  * Кнопка меню (⋮) размещена в конце верхней строки как обычный элемент ряда:
- * зона касания >= 44.dp, чёткий цвет, DropdownMenu открывается рядом с кнопкой.
+ * зона касания >= 36.dp, чёткий изумрудный цвет. DropdownMenu открывается
+ * аккуратно рядом с кнопкой и содержит только действия: Копировать, Редактировать.
  * Клик в любое другое место экрана закрывает меню.
- *
- * Кнопка «Обновить» выровнена строго по оси чекбокса первой строки
- * (оба в фиксированных контейнерах 44.dp с центрированием).
- *
- * Прогресс-бар: LinearProgressIndicator с clip (капсула), цвет зависит от
- * оставшейся квоты. Обновляется при каждом вызове composable.
- *
- * Вертикальные отступы минимальные, элементы свободно помещаются без сжатия.
  */
 @Composable
 fun KeyRow(
@@ -73,15 +65,14 @@ fun KeyRow(
     onCopied: () -> Unit
 ) {
     val clipboard = LocalClipboardManager.current
-    val density = LocalDensity.current
     val status = statusOf(key)
-    val frac = quotaFractionOf(key).coerceIn(0f, 1f)
+    val frac = quotaFractionOf(key)
     var menuOpen by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 1.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
             .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
@@ -99,9 +90,8 @@ fun KeyRow(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Чекбокс в фиксированном контейнере 44.dp для выравнивания с кнопкой «Обновить»
                 Box(
                     modifier = Modifier.width(44.dp),
                     contentAlignment = Alignment.Center
@@ -115,7 +105,6 @@ fun KeyRow(
                         )
                     )
                 }
-                // Метка ключа: не сжимается в ноль, предсказуемый вес и ограничения ширины
                 Text(
                     text = key.label.ifBlank { "Ключ #$index" },
                     style = MaterialTheme.typography.titleMedium,
@@ -125,13 +114,12 @@ fun KeyRow(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
-                        .widthIn(min = 60.dp)
                 )
                 StatusBadge(status.text, status.color)
-                // Квота + прогресс-бар (LinearProgressIndicator с clip для капсулы)
+                // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = quotaLabel(key),
@@ -142,43 +130,20 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
-                    // Прогресс-бар: LinearProgressIndicator с clip для капсулы
-                    // Анимация изменения прогресса, полупрозрачный трек, плавный цветовой переход
-                    val animatedProgress by animateFloatAsState(
-                        targetValue = frac,
-                        animationSpec = tween(durationMillis = 300, easing = linearOutSlowInEasing)
-                    )
-                    // Сmooth color transition depending on remaining quota
-                    val progressColor: UiColor = if (animatedProgress <= 0.30f) {
-                        Color.quotaGood
-                    } else if (animatedProgress <= 0.40f) {
-                        Color.quotaLightGood
-                    } else if (animatedProgress <= 0.70f) {
-                        Color.quotaWarning
-                    } else {
-                        Color.quotaCritical
-                    }
-                    Box(
+                    LinearProgressIndicator(
+                        progress = { if (frac < 0f) 0f else frac.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .widthIn(min = 48.dp, max = 140.dp)
-                            .height(6.dp)
-                    ) {
-                        LinearProgressIndicator(
-                            progress = animatedProgress,
-                            color = progressColor,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .height(6.dp)
-                        )
-                    }
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = if (frac < 0f) Color.outline else quotaColor(frac),
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                    )
                 }
-                // Три точки меню в конце верхней строки: заметная кнопка, зона 44.dp.
-                Box(
-                    modifier = Modifier.width(44.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                // Три точки меню в конце верхней строки: заметная кнопка, зона 36.dp.
+                // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
+                Box {
                     IconButton(
                         onClick = { menuOpen = !menuOpen },
                         modifier = Modifier.size(44.dp)
@@ -195,7 +160,7 @@ fun KeyRow(
                         expanded = menuOpen,
                         onDismissRequest = { menuOpen = false }
                     ) {
-                        // Действия в строгом порядке: Копировать ключ → Редактировать ключ
+                        // Действия в строгом порядке: Копировать → Редактировать
                         DropdownMenuItem(
                             onClick = {
                                 clipboard.setText(AnnotatedString(key.apiKey))
@@ -205,8 +170,7 @@ fun KeyRow(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.width(160.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
@@ -232,8 +196,7 @@ fun KeyRow(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.width(160.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Edit,
@@ -259,21 +222,16 @@ fun KeyRow(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Кнопка «Обновить» — строго под чекбоксом первой строки (44.dp контейнер)
-                Box(
-                    modifier = Modifier.width(44.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(onClick = onRefresh, modifier = Modifier.size(44.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Обновить",
-                            tint = Color.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                // Кнопка «Обновить»
+                IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Обновить",
+                        tint = Color.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
                 // Относительное время проверки
                 Text(
@@ -332,7 +290,7 @@ private fun StatusBadge(text: String, color: UiColor) {
 
 /**
  * Статус ключа:
- *  - «Ошибка» (желтый)  — ошибка сети/соединения, ошибка ответа OpenRouter или невалидный ключ.
+ *  - «Ошибка» (жёлтый)  — ошибка сети/соединения, ошибка ответа OpenRouter или невалидный ключ.
  *  - «Лимит» (красный)  — исчерпан суточный лимит запросов (или кредитный лимит).
  *  - «Активен» (зелёный) — ключ валиден, лимит не исчерпан, ошибок нет.
  *  - «Не проверен» (серый) — ключ ещё ни разу не проверялся.
@@ -345,12 +303,13 @@ internal fun statusOf(key: ApiKeyEntity): Status = when {
     else -> Status("Активен", Color.success)
 }
 
-/** Ищерпан ли лимит (суточные запросы free-моделей или кредитный лимит). */
+/** Исчерпан ли лимит (суточные запросы free-моделей или кредитный лимит). */
 private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     val dl = key.freeDailyLimit
+    val dr = key.freeDailyRemaining
+    val du = key.freeDailyUsed
     if (dl != null && dl > 0) {
-        val dr = key.freeDailyRemaining
-        return dr != null && dr <= 0L
+        return (dr != null && dr <= 0L) || (dr == null && du != null && du >= dl)
     }
     val lim = key.limit
     val rem = key.limitRemaining
@@ -358,7 +317,7 @@ private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     return false
 }
 
-/** Доля расхода 0..1 (progress-бар). */
+/** Доля расхода 0..1 (progress-бар), или -1 если неизвестно. */
 private fun quotaFractionOf(key: ApiKeyEntity): Float {
     val dl = key.freeDailyLimit
     if (dl != null && dl > 0) {
@@ -370,7 +329,7 @@ private fun quotaFractionOf(key: ApiKeyEntity): Float {
         val rem = key.limitRemaining ?: lim
         return ((lim - rem) / lim).toFloat()
     }
-    return 0f
+    return -1f
 }
 
 /** Квота в формате `used/limit` без слов «в сутки», напр. `0/50` или `0/1000`. */
@@ -386,6 +345,18 @@ private fun quotaLabel(key: ApiKeyEntity): String {
         return String.format(Locale.US, "%.2f/%.2f", used, lim)
     }
     return "—"
+}
+
+/**
+ * Цвет прогресс-бара по доле расхода.
+ * Для лимита 50: 1–15 зелёный (≤30%), 16–20 светло-зелёный (≤40%),
+ * 21–35 жёлтый (≤70%), 36–50 красный (>70%). При ином лимите — пропорционально проценту.
+ */
+private fun quotaColor(frac: Float): UiColor = when {
+    frac <= 0.30f -> Color.quotaGood
+    frac <= 0.40f -> Color.quotaLightGood
+    frac <= 0.70f -> Color.quotaWarning
+    else -> Color.quotaCritical
 }
 
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
