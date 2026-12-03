@@ -192,15 +192,20 @@ fun KeyRow(
             }
 
             // ── Три точки на нижнем краю карточки ──
-            IconButton(
-                onClick = { menuOpen = !menuOpen },
-                modifier = Modifier.align(Alignment.BottomCenter)
+            // Используем текстовый символ "⋮" вместо иконки MoreVert для совместимости
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 4.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Ещё действия",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
+                Text(
+                    text = "⋮",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clickable(onClick = { menuOpen = !menuOpen })
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
                 )
             }
         }
@@ -210,12 +215,9 @@ fun KeyRow(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false }
         ) {
-            // Кружок с последними 4 символами ключа
+            // Кружок с последними 4 символами ключа (внутри параметра text)
             DropdownMenuItem(
-                onClick = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                onClick = {}
             ) {
                 Box(
                     modifier = Modifier
@@ -237,38 +239,86 @@ fun KeyRow(
 
             // Действия в строгом порядке: Обновить, Копировать, Редактировать, Удалить
             DropdownMenuItem(
-                leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.primary) },
-                text = { Text("Обновить", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) },
                 onClick = {
                     onRefresh()
                     menuOpen = false
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        tint = Color.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
-            )
+            ) {
+                Text(
+                    text = "Обновить",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
             DropdownMenuItem(
-                leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                text = { Text("Копировать", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) },
                 onClick = {
                     clipboard.setText(AnnotatedString(key.apiKey))
                     onCopied()
                     menuOpen = false
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
-            )
+            ) {
+                Text(
+                    text = "Копировать",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
             DropdownMenuItem(
-                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                text = { Text("Редактировать", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) },
                 onClick = {
                     onEdit()
                     menuOpen = false
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
-            )
+            ) {
+                Text(
+                    text = "Редактировать",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
             DropdownMenuItem(
-                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color.error) },
-                text = { Text("Удалить", style = MaterialTheme.typography.bodyMedium, color = Color.error) },
                 onClick = {
                     onDelete()
                     menuOpen = false
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = Color.error,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
-            )
+            ) {
+                Text(
+                    text = "Удалить",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.error
+                )
+            }
         }
     }
 }
