@@ -1,9 +1,8 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.animation.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.linearOutSlowInEasing
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,12 +72,6 @@ fun KeyRow(
     val status = statusOf(key)
     val frac = quotaFractionOf(key)
     var menuOpen by remember { mutableStateOf(false) }
-    val progressTarget = if (frac < 0f) 0f else frac.coerceIn(0f, 1f)
-    val progressFloat by animateFloatAsState(
-        targetValue = progressTarget,
-        animationSpec = tween(durationMillis = 300, easing = linearOutSlowInEasing),
-        label = "quotaProgress"
-    )
 
     Card(
         modifier = Modifier
@@ -148,22 +141,22 @@ fun KeyRow(
                                 .weight(1f, fill = false)
                                 .widthIn(min = 48.dp, max = 140.dp)
                                 .height(8.dp)
+                                .clip(RoundedCornerShape(10.dp)),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
                                 .clip(RoundedCornerShape(10.dp))
-                                .contentAlignment(Alignment.CenterStart)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
-                            )
-                            LinearProgressIndicator(
-                                progress = { progressFloat },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = if (frac < 0f) Color.outline else quotaColor(frac),
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                            )
-                        }
+                                .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                        )
+                        LinearProgressIndicator(
+                            progress = frac.coerceIn(0f, 1f),
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (frac < 0f) Color.outline else quotaColor(frac),
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                        )
+                    }
                 }
                 // Три точки меню в конце верхней строки: заметная кнопка, зона 36.dp.
                 // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
@@ -254,7 +247,7 @@ fun KeyRow(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Обновить",
                         tint = Color.primary,
-                        modifier = Modifier.size(20.dp).alignment(Alignment.Center)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 // Относительное время проверки
