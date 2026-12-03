@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,7 +28,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,11 +88,14 @@ fun KeyRow(
     )
 
     // Цвет прогресс-бара с плавным переходом в зависимости от остатка квоты
-    val progressColor = when {
-        animatedProgress <= 0.30f -> Color.quotaGood
-        animatedProgress <= 0.40f -> Color.quotaLightGood
-        animatedProgress <= 0.70f -> Color.quotaWarning
-        else -> Color.quotaCritical
+    val progressColor: UiColor = if (animatedProgress <= 0.30f) {
+        Color.quotaGood
+    } else if (animatedProgress <= 0.40f) {
+        Color.quotaLightGood
+    } else if (animatedProgress <= 0.70f) {
+        Color.quotaWarning
+    } else {
+        Color.quotaCritical
     }
 
     Card(
