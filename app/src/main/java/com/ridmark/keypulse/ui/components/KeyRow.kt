@@ -86,7 +86,7 @@ fun KeyRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
