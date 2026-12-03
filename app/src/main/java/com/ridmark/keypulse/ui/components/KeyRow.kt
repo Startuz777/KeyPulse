@@ -295,7 +295,7 @@ private fun StatusBadge(text: String, color: UiColor) {
         softWrap = false,
         modifier = Modifier
             .border(1.dp, color, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .padding(horizontal = 6.dp, vertical = 0.dp)
     )
 }
 
