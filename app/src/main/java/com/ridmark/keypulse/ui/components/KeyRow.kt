@@ -105,7 +105,7 @@ fun KeyRow(
                     )
                     Text(
                         text = key.label.ifBlank { "Ключ #$index" },
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -121,7 +121,7 @@ fun KeyRow(
                     ) {
                         Text(
                             text = quotaLabel(key),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -131,8 +131,8 @@ fun KeyRow(
                             progress = { frac.coerceIn(0f, 1f) },
                             modifier = Modifier
                                 .weight(1f, fill = false)
-                                .widthIn(min = 36.dp, max = 72.dp)
-                                .height(5.dp),
+                                .widthIn(min = 40.dp, max = 76.dp)
+                                .height(6.dp),
                             color = quotaColor(frac),
                             trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
@@ -146,18 +146,18 @@ fun KeyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // Кнопка «Обновить»
-                    IconButton(onClick = onRefresh, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Обновить",
                             tint = Color.primary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     // Относительное время проверки
                     Text(
                         text = relativeTime(key.lastCheckedAt),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         softWrap = false,
@@ -171,7 +171,7 @@ fun KeyRow(
                     ) {
                         Text(
                             text = codeText(key),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = status.color,
                             maxLines = 1,
                             softWrap = false
@@ -179,7 +179,7 @@ fun KeyRow(
                         balanceText(key)?.let { (txt, col) ->
                             Text(
                                 text = txt,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = col,
                                 maxLines = 1,
                                 softWrap = false,
@@ -190,21 +190,35 @@ fun KeyRow(
                 }
             }
 
-            // ── Три точки по центру нижнего края карточки ──
+            // ── Три точки по центру нижнего края карточки (заметный маркер) ──
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 4.dp),
+                    .padding(bottom = 2.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "⋮",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.primary,
+                Box(
                     modifier = Modifier
                         .clickable(onClick = { menuOpen = !menuOpen })
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
+                        .size(30.dp)
+                        .background(
+                            Color.primary.copy(alpha = 0.10f),
+                            shape = androidx.compose.foundation.shape.CircleShape
+                        )
+                        .border(
+                            1.dp,
+                            Color.primary,
+                            shape = androidx.compose.foundation.shape.CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "⋮",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
 
@@ -220,12 +234,12 @@ fun KeyRow(
                     Box(
                         modifier = Modifier
                             .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
                             .align(Alignment.CenterHorizontally)
                     ) {
                         Text(
                             text = last4,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -236,32 +250,7 @@ fun KeyRow(
                 }
             )
 
-            // Действия в строгом порядке: Обновить, Копировать, Редактировать, Удалить
-            DropdownMenuItem(
-                onClick = {
-                    onRefresh()
-                    menuOpen = false
-                },
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = null,
-                            tint = Color.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = "Обновить",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            )
+            // Действия в строгом порядке: Копировать → Редактировать → Удалить (без дублёра «Обновить»)
             DropdownMenuItem(
                 onClick = {
                     clipboard.setText(AnnotatedString(key.apiKey))
@@ -271,19 +260,21 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Копировать",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -296,19 +287,21 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Редактировать",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -321,19 +314,21 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = null,
                             tint = Color.error,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Удалить",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.error
+                            color = Color.error,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -348,14 +343,14 @@ internal data class Status(val text: String, val color: UiColor)
 private fun StatusBadge(text: String, color: UiColor) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
         color = UiColor.White,
         maxLines = 1,
         softWrap = false,
         modifier = Modifier
             .border(1.dp, color, RoundedCornerShape(4.dp))
-            .padding(horizontal = 5.dp, vertical = 1.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
 
