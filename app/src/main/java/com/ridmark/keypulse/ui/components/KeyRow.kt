@@ -1,6 +1,5 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,11 +45,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
+import java.util.Locale
 
 /**
- * Компактная адаптивная карточка ключа с выпадающим меню по трём точкам на нижнем краю.
+ * Компактная адаптивная карточка ключа.
  *
- * Карточка не содержит раскрываемых секций внутри — только две строки и три точки снизу.
+ * Карточка не содержит раскрываемых секций внутри — только две строки.
+ * Три точки меню (⋮) размещены в конце верхней строки как обычный элемент ряда.
  * Нажатие на три точки открывает DropdownMenu; клик в другое место экрана закрывает его.
  */
 @Composable
@@ -73,152 +74,127 @@ fun KeyRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
             else MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            // ── Основное содержимое карточки (две строки) ──
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар ──
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = onCheckboxChange,
+                    colors = CheckboxDefaults.colors(
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                        checkedColor = Color.primary
+                    )
+                )
+                Text(
+                    text = key.label.ifBlank { "Ключ #$index" },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                StatusBadge(status.text, status.color)
+                // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = onCheckboxChange,
-                        colors = CheckboxDefaults.colors(
-                            uncheckedColor = MaterialTheme.colorScheme.outline,
-                            checkedColor = Color.primary
-                        )
-                    )
                     Text(
-                        text = key.label.ifBlank { "Ключ #$index" },
-                        style = MaterialTheme.typography.titleMedium,
+                        text = quotaLabel(key),
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.widthIn(min = 32.dp)
                     )
-                    StatusBadge(status.text, status.color)
-                    // Квота + адаптивный прогресс-бар в той же строке
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = quotaLabel(key),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        LinearProgressIndicator(
-                            progress = { frac.coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .widthIn(min = 40.dp, max = 76.dp)
-                                .height(6.dp),
-                            color = quotaColor(frac),
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    }
+                    LinearProgressIndicator(
+                        progress = { if (frac < 0f) 0f else frac.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .widthIn(min = 40.dp, max = 76.dp)
+                            .height(6.dp),
+                        color = if (frac < 0f) Color.outline else quotaColor(frac),
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 }
-
-                // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс (справа) ──
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // Кнопка «Обновить»
-                    IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Обновить",
-                            tint = Color.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    // Относительное время проверки
-                    Text(
-                        text = relativeTime(key.lastCheckedAt),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                // Три точки меню в конце верхней строки
+                IconButton(onClick = { menuOpen = !menuOpen }, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "Меню",
+                        tint = Color.primary,
+                        modifier = Modifier.size(16.dp)
                     )
-                    // Код ответа и баланс (справа)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = codeText(key),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = status.color,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        balanceText(key)?.let { (txt, col) ->
-                            Text(
-                                text = txt,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = col,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-                    }
                 }
             }
 
-            // ── Три точки по центру нижнего края карточки (заметный маркер) ──
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 2.dp),
-                contentAlignment = Alignment.Center
+            // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс (справа) ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .clickable(onClick = { menuOpen = !menuOpen })
-                        .size(30.dp)
-                        .background(
-                            Color.primary.copy(alpha = 0.10f),
-                            shape = CircleShape
-                        )
-                        .border(
-                            1.dp,
-                            Color.primary,
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "⋮",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.primary,
+                // Кнопка «Обновить»
+                IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Обновить",
+                        tint = Color.primary,
                         modifier = Modifier.size(18.dp)
                     )
+                }
+                // Относительное время проверки
+                Text(
+                    text = relativeTime(key.lastCheckedAt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // Код ответа и баланс (справа)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = codeText(key),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = status.color,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    balanceText(key)?.let { (txt, col) ->
+                        Text(
+                            text = txt,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = col,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
                 }
             }
         }
@@ -228,30 +204,23 @@ fun KeyRow(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false }
         ) {
-            // Кружок с последними 4 символами ключа
+            // Нейтральный информационный заголовок меню — хвост ключа
             DropdownMenuItem(
                 onClick = { menuOpen = false },
                 text = {
-                    Box(
-                        modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
-                            .align(Alignment.CenterHorizontally)
-                    ) {
-                        Text(
-                            text = last4,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                    Text(
+                        text = "…$last4",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             )
 
-            // Действия в строгом порядке: Копировать → Редактировать → Удалить (без дублёра «Обновить»)
+            // Действия в строгом порядке: Копировать → Редактировать
             DropdownMenuItem(
                 onClick = {
                     clipboard.setText(AnnotatedString(key.apiKey))
@@ -301,33 +270,6 @@ fun KeyRow(
                             text = "Редактировать",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-            )
-            DropdownMenuItem(
-                onClick = {
-                    onDelete()
-                    menuOpen = false
-                },
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = Color.error,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Удалить",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.error,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -409,7 +351,7 @@ private fun quotaLabel(key: ApiKeyEntity): String {
     val lim = key.limit
     if (lim != null && lim > 0) {
         val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
-        return String.format("%.2f/%.2f", used, lim)
+        return String.format(Locale.US, "%.2f/%.2f", used, lim)
     }
     return "—"
 }
@@ -433,7 +375,7 @@ private fun codeText(key: ApiKeyEntity): String {
     return if (key.lastError != null) "нет ответа" else "—"
 }
 
-/** Баланс аккаунта (общий для всех ключей аккаунта). */
+/** Баланс аккаунта (общий для всех ключей аккаунта). Точка как разделитель, «USD» суффикс. */
 private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
     val b = key.balanceUsd
     if (b != null) {
@@ -442,7 +384,7 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
             b < 0.0 -> Color.balanceNegative
             else -> Color.onSurfaceVariant
         }
-        return String.format("%.2f USD", b) to color
+        return String.format(Locale.US, "%.2f USD", b) to color
     }
     return "0.00 USD" to Color.onSurfaceVariant
 }
