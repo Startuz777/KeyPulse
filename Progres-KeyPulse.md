@@ -16,7 +16,7 @@
 - **Версия в приложении**: versionCode = 53, versionName = "1.1.26" в build.gradle.kts, MainActivity.kt, SettingsScreen.kt.
 - **Коммит**: feat: KeyRow v1.1.26 — квота до/после полосы, кнопки Copy/Edit, прогресс-бар 72/12dp, центрирование метки
 
-## Версия 1.1.25 (текущая)
+## Версия 1.1.25 (предыдущая)
 
 ### Изменения
 - **Компактная карточка**: `padding(horizontal = 8.dp, vertical = 2.dp)` у Card (восстановлено), `verticalArrangement = Arrangement.spacedBy(2.dp)` между строками (восстановлено).
