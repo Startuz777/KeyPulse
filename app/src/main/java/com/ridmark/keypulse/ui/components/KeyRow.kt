@@ -331,6 +331,14 @@ private fun quotaFractionOf(key: ApiKeyEntity): Float {
 }
 
 
+private fun quotaColor(frac: Float): UiColor = when {
+    frac <= 0.30f -> Color.quotaGood
+    frac <= 0.40f -> Color.quotaLightGood
+    frac <= 0.70f -> Color.quotaWarning
+    else -> Color.quotaCritical
+}
+
+
 /** Возвращает остаток квоты (первое число, перед полосой). */
 private fun quotaRemaining(key: ApiKeyEntity): String {
     val dl = key.freeDailyLimit
