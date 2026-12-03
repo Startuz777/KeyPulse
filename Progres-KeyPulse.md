@@ -11,7 +11,7 @@
 - **Версия в приложении**: `versionCode = 44`, `versionName = "1.1.17"` (в build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
 - **Коммит**: `c4aaf6d`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
 - **CI**: run #47136423785 — **success**.
-- **APK**: `KeyPulse-1.1.17-compactcard.apk` (13.19 MB).
+- **APK**: `KeyPulse-1.1.17-9a3f27c.apk` (13.19 MB).
 
 ---
 
@@ -21,7 +21,7 @@
 - **Метка ключа всегда отображается**: `Modifier.weight(1f).widthIn(min = 64.dp)`, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis.
 - **Полоса прогресса сужена**: `widthIn(min = 32.dp, max = 64.dp)`, убран weight, height 8dp, капсула (RoundedCornerShape(10.dp)), полупрозрачный трек с тонкой обводкой.
 - Меню: «Копировать ключ» → «Редактировать ключ» (без «Удалить», без хвоста ключа).
-- **Версия в приложении**: `versionCode = 43`, `versionName = "1.1.16"`.
+- **Версия в приложении**: `versionCode = 44`, `versionName = "1.1.17"`.
 - **Версия в UI**: строки версии `KeyPulse v1.1.16` в `MainActivity.kt` и `SettingsScreen.kt`.
 - **Коммит**: `1b183e6`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
 - **CI**: run #47124836593 — **success**.
