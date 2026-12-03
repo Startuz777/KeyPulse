@@ -83,14 +83,14 @@ fun KeyRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 5.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Checkbox(
                     checked = isSelected,
@@ -114,7 +114,7 @@ fun KeyRow(
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = quotaLabel(key),
@@ -123,14 +123,14 @@ fun KeyRow(
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         softWrap = false,
-                        modifier = Modifier.widthIn(min = 32.dp)
+                        modifier = Modifier.widthIn(min = 36.dp)
                     )
                     LinearProgressIndicator(
                         progress = { if (frac < 0f) 0f else frac.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .widthIn(min = 40.dp, max = 76.dp)
-                            .height(6.dp),
+                            .widthIn(min = 48.dp, max = 140.dp)
+                            .height(8.dp),
                         color = if (frac < 0f) Color.outline else quotaColor(frac),
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
@@ -140,12 +140,12 @@ fun KeyRow(
                 Box {
                     IconButton(
                         onClick = { menuOpen = !menuOpen },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Text(
                             text = "⋮",
                             style = MaterialTheme.typography.titleLarge,
-                            fontSize = 22.sp,
+                            fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.primary
                         )
@@ -173,7 +173,7 @@ fun KeyRow(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "Копировать",
+                                        text = "Копировать ключ",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
@@ -199,7 +199,7 @@ fun KeyRow(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "Редактировать",
+                                        text = "Редактировать ключ",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
@@ -216,15 +216,15 @@ fun KeyRow(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Кнопка «Обновить»
-                IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Обновить",
                         tint = Color.primary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 // Относительное время проверки
@@ -240,7 +240,7 @@ fun KeyRow(
                 // Код ответа и баланс (справа)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = codeText(key),
