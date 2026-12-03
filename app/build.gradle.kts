@@ -15,8 +15,8 @@ android {
         applicationId = "com.ridmark.keypulse"
         minSdk = 26
         targetSdk = 35
-        versionCode = 41
-        versionName = "1.1.14"
+        versionCode = 42
+        versionName = "1.1.15"
 
         // Enable Jetpack Compose
         buildFeatures {
@@ -46,6 +46,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview:1.7.2")
     implementation("androidx.compose.material3:material3:1.2.0-rc01")
     implementation("androidx.compose.material:material-icons-extended:1.7.2")
+    implementation("androidx.compose.animation:animation:1.7.2")
 
     // Room + KSP
     implementation("androidx.room:room-runtime:2.6.1")
