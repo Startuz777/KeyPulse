@@ -25,7 +25,6 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,12 +46,10 @@ import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
 
 /**
- * Компактная адаптивная карточка ключа с выпадающим меню по трём точкам.
+ * Компактная адаптивная карточка ключа с выпадающим меню по трём точкам на нижнем краю.
  *
- * Строка 1: чекбокс · метка + бейдж статуса · квота + прогресс-бар (адаптивная ширина 36–72 dp).
- * Строка 2: кнопка «Обновить» · время проверки · код ответа и баланс (справа).
- * Нижний край: три точки (Alignment.BottomCenter) → DropdownMenu
- *   с кружком последних 4 символов и действиями: Обновить, Копировать, Редактировать, Удалить.
+ * Карточка не содержит раскрываемых секций внутри — только две строки и три точки снизу.
+ * Нажатие на три точки открывает DropdownMenu; клик в другое место экрана закрывает его.
  */
 @Composable
 fun KeyRow(
@@ -84,7 +81,7 @@ fun KeyRow(
         Box(
             modifier = Modifier.fillMaxWidth()
         ) {
-            // ── Основное содержимое карточки ──
+            // ── Основное содержимое карточки (две строки) ──
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -116,7 +113,7 @@ fun KeyRow(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     StatusBadge(status.text, status.color)
-                    // Квота + адаптивный прогресс-бар
+                    // Квота + адаптивный прогресс-бар в той же строке
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -141,7 +138,7 @@ fun KeyRow(
                     }
                 }
 
-                // ── Строка 2: Обновить · Время · Код ответа + Баланс (справа) ──
+                // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс (справа) ──
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +189,7 @@ fun KeyRow(
                 }
             }
 
-            // ── Три точки на нижнем краю карточки ──
+            // ── Три точки по центру нижнего края карточки ──
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -202,10 +199,10 @@ fun KeyRow(
                 Text(
                     text = "⋮",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.primary,
                     modifier = Modifier
                         .clickable(onClick = { menuOpen = !menuOpen })
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
         }
@@ -215,28 +212,27 @@ fun KeyRow(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false }
         ) {
-            // Кружок с последними 4 символами ключа (заголовок меню)
+            // Кружок с последними 4 символами ключа (в параметре text)
             DropdownMenuItem(
-                onClick = {},
-                text = {
-                    Box(
-                        modifier = Modifier
-                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
-                            .align(Alignment.CenterHorizontally)
-                    ) {
-                        Text(
-                            text = last4,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                onClick = {}
+            ) {
+                Box(
+                    modifier = Modifier
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                        .align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = last4,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
-            )
+            }
 
             // Действия в строгом порядке: Обновить, Копировать, Редактировать, Удалить
             DropdownMenuItem(
@@ -247,7 +243,8 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
@@ -272,7 +269,8 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
@@ -296,7 +294,8 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
@@ -320,7 +319,8 @@ fun KeyRow(
                 text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
