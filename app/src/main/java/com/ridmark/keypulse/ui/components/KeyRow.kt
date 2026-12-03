@@ -1,14 +1,13 @@
 package com.ridmark.keypulse.ui.components
 
 import androidx.compose.animation.Animatable
-import androidx.compose.animation.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.compose.MutabilitySafety
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Clip
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,10 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -37,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
@@ -47,22 +43,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
-import java.util.Locale
 
 /**
  * Компактная адаптивная карточка ключа.
  *
  * Карточка не содержит раскрываемых секций внутри — только две строки.
  * Кнопка меню (⋮) размещена в конце верхней строки как обычный элемент ряда:
- * зона касания >= 44.dp, чёткий изумрудный цвет. DropdownMenu открывается
- * аккуратно рядом с кнопкой и содержит только действия: Копировать ключ, Редактировать ключ.
+ * зона касания >= 44.dp, чёткий цвет, DropdownMenu открывается рядом с кнопкой.
  * Клик в любое другое место экрана закрывает меню.
  *
- * Кнопка «Обновить» выровнена строго по оси чекбокса первой строки (оба в фиксированных
- * контейнерах 44.dp с центрированием).
+ * Кнопка «Обновить» выровнена строго по оси чекбокса первой строки
+ * (оба в фиксированных контейнерах 44.dp с центрированием).
  *
- * Прогресс-бар: капсула (pill), плавная анимация через animateFloatAsState,
- * полупрозрачный трек, плавный цветовой переход в зависимости от остатка квоты.
+ * Прогресс-бар: LinearProgressIndicator с clip (капсула), цвет зависит от
+ * оставшейся квоты. Обновляется при каждом вызове composable.
+ *
+ * Вертикальные отступы минимальные, элементы свободно помещаются без сжатия.
  */
 @Composable
 fun KeyRow(
@@ -78,25 +74,8 @@ fun KeyRow(
     val clipboard = LocalClipboardManager.current
     val density = LocalDensity.current
     val status = statusOf(key)
-    val frac = quotaFractionOf(key)
+    val frac = quotaFractionOf(key).coerceIn(0f, 1f)
     var menuOpen by remember { mutableStateOf(false) }
-
-    // Плавная анимация прогресса при изменении квоты
-    val animatedProgress by animateFloatAsState(
-        targetValue = if (frac < 0f) 0f else frac.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 300)
-    )
-
-    // Цвет прогресс-бара с плавным переходом в зависимости от остатка квоты
-    val progressColor: UiColor = if (animatedProgress <= 0.30f) {
-        Color.quotaGood
-    } else if (animatedProgress <= 0.40f) {
-        Color.quotaLightGood
-    } else if (animatedProgress <= 0.70f) {
-        Color.quotaWarning
-    } else {
-        Color.quotaCritical
-    }
 
     Card(
         modifier = Modifier
@@ -148,7 +127,7 @@ fun KeyRow(
                         .widthIn(min = 60.dp)
                 )
                 StatusBadge(status.text, status.color)
-                // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
+                // Квота + прогресс-бар (LinearProgressIndicator с clip для капсулы)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -162,25 +141,18 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
-                    // Прогресс-бар в современном стиле: капсула, анимация, полупрозрачный трек
+                    // Прогресс-бар: LinearProgressIndicator с clip и rounded corners
                     Box(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .widthIn(min = 48.dp, max = 140.dp)
                             .height(6.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                     ) {
-                        // Расчёт ширины заполнения в зависимости от анимированного прогресса
-                        val minWidthPx = 48f * density.density
-                        val maxWidthPx = 140f * density.density
-                        val fillWidthPx = minWidthPx + (maxWidthPx - minWidthPx) * animatedProgress
-                        Box(
+                        LinearProgressIndicator(
+                            progress = frac,
                             modifier = Modifier
-                                .width(fillWidthPx / density.density)
-                                .height(6.dp)
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(if (frac < 0f) Color.outline else progressColor)
+                                .height(6.dp)
                         )
                     }
                 }
@@ -342,7 +314,7 @@ private fun StatusBadge(text: String, color: UiColor) {
 
 /**
  * Статус ключа:
- *  - «Ошибка» (жёлтый)  — ошибка сети/соединения, ошибка ответа OpenRouter или невалидный ключ.
+ *  - «Ошибка» (желтый)  — ошибка сети/соединения, ошибка ответа OpenRouter или невалидный ключ.
  *  - «Лимит» (красный)  — исчерпан суточный лимит запросов (или кредитный лимит).
  *  - «Активен» (зелёный) — ключ валиден, лимит не исчерпан, ошибок нет.
  *  - «Не проверен» (серый) — ключ ещё ни разу не проверялся.
@@ -355,13 +327,12 @@ internal fun statusOf(key: ApiKeyEntity): Status = when {
     else -> Status("Активен", Color.success)
 }
 
-/** Исчерпан ли лимит (суточные запросы free-моделей или кредитный лимит). */
+/** Ищерпан ли лимит (суточные запросы free-моделей или кредитный лимит). */
 private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     val dl = key.freeDailyLimit
-    val dr = key.freeDailyRemaining
-    val du = key.freeDailyUsed
     if (dl != null && dl > 0) {
-        return (dr != null && dr <= 0L) || (dr == null && du != null && du >= dl)
+        val dr = key.freeDailyRemaining
+        return dr != null && dr <= 0L
     }
     val lim = key.limit
     val rem = key.limitRemaining
@@ -369,7 +340,7 @@ private fun isQuotaExhausted(key: ApiKeyEntity): Boolean {
     return false
 }
 
-/** Доля расхода 0..1 (progress-бар), или -1 если неизвестно. */
+/** Доля расхода 0..1 (progress-бар). */
 private fun quotaFractionOf(key: ApiKeyEntity): Float {
     val dl = key.freeDailyLimit
     if (dl != null && dl > 0) {
@@ -381,7 +352,7 @@ private fun quotaFractionOf(key: ApiKeyEntity): Float {
         val rem = key.limitRemaining ?: lim
         return ((lim - rem) / lim).toFloat()
     }
-    return -1f
+    return 0f
 }
 
 /** Квота в формате `used/limit` без слов «в сутки», напр. `0/50` или `0/1000`. */
