@@ -1,7 +1,8 @@
 package com.ridmark.keypulse.ui.components
 
-import androidx.compose.animation.Animatable
-import androidx.compose.animation.compose.MutabilitySafety
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.linearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -141,7 +142,22 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
-                    // Прогресс-бар: LinearProgressIndicator с clip и rounded corners
+                    // Прогресс-бар: LinearProgressIndicator с clip для капсулы
+                    // Анимация изменения прогресса, полупрозрачный трек, плавный цветовой переход
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = frac,
+                        animationSpec = tween(durationMillis = 300, easing = linearOutSlowInEasing)
+                    )
+                    // Сmooth color transition depending on remaining quota
+                    val progressColor: UiColor = if (animatedProgress <= 0.30f) {
+                        Color.quotaGood
+                    } else if (animatedProgress <= 0.40f) {
+                        Color.quotaLightGood
+                    } else if (animatedProgress <= 0.70f) {
+                        Color.quotaWarning
+                    } else {
+                        Color.quotaCritical
+                    }
                     Box(
                         modifier = Modifier
                             .weight(1f, fill = false)
@@ -149,7 +165,9 @@ fun KeyRow(
                             .height(6.dp)
                     ) {
                         LinearProgressIndicator(
-                            progress = frac,
+                            progress = animatedProgress,
+                            color = progressColor,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(4.dp))
                                 .height(6.dp)
