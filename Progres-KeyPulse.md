@@ -1,21 +1,16 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.15 (текущая)
+## Версия 1.1.16 (текущая)
 
 ### Изменения
-- **Карточка ключа (KeyRow.kt) — современный pill-shaped progress bar, min-width метки, компактная высота**:
-  - **Прогресс-бар**: LinearProgressIndicator высотой 8.dp, скругление капсулы (`RoundedCornerShape(10.dp)`), полупрозрачный трек (`surfaceVariant.copy(alpha = 0.3f)`), тонкая обводка (`0.5.dp, outline alpha 0.3f`). Цвет плавно переходит: quotaGood → quotaLightGood → quotaWarning → quotaCritical.
-  - **Метка ключа**: `Modifier.weight(1f, fill = false).widthIn(min = 40.dp)` — метка никогда не сжимается в 0 dp, всегда отображается название ключа или запасное имя.
-  - **Кнопка «Обновить»**: выровнена по центру с квадратиком чекбокса первой строки (оба в `width(44.dp)`, иконка 20.dp по центру).
-  - **Компактная высота карточки**: `padding(horizontal = 8.dp, vertical = 1.dp)`, `verticalArrangement = spacedBy(1.dp)` — убран лишний вертикальный воздух.
-  - **Горизонтальные промежутки**: `spacedBy(10.dp)` между строками, `spacedBy(8.dp)` между кодом ответа и балансом.
-  - **Меню (DropdownMenu)**: «Копировать ключ» → «Редактировать ключ» (без «Удалить», без хвоста ключа).
-  - **Тёмная тема**: фон `#0E1116`, акцент `#10B981`.
-- **Версия в приложении**: `versionCode = 42`, `versionName = "1.1.15"`.
-- **Версия в UI**: строки версии `KeyPulse v1.1.15` в `MainActivity.kt` и `SettingsScreen.kt`.
-- **Коммит**: `d99f256`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
-- **CI**: run #47120644136 — **success**.
-- **APK**: `KeyPulse-1.1.15-47120644136.apk` (13.19 MB).
+- **Метка ключа всегда отображается**: `Modifier.weight(1f).widthIn(min = 64.dp)`, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis.
+- **Полоса прогресса сужена**: `widthIn(min = 32.dp, max = 64.dp)`, убран weight, height 8dp, капсула (RoundedCornerShape(10.dp)), полупрозрачный трек с тонкой обводкой.
+- Меню: «Копировать ключ» → «Редактировать ключ» (без «Удалить», без хвоста ключа).
+- **Версия в приложении**: `versionCode = 43`, `versionName = "1.1.16"`.
+- **Версия в UI**: строки версии `KeyPulse v1.1.16` в `MainActivity.kt` и `SettingsScreen.kt`.
+- **Коммит**: `1b183e6`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
+- **CI**: run #47124836593 — **success**.
+- **APK**: `KeyPulse-1.1.16-47120644136.apk` (13.19 MB).
 
 ---
 
@@ -66,6 +61,7 @@
 | Версия | versionCode | Дата | Основные изменения |
 |--------|-------------|------|-------------------|
 | 1.1.15 | 42 | 2026-12-03 | **Pill-shaped progress bar, label min-width 40.dp, compact card (1.dp padding), refresh aligned with checkbox, menu Copy/Edit only** |
+| 1.1.16 | 43 | 2026-12-03 | **Метка с widthIn(min=64.dp), прогресс-бар без weight (32-64dp)** |
 | 1.1.14 | 41 | 2026-12-03 | **Pill-shaped progress bar, semi-transparent track, compact card, aligned refresh, wider gaps, menu Копировать ключ/Редактировать ключ**, фон #0E1116, акцент #10B981 |
 | 1.1.12 | 39 | 2026-12-03 | **Компактнее, крупные кнопки, увеличенные промежутки, прогресс-бар шире, меню Копировать ключ/Редактировать ключ**, фон #0E1116, акцент #10B981 |
 | 1.1.11 | 38 | 2026-12-03 | **Три точки в конце строки 1 (36.dp), меню только Копировать/Редактировать, без хвоста ключа**, фон #0E1116, акцент #10B981 |
