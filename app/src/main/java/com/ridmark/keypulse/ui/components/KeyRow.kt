@@ -25,6 +25,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -212,27 +213,28 @@ fun KeyRow(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false }
         ) {
-            // Кружок с последними 4 символами ключа (в параметре text)
+            // Кружок с последними 4 символами ключа
             DropdownMenuItem(
-                onClick = {}
-            ) {
-                Box(
-                    modifier = Modifier
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .padding(horizontal = 5.dp, vertical = 2.dp)
-                        .align(Alignment.CenterHorizontally)
-                ) {
-                    Text(
-                        text = last4,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false
-                    )
+                onClick = { menuOpen = false },
+                text = {
+                    Box(
+                        modifier = Modifier
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                            .align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(
+                            text = last4,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
-            }
+            )
 
             // Действия в строгом порядке: Обновить, Копировать, Редактировать, Удалить
             DropdownMenuItem(
