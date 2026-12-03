@@ -1,5 +1,8 @@
 package com.ridmark.keypulse.ui.components
 
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,9 +54,15 @@ import java.util.Locale
  *
  * Карточка не содержит раскрываемых секций внутри — только две строки.
  * Кнопка меню (⋮) размещена в конце верхней строки как обычный элемент ряда:
- * зона касания >= 36.dp, чёткий изумрудный цвет. DropdownMenu открывается
- * аккуратно рядом с кнопкой и содержит только действия: Копировать, Редактировать.
+ * зона касания >= 44.dp, чёткий изумрудный цвет. DropdownMenu открывается
+ * аккуратно рядом с кнопкой и содержит только действия: Копировать ключ, Редактировать ключ.
  * Клик в любое другое место экрана закрывает меню.
+ *
+ * Кнопка «Обновить» выровнена строго по оси чекбокса первой строки (оба в фиксированных
+ * контейнерах 44.dp с центрированием).
+ *
+ * Прогресс-бар: капсула (pill), плавная анимация через animateFloatAsState,
+ * полупрозрачный трек, плавный цветовой переход в зависимости от остатка квоты.
  */
 @Composable
 fun KeyRow(
@@ -65,14 +76,29 @@ fun KeyRow(
     onCopied: () -> Unit
 ) {
     val clipboard = LocalClipboardManager.current
+    val density = LocalDensity.current
     val status = statusOf(key)
     val frac = quotaFractionOf(key)
     var menuOpen by remember { mutableStateOf(false) }
 
+    // Плавная анимация прогресса при изменении квоты
+    val animatedProgress by animateFloatAsState(
+        targetValue = if (frac < 0f) 0f else frac.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 300)
+    )
+
+    // Цвет прогресс-бара с плавным переходом в зависимости от остатка квоты
+    val progressColor = when {
+        animatedProgress <= 0.30f -> Color.quotaGood
+        animatedProgress <= 0.40f -> Color.quotaLightGood
+        animatedProgress <= 0.70f -> Color.quotaWarning
+        else -> Color.quotaCritical
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 1.dp)
             .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
@@ -83,23 +109,30 @@ fun KeyRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Checkbox(
-                    checked = isSelected,
-                    onCheckedChange = onCheckboxChange,
-                    colors = CheckboxDefaults.colors(
-                        uncheckedColor = MaterialTheme.colorScheme.outline,
-                        checkedColor = Color.primary
+                // Чекбокс в фиксированном контейнере 44.dp для выравнивания с кнопкой «Обновить»
+                Box(
+                    modifier = Modifier.width(44.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = onCheckboxChange,
+                        colors = CheckboxDefaults.colors(
+                            uncheckedColor = MaterialTheme.colorScheme.outline,
+                            checkedColor = Color.primary
+                        )
                     )
-                )
+                }
+                // Метка ключа: не сжимается в ноль, предсказуемый вес и ограничения ширины
                 Text(
                     text = key.label.ifBlank { "Ключ #$index" },
                     style = MaterialTheme.typography.titleMedium,
@@ -109,12 +142,13 @@ fun KeyRow(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
+                        .widthIn(min = 60.dp)
                 )
                 StatusBadge(status.text, status.color)
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = quotaLabel(key),
@@ -125,19 +159,33 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
-                    LinearProgressIndicator(
-                        progress = { if (frac < 0f) 0f else frac.coerceIn(0f, 1f) },
+                    // Прогресс-бар в современном стиле: капсула, анимация, полупрозрачный трек
+                    Box(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .widthIn(min = 48.dp, max = 140.dp)
-                            .height(8.dp),
-                        color = if (frac < 0f) Color.outline else quotaColor(frac),
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                    ) {
+                        // Расчёт ширины заполнения в зависимости от анимированного прогресса
+                        val minWidthPx = 48f * density.density
+                        val maxWidthPx = 140f * density.density
+                        val fillWidthPx = minWidthPx + (maxWidthPx - minWidthPx) * animatedProgress
+                        Box(
+                            modifier = Modifier
+                                .width(fillWidthPx / density.density)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(if (frac < 0f) Color.outline else progressColor)
+                        )
+                    }
                 }
-                // Три точки меню в конце верхней строки: заметная кнопка, зона 36.dp.
-                // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
-                Box {
+                // Три точки меню в конце верхней строки: заметная кнопка, зона 44.dp.
+                Box(
+                    modifier = Modifier.width(44.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     IconButton(
                         onClick = { menuOpen = !menuOpen },
                         modifier = Modifier.size(44.dp)
@@ -154,7 +202,7 @@ fun KeyRow(
                         expanded = menuOpen,
                         onDismissRequest = { menuOpen = false }
                     ) {
-                        // Действия в строгом порядке: Копировать → Редактировать
+                        // Действия в строгом порядке: Копировать ключ → Редактировать ключ
                         DropdownMenuItem(
                             onClick = {
                                 clipboard.setText(AnnotatedString(key.apiKey))
@@ -164,7 +212,8 @@ fun KeyRow(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.width(160.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
@@ -190,7 +239,8 @@ fun KeyRow(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.width(160.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Edit,
@@ -216,16 +266,21 @@ fun KeyRow(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Кнопка «Обновить»
-                IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Обновить",
-                        tint = Color.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                // Кнопка «Обновить» — строго под чекбоксом первой строки (44.dp контейнер)
+                Box(
+                    modifier = Modifier.width(44.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconButton(onClick = onRefresh, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Обновить",
+                            tint = Color.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
                 // Относительное время проверки
                 Text(
@@ -339,18 +394,6 @@ private fun quotaLabel(key: ApiKeyEntity): String {
         return String.format(Locale.US, "%.2f/%.2f", used, lim)
     }
     return "—"
-}
-
-/**
- * Цвет прогресс-бара по доле расхода.
- * Для лимита 50: 1–15 зелёный (≤30%), 16–20 светло-зелёный (≤40%),
- * 21–35 жёлтый (≤70%), 36–50 красный (>70%). При ином лимите — пропорционально проценту.
- */
-private fun quotaColor(frac: Float): UiColor = when {
-    frac <= 0.30f -> Color.quotaGood
-    frac <= 0.40f -> Color.quotaLightGood
-    frac <= 0.70f -> Color.quotaWarning
-    else -> Color.quotaCritical
 }
 
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
