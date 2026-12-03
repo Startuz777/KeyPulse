@@ -1,7 +1,6 @@
 package com.ridmark.keypulse.ui.components
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
@@ -39,10 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
 import com.ridmark.keypulse.ui.theme.Color
 import java.util.Locale
@@ -51,8 +48,10 @@ import java.util.Locale
  * Компактная адаптивная карточка ключа.
  *
  * Карточка не содержит раскрываемых секций внутри — только две строки.
- * Три точки меню (⋮) размещены в конце верхней строки как обычный элемент ряда.
- * Нажатие на три точки открывает DropdownMenu; клик в другое место экрана закрывает его.
+ * Кнопка меню (⋮) размещена в конце верхней строки как обычный элемент ряда:
+ * зона касания >= 36.dp, чёткий изумрудный цвет. DropdownMenu открывается
+ * аккуратно рядом с кнопкой и содержит только действия: Копировать, Редактировать.
+ * Клик в любое другое место экрана закрывает меню.
  */
 @Composable
 fun KeyRow(
@@ -68,7 +67,6 @@ fun KeyRow(
     val clipboard = LocalClipboardManager.current
     val status = statusOf(key)
     val frac = quotaFractionOf(key)
-    val last4 = key.apiKey.takeLast(4)
     var menuOpen by remember { mutableStateOf(false) }
 
     Card(
@@ -137,14 +135,80 @@ fun KeyRow(
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 }
-                // Три точки меню в конце верхней строки
-                IconButton(onClick = { menuOpen = !menuOpen }, modifier = Modifier.size(28.dp)) {
-                    Text(
-                        text = "⋮",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                // Три точки меню в конце верхней строки: заметная кнопка, зона 36.dp.
+                // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
+                Box {
+                    IconButton(
+                        onClick = { menuOpen = !menuOpen },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Text(
+                            text = "⋮",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.primary
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false }
+                    ) {
+                        // Действия в строгом порядке: Копировать → Редактировать
+                        DropdownMenuItem(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(key.apiKey))
+                                onCopied()
+                                menuOpen = false
+                            },
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ContentCopy,
+                                        contentDescription = null,
+                                        tint = Color.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Копировать",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+                            }
+                        )
+                        DropdownMenuItem(
+                            onClick = {
+                                onEdit()
+                                menuOpen = false
+                            },
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Редактировать",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+                            }
+                        )
+                    }
                 }
             }
 
@@ -197,85 +261,6 @@ fun KeyRow(
                     }
                 }
             }
-        }
-
-        // ── Выпадающее меню (DropdownMenu) ──
-        DropdownMenu(
-            expanded = menuOpen,
-            onDismissRequest = { menuOpen = false }
-        ) {
-            // Нейтральный информационный заголовок меню — хвост ключа
-            DropdownMenuItem(
-                onClick = { menuOpen = false },
-                text = {
-                    Text(
-                        text = "…$last4",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            )
-
-            // Действия в строгом порядке: Копировать → Редактировать
-            DropdownMenuItem(
-                onClick = {
-                    clipboard.setText(AnnotatedString(key.apiKey))
-                    onCopied()
-                    menuOpen = false
-                },
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Копировать",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-            )
-            DropdownMenuItem(
-                onClick = {
-                    onEdit()
-                    menuOpen = false
-                },
-                text = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Редактировать",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-            )
         }
     }
 }
