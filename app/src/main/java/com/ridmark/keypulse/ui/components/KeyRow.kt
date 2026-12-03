@@ -1,5 +1,6 @@
 package com.ridmark.keypulse.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -203,12 +204,12 @@ fun KeyRow(
                         .size(30.dp)
                         .background(
                             Color.primary.copy(alpha = 0.10f),
-                            shape = androidx.compose.foundation.shape.CircleShape
+                            shape = CircleShape
                         )
                         .border(
                             1.dp,
                             Color.primary,
-                            shape = androidx.compose.foundation.shape.CircleShape
+                            shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
