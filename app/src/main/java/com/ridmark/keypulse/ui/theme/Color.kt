@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
  */
 object Color {
     // Surface / background
-    val background: Color = Color(0xFF0B0C10)   // экран
+    val background: Color = Color(0xFF0E1116)   // экран
     val surface: Color = Color(0xFF111318)      // карточки, панели
     val surfaceVariant: Color = Color(0xFF22262E) // границы
     val outline: Color = Color(0xFF333A45)      // разделители
@@ -18,7 +18,7 @@ object Color {
     val onSurfaceVariant: Color = Color(0xFF94A3B8) // вторичный / подсказки
 
     // Accent
-    val primary: Color = Color(0xFF3B82F6)      // синий акцент
+    val primary: Color = Color(0xFF10B981)      // изумрудный акцент
     val onPrimary: Color = Color(0xFFFFFFFF)
 
     // Semantic
