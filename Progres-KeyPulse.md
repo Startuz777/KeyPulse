@@ -1,6 +1,23 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.24 (текущая)
+## Версия 1.1.25 (текущая)
+
+### Изменения
+- **Компактная карточка**: `padding(horizontal = 8.dp, vertical = 2.dp)` у Card (восстановлено), `verticalArrangement = Arrangement.spacedBy(2.dp)` между строками (восстановлено).
+- **Высота строк**: обе строки KeyRow — фиксированная `height(30.dp)` с `verticalAlignment = CenterVertically`.
+- **StatusBadge**: восстановлен вертикальный padding (0.dp → 2.dp), horizontal = 6.dp.
+- **Интерактивные элементы**: чекбокс, кнопка «⋮», кнопка «Обновить» — `widthIn(min = 32.dp, max = 34.dp)` вместо `size(44.dp)` / `width(44.dp)`.
+- **Метка ключа**: `Modifier.weight(1f).widthIn(min = 64.dp)`, maxLines = 1, softWrap = false, overflow = Ellipsis — без изменений.
+- **Полоса прогресса**: `widthIn(min = 32.dp, max = 64.dp)`, height 8dp — без изменений.
+- **Меню**: «Копировать ключ» → «Редактировать ключ» — без изменений.
+- **Версия в приложении**: `versionCode = 52`, `versionName = "1.1.25"`.
+- **Коммит**: `e8a05c4`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
+- **CI**: run #47177530250 — **success**.
+- **APK**: `KeyPulse-1.1.25-493-app-release-unsigned.apk` (13.18 MB).
+
+---
+
+## Версия 1.1.24 (предыдущая)
 
 ### Изменения
 - **Компактная карточка**: `padding(horizontal = 8.dp, vertical = 0.dp)` у Card, `verticalArrangement = Arrangement.spacedBy(0.dp)` между строками.
