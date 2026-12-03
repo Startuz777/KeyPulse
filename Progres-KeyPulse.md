@@ -1,5 +1,21 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
+## Версия 1.1.26 (текущая)
+
+### Изменения
+- **Удалён меню «⋮» и DropdownMenu**: удалено `var menuOpen`, весь Box с IconButton и DropdownMenu из строки 1, сохранён IconButton для Refresh в строке 2. Убран импорт DropdownMenu, DropdownMenuItem.
+- **Кнопки «Копировать ключ» / «Редактировать ключ»** перенесены во вторую строку после блока баланса (0.00 USD): каждая кнопка — IconButton + Text в Row с иконкой 18.dp и текстом bodyMedium. Копировать: ContentCopy (primary), текст "Копировать ключ", onClick → clipboard.setText(AnnotatedString(key.apiKey)); Редактировать: Edit (onSurfaceVariant), текст "Редактировать ключ", onClick → onEdit(). Разрыв между кнопками Arrangement.spacedBy(8.dp), padding start=4.dp.
+- **Метка ключа**: обёрнута в Box(contentAlignment = Alignment.Center) с modifier = Modifier.weight(1f).widthIn(min = 64.dp).
+- **Полоса прогресса**: ширина 32–72.dp (widthIn(min=32.dp, max=72.dp)), высота 12.dp, убрана внешняя clip (оставлена только на внутреннем Box и LinearProgressIndicator).
+- **Логика отображения квоты**:
+  - Первое число (до полосы) = остаток = limit - used (quotaRemaining(key)).
+  - Второе число (после полосы через разделитель "|") = потрачано = used (quotaUsed(key)).
+  - Добавлены приватные функции `quotaRemaining(key)` и `quotaUsed(key)` после `quotaColor`.
+  - В Row(квота): Text(quotaRemaining) ПЕРЕД полосой, Text("| " + quotaUsed) ПОСЛЕ полосы. Оба Text имеют widthIn(min=36.dp).
+- **Тёмная тема**: фон #0E1116, акцент #10B981 (primary), цвета StatusBadge и т.д.
+- **Версия в приложении**: versionCode = 53, versionName = "1.1.26" в build.gradle.kts, MainActivity.kt, SettingsScreen.kt.
+- **Коммит**: feat: KeyRow v1.1.26 — квота до/после полосы, кнопки Copy/Edit, прогресс-бар 72/12dp, центрирование метки
+
 ## Версия 1.1.25 (текущая)
 
 ### Изменения
