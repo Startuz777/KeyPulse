@@ -21,8 +21,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -30,14 +28,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.annotated.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -51,10 +48,6 @@ import java.util.Locale
  * Компактная адаптивная карточка ключа.
  *
  * Карточка не содержит раскрываемых секций внутри — только две строки.
- * Кнопка меню (⋮) размещена в конце верхней строки как обычный элемент ряда:
- * зона касания >= 36.dp, чёткий изумрудный цвет. DropdownMenu открывается
- * аккуратно рядом с кнопкой и содержит только действия: Копировать, Редактировать.
- * Клик в любое другое место экрана закрывает меню.
  */
 @Composable
 fun KeyRow(
@@ -70,7 +63,6 @@ fun KeyRow(
     val clipboard = LocalClipboardManager.current
     val status = statusOf(key)
     val frac = quotaFractionOf(key)
-    var menuOpen by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
@@ -88,7 +80,7 @@ fun KeyRow(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
+            // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -109,18 +101,20 @@ fun KeyRow(
                         )
                     )
                 }
-                Text(
-                    text = key.label.ifBlank { "Ключ #$index" },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .widthIn(min = 64.dp)
-                )
+                Box(
+                    modifier = Modifier.weight(1f).widthIn(min = 64.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = key.label.ifBlank { "Ключ #$index" },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 StatusBadge(status.text, status.color)
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
@@ -128,7 +122,7 @@ fun KeyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = quotaLabel(key),
+                        text = quotaRemaining(key) ?: "—",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -137,9 +131,8 @@ fun KeyRow(
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
                     Box(
-                        modifier = Modifier.widthIn(min = 32.dp, max = 64.dp)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        modifier = Modifier.widthIn(min = 32.dp, max = 72.dp)
+                        .height(12.dp)
                     ) {
                         Box(
                             modifier = Modifier.matchParentSize()
@@ -153,85 +146,18 @@ fun KeyRow(
                             trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                         )
                     }
-                }
-                // Три точки меню в конце верхней строки: заметная кнопка, зона 32–34.dp.
-                // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
-                Box {
-                    IconButton(
-                        onClick = { menuOpen = !menuOpen },
-                        modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)
-                    ) {
-                        Text(
-                            text = "⋮",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.primary
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false }
-                    ) {
-                        // Действия в строгом порядке: Копировать → Редактировать
-                        DropdownMenuItem(
-                            onClick = {
-                                clipboard.setText(AnnotatedString(key.apiKey))
-                                onCopied()
-                                menuOpen = false
-                            },
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = null,
-                                        tint = Color.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = "Копировать ключ",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        )
-                        DropdownMenuItem(
-                            onClick = {
-                                onEdit()
-                                menuOpen = false
-                            },
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = "Редактировать ключ",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        )
-                    }
+                    Text(
+                        text = "| " + (quotaUsed(key) ?: "—"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.widthIn(min = 36.dp)
+                    )
                 }
             }
-
-            // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс (справа) ──
+// ── Строка 2: кнопка «Обновить» · время · код ответа + баланс + кнопки Copy/Edit ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -281,11 +207,67 @@ fun KeyRow(
                         )
                     }
                 }
+                // Кнопки «Копировать ключ» и «Редактировать ключ»
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(key.apiKey))
+                                onCopied()
+                            },
+                            modifier = Modifier.size(18.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ContentCopy,
+                                contentDescription = null,
+                                tint = Color.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Text(
+                            text = "Копировать ключ",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        IconButton(
+                            onClick = onEdit,
+                            modifier = Modifier.size(18.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Text(
+                            text = "Редактировать ключ",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
+                }
             }
         }
     }
 }
-
 internal data class Status(val text: String, val color: UiColor)
 
 @Composable
@@ -347,19 +329,25 @@ private fun quotaFractionOf(key: ApiKeyEntity): Float {
     return -1f
 }
 
-/** Квота в формате `used/limit` без слов «в сутки», напр. `0/50` или `0/1000`. */
-private fun quotaLabel(key: ApiKeyEntity): String {
-    val dl = key.freeDailyLimit
-    if (dl != null && dl > 0) {
-        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
-        return "$used/$dl"
-    }
+/** Остаток квоты (limit − used). Возвращает строку или "—" еслиunknown. */
+private fun quotaRemaining(key: ApiKeyEntity): String? {
     val lim = key.limit
     if (lim != null && lim > 0) {
         val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
-        return String.format(Locale.US, "%.2f/%.2f", used, lim)
+        val remaining = lim - used
+        return String.format(Locale.US, "%.2f", remaining)
     }
-    return "—"
+    return null
+}
+
+/** Потрачено квоты (used). Возвращает строку или "—" если unknown. */
+private fun quotaUsed(key: ApiKeyEntity): String? {
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
+        return String.format(Locale.US, "%.2f", used)
+    }
+    return null
 }
 
 /**
