@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.annotated.AnnotatedString
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -130,6 +131,7 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
+                    // Полоса прогресса (толще 12.dp, шире 72.dp, без внешней обрезки)
                     Box(
                         modifier = Modifier.widthIn(min = 32.dp, max = 72.dp)
                         .height(12.dp)
@@ -141,7 +143,7 @@ fun KeyRow(
                         )
                         LinearProgressIndicator(
                             progress = frac.coerceIn(0f, 1f),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
                             color = if (frac < 0f) Color.outline else quotaColor(frac),
                             trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                         )
@@ -360,6 +362,36 @@ private fun quotaColor(frac: Float): UiColor = when {
     frac <= 0.40f -> Color.quotaLightGood
     frac <= 0.70f -> Color.quotaWarning
     else -> Color.quotaCritical
+}
+
+/** Возвращает остаток квоты (первое число, перед полосой). */
+private fun quotaRemaining(key: ApiKeyEntity): String {
+    val dl = key.freeDailyLimit
+    if (dl != null && dl > 0) {
+        val rem = key.freeDailyRemaining ?: dl
+        return rem.toString()
+    }
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val rem = key.limitRemaining ?: lim
+        return String.format(Locale.US, "%.2f", rem)
+    }
+    return "—"
+}
+
+/** Возвращает только потраченную часть квоты (второе число, после полосы). */
+private fun quotaUsed(key: ApiKeyEntity): String {
+    val dl = key.freeDailyLimit
+    if (dl != null && dl > 0) {
+        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
+        return used.toString()
+    }
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
+        return String.format(Locale.US, "%.2f", used)
+    }
+    return "—"
 }
 
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
