@@ -26,9 +26,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +42,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ridmark.keypulse.data.local.ApiKeyEntity
@@ -85,8 +88,8 @@ fun KeyRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 1.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // ── Строка 1: чекбокс · метка + бейдж · квота + прогресс-бар · три точки ──
             Row(
@@ -95,17 +98,19 @@ fun KeyRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
-                    modifier = Modifier.width(44.dp),
+                    modifier = Modifier.widthIn(min = 32.dp, max = 34.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = onCheckboxChange,
-                        colors = CheckboxDefaults.colors(
-                            uncheckedColor = MaterialTheme.colorScheme.outline,
-                            checkedColor = Color.primary
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        Checkbox(
+                            checked = isSelected,
+                            onCheckedChange = onCheckboxChange,
+                            colors = CheckboxDefaults.colors(
+                                uncheckedColor = MaterialTheme.colorScheme.outline,
+                                checkedColor = Color.primary
+                            )
                         )
-                    )
+                    }
                 }
                 Text(
                     text = key.label.ifBlank { "Ключ #$index" },
@@ -152,20 +157,22 @@ fun KeyRow(
                         )
                     }
                 }
-                // Три точки меню в конце верхней строки: заметная кнопка, зона 36.dp.
+                // Три точки меню в конце верхней строки: заметная кнопка, зона 32–34.dp.
                 // DropdownMenu вложен в Box с кнопкой — открывается ровно у неё.
                 Box {
-                    IconButton(
-                        onClick = { menuOpen = !menuOpen },
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Text(
-                            text = "⋮",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.primary
-                        )
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        IconButton(
+                            onClick = { menuOpen = !menuOpen },
+                            modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)
+                        ) {
+                            Text(
+                                text = "⋮",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.primary
+                            )
+                        }
                     }
                     DropdownMenu(
                         expanded = menuOpen,
@@ -236,13 +243,15 @@ fun KeyRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Кнопка «Обновить»
-                IconButton(onClick = onRefresh, modifier = Modifier.width(44.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Обновить",
-                        tint = Color.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                IconButton(onClick = onRefresh, modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)) {
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Обновить",
+                            tint = Color.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
                 // Относительное время проверки
                 Text(
