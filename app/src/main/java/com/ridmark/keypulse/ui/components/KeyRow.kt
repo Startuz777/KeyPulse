@@ -116,8 +116,8 @@ fun KeyRow(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
-                        .weight(1f, fill = false)
-                        .widthIn(min = 40.dp)
+                        .weight(1f)
+                        .widthIn(min = 64.dp)
                 )
                 StatusBadge(status.text, status.color)
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
@@ -135,18 +135,14 @@ fun KeyRow(
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
                     Box(
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .widthIn(min = 48.dp, max = 140.dp)
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.CenterStart
+                        modifier = Modifier.widthIn(min = 32.dp, max = 64.dp)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(10.dp))
                     ) {
                         Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                            modifier = Modifier.matchParentSize()
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(0.5.dp, Color.outline.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
                         )
                         LinearProgressIndicator(
                             progress = frac.coerceIn(0f, 1f),
