@@ -1,4 +1,5 @@
 package com.ridmark.keypulse.ui.screens
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
