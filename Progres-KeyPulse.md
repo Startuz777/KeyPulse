@@ -1,6 +1,18 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.26 (текущая)
+## Версия 1.1.27 (текущая)
+
+### Изменения
+- **Кнопки Copy/Edit**: текстовые подписи «Копировать ключ» / «Редактировать ключ» удалены, оставлены только IconButton с иконками (ContentCopy для копирования, Edit для редактирования).
+- **Размер иконок**: 18.dp (как было), кнопки имеют modifier = Modifier.size(24.dp) для отступов.
+- **Бомб версии**: versionCode = 54, versionName = "1.1.27".
+- **Коммит**: `98c86ea`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
+- **CI**: run #47259291502 — **success**.
+- **APK**: `KeyPulse-1.1.27-503-app-release-unsigned.apk` (13.18 MB).
+
+---
+
+## Версия 1.1.26 (предыдущая)
 
 ### Изменения
 - **Удалён меню «⋮» и DropdownMenu**: удалено `var menuOpen`, весь Box с IconButton и DropdownMenu из строки 1, сохранён IconButton для Refresh в строке 2. Убран импорт DropdownMenu, DropdownMenuItem.
