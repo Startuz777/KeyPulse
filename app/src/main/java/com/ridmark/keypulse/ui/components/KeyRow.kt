@@ -142,10 +142,10 @@ fun KeyRow(
                             maxLines = 1,
                             softWrap = false
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         // Полоса прогресса (высота 10.dp, занимает всё свободное пространство между >> и числом справа)
                         Box(
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(0.7f)
                                 .height(10.dp)
                         ) {
                             Box(
@@ -161,6 +161,7 @@ fun KeyRow(
                                     .background(if (frac < 0f) Color.outline else quotaColor(frac))
                             )
                         }
+                        Spacer(modifier = Modifier.weight(0.3f))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = quotaUsed(key) ?: "—",
