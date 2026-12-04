@@ -118,9 +118,9 @@ fun MassActionsBar(
             softWrap = false
         )
         ActionLabel("Отмена", MaterialTheme.colorScheme.onSurfaceVariant, onClear)
-        ActionLabel("Обновить", Color.primary, onRefreshSelected)
-        ActionLabel("Скачать", com.ridmark.keypulse.ui.theme.Color(0xFFA855F7), onDownloadSelected)
-        ActionLabel("Удалить", Color.error, onDeleteSelected)
+        ActionLabel("Обновить", androidx.compose.ui.graphics.Color(0xFF10B981), onRefreshSelected)
+        ActionLabel("Скачать", androidx.compose.ui.graphics.Color(0xFFA855F7), onDownloadSelected)
+        ActionLabel("Удалить", androidx.compose.ui.graphics.Color(0xFFDC2626), onDeleteSelected)
     }
 }
 

@@ -195,7 +195,7 @@ fun DashboardScreen(
                     text = "Free",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = com.ridmark.keypulse.ui.theme.Color.success
+                    color = androidx.compose.ui.graphics.Color(0xFF10B981)
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 NetworkIndicator(connected = isConnected, showLabel = true)
@@ -291,9 +291,9 @@ fun DashboardScreen(
                             }
                         }
                     )
-                    FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color(0xFFA855F7)) { focusManager.clearFocus(); filter = "all" }
-                    FilterChipEx("Актив.", activeCount, filter == "active", com.ridmark.keypulse.ui.theme.Color.success) { focusManager.clearFocus(); filter = "active" }
-                    FilterChipEx("Лимит", limitCount, filter == "limit", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "limit" }
+                    FilterChipEx("Все", keys.size, filter == "all", androidx.compose.ui.graphics.Color(0xFFA855F7)) { focusManager.clearFocus(); filter = "all" }
+                    FilterChipEx("Актив.", activeCount, filter == "active", androidx.compose.ui.graphics.Color(0xFF10B981)) { focusManager.clearFocus(); filter = "active" }
+                    FilterChipEx("Лимит", limitCount, filter == "limit", androidx.compose.ui.graphics.Color(0xFFDC2626)) { focusManager.clearFocus(); filter = "limit" }
                     FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
                 }
             }
