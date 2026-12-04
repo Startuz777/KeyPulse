@@ -89,7 +89,7 @@ fun KeyRow(
                     .fillMaxWidth()
                     .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Box(
                     modifier = Modifier.widthIn(min = 32.dp, max = 34.dp),
@@ -121,7 +121,6 @@ fun KeyRow(
                 Box(modifier = Modifier.offset(y = 5.dp)) {
                     StatusBadge(status.text, status.color)
                 }
-                Spacer(modifier = Modifier.width(9.dp))
                     // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                     Row(
                         verticalAlignment = Alignment.CenterVertically
