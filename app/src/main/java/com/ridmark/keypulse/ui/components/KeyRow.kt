@@ -135,7 +135,7 @@ fun KeyRow(
                             softWrap = false,
                             modifier = Modifier.widthIn(min = 36.dp)
                         )
-                        Spacer(modifier = Modifier.width(2.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = ">>",
                             style = MaterialTheme.typography.bodyMedium,
@@ -404,3 +404,4 @@ private fun relativeTime(lastCheckedAt: Long?): String {
         else -> "${totalSeconds / (86400L * 365L)} год назад"
     }
 }
+
