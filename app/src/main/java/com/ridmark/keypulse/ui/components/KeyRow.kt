@@ -121,7 +121,7 @@ fun KeyRow(
                 Box(modifier = Modifier.offset(y = 5.dp)) {
                     StatusBadge(status.text, status.color)
                 }
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(9.dp))
                     // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                     Row(
                         verticalAlignment = Alignment.CenterVertically
