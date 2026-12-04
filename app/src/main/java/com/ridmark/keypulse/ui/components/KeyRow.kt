@@ -143,10 +143,9 @@ fun KeyRow(
                             softWrap = false
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        // Полоса прогресса (высота 10.dp, shortened 30% from left, flush to right number)
-                        Spacer(modifier = Modifier.weight(0.3f))
+                        // Полоса прогресса (высота 10.dp, цветная часть короче на 30% от левого края)
                         Box(
-                            modifier = Modifier.weight(0.7f)
+                            modifier = Modifier.weight(1f)
                                 .height(10.dp)
                         ) {
                             Box(
@@ -156,7 +155,7 @@ fun KeyRow(
                             )
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(fraction = frac.coerceIn(0f, 1f))
+                                    .fillMaxWidth(fraction = frac.coerceIn(0f, 1f) * 0.7f)
                                     .height(10.dp)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (frac < 0f) Color.outline else quotaColor(frac))
