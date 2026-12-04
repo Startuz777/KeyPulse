@@ -68,7 +68,7 @@ fun KeyRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .border(0.5.dp, Color.outline.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+            .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
             else MaterialTheme.colorScheme.surface
@@ -138,13 +138,13 @@ fun KeyRow(
                         Box(
                             modifier = Modifier.matchParentSize()
                             .clip(RoundedCornerShape(10.dp))
-                            .border(0.5.dp, Color.outline.copy(alpha = 0.1f), RoundedCornerShape(10.dp))
+                            .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                         )
                         LinearProgressIndicator(
                             progress = frac.coerceIn(0f, 1f),
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
                             color = if (frac < 0f) Color.outline else quotaColor(frac),
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f)
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
                         )
                     }
                     Text(
