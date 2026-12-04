@@ -105,7 +105,7 @@ fun KeyRow(
                     )
                 }
                 Box(
-                    modifier = Modifier.weight(1f).widthIn(min = 64.dp),
+                    modifier = Modifier.widthIn(min = 64.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
