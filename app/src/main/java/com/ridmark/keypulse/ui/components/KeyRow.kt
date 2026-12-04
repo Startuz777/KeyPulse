@@ -143,10 +143,9 @@ fun KeyRow(
                             softWrap = false
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        // Полоса прогресса (высота 10.dp, шире 112.dp)
+                        // Полоса прогресса (высота 10.dp, занимает всё свободное пространство между >> и числом справа)
                         Box(
-                            modifier = Modifier
-                                .widthIn(min = 32.dp, max = 112.dp)
+                            modifier = Modifier.weight(1f)
                                 .height(10.dp)
                         ) {
                             Box(
