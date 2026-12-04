@@ -186,7 +186,7 @@ fun DashboardScreen(
                     text = "KeyPulse",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = com.ridmark.keypulse.ui.theme.Color.onSurface
+                    color = androidx.compose.ui.graphics.Color(0xFFE8EAED)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -292,7 +292,7 @@ fun DashboardScreen(
                     FilterChipEx("Все", keys.size, filter == "all", androidx.compose.ui.graphics.Color(0xFFA855F7)) { focusManager.clearFocus(); filter = "all" }
                     FilterChipEx("Актив.", activeCount, filter == "active", androidx.compose.ui.graphics.Color(0xFF10B981)) { focusManager.clearFocus(); filter = "active" }
                     FilterChipEx("Лимит", limitCount, filter == "limit", androidx.compose.ui.graphics.Color(0xFFDC2626)) { focusManager.clearFocus(); filter = "limit" }
-                    FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
+                    FilterChipEx("Ошибка", errorCount, filter == "error", androidx.compose.ui.graphics.Color(0xFFF59E0B)) { focusManager.clearFocus(); filter = "error" }
                 }
             }
         } // end top section wrapper (#23272F)
