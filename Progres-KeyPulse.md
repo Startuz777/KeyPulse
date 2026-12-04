@@ -1,18 +1,23 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.27 (текущая)
+## Версия 1.1.28 (текущая)
 
 ### Изменения
-- **Кнопки Copy/Edit**: текстовые подписи «Копировать ключ» / «Редактировать ключ» удалены, оставлены только IconButton с иконками (ContentCopy для копирования, Edit для редактирования).
-- **Размер иконок**: 18.dp (как было), кнопки имеют modifier = Modifier.size(24.dp) для отступов.
-- **Бомб версии**: versionCode = 54, versionName = "1.1.27".
-- **Коммит**: `98c86ea`, ветка `main`, отправлено в GitHub (Startuz777/KeyPulse).
-- **CI**: run #47259291502 — **success**.
-- **APK**: `KeyPulse-1.1.27-503-app-release-unsigned.apk` (13.18 MB).
+- **Прозрачность прогресс-бара**: обводка (`Color.outline.copy(alpha = 0.1f)`) и трек (`surfaceVariant.copy(alpha = 0.1f)`) снижены с 30% до 10%.
+- **Квота**: остаток (limit − used) ПЕРЕД полосой, потрачено (used) ПОСЛЕ полосы через `| ` разделитель.
+- **Убрано меню**: DropdownMenu и кнопка ⋮ удалены из карточки.
+- **Кнопки Copy/Edit**: перенесены во вторую строку после баланса; оставлены только иконки (ContentCopy primary, Edit onSurfaceVariant), без текстовых подписей.
+- **Метка ключа**: центрирована в Box(contentAlignment = Center).
+- **Прогресс-бар**: `widthIn(min=32.dp, max=72.dp)`, height 12.dp, clip только на LinearProgressIndicator.
+- **StatusBadge**: восстановлен вертикальный padding 2.dp.
+- **Высота строк**: обе строки `height(30.dp)` с `verticalAlignment = CenterVertically`.
+- **Версия**: `versionCode = 55`, `versionName = "1.1.28"`.
+- **Коммит**: `3ebd534`, CI run #47262784264 — **success**.
+- **APK**: `KeyPulse-1.1.28-505-app-release-unsigned.apk` (13.18 MB).
 
 ---
 
-## Версия 1.1.26 (предыдущая)
+## Версия 1.1.27 (предыдущая)
 
 ### Изменения
 - **Удалён меню «⋮» и DropdownMenu**: удалено `var menuOpen`, весь Box с IconButton и DropdownMenu из строки 1, сохранён IconButton для Refresh в строке 2. Убран импорт DropdownMenu, DropdownMenuItem.
