@@ -1,9 +1,9 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.28 (текущая)
+## Версия 1.1.29 (текущая)
 
 ### Изменения
-- **Прозрачность прогресс-бара**: обводка (`Color.outline.copy(alpha = 0.1f)`) и трек (`surfaceVariant.copy(alpha = 0.1f)`) снижены с 30% до 10%.
+- **Прозрачность прогресс-бара**: обводка (`Color.outline.copy(alpha = 0.8f)`) и трек (`surfaceVariant.copy(alpha = 0.8f)`) подняты до 80% для четкости. Обводка стала заметнее.
 - **Квота**: остаток (limit − used) ПЕРЕД полосой, потрачено (used) ПОСЛЕ полосы через `| ` разделитель.
 - **Убрано меню**: DropdownMenu и кнопка ⋮ удалены из карточки.
 - **Кнопки Copy/Edit**: перенесены во вторую строку после баланса; оставлены только иконки (ContentCopy primary, Edit onSurfaceVariant), без текстовых подписей.
@@ -11,13 +11,13 @@
 - **Прогресс-бар**: `widthIn(min=32.dp, max=72.dp)`, height 12.dp, clip только на LinearProgressIndicator.
 - **StatusBadge**: восстановлен вертикальный padding 2.dp.
 - **Высота строк**: обе строки `height(30.dp)` с `verticalAlignment = CenterVertically`.
-- **Версия**: `versionCode = 55`, `versionName = "1.1.28"`.
-- **Коммит**: `3ebd534`, CI run #47262784264 — **success**.
-- **APK**: `KeyPulse-1.1.28-505-app-release-unsigned.apk` (13.18 MB).
+- **Версия**: `versionCode = 56`, `versionName = "1.1.29"`.
+- **Коммит**: `d3bd21d`, CI run #47267037382 — **success**.
+- **APK**: `KeyPulse-1.1.29-507-app-release-unsigned.apk` (13.18 MB).
 
 ---
 
-## Версия 1.1.27 (предыдущая)
+## Версия 1.1.28 (предыдущая)
 
 ### Изменения
 - **Удалён меню «⋮» и DropdownMenu**: удалено `var menuOpen`, весь Box с IconButton и DropdownMenu из строки 1, сохранён IconButton для Refresh в строке 2. Убран импорт DropdownMenu, DropdownMenuItem.
