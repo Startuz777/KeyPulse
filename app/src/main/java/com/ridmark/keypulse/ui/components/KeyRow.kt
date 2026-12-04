@@ -146,7 +146,7 @@ fun KeyRow(
                         // Полоса прогресса (высота 10.dp, шире 112.dp)
                         Box(
                             modifier = Modifier
-                                .widthIn(min = 32.dp, max = 112.dp)
+                                .width(112.dp)
                                 .height(10.dp)
                         ) {
                             Box(
