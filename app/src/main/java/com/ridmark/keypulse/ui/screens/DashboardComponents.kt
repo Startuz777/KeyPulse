@@ -1,6 +1,7 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -135,6 +137,7 @@ private fun ActionLabel(text: String, color: UiColor, onClick: () -> Unit) {
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clickable(onClick = onClick)
+            .border(1.dp, color, RoundedCornerShape(8.dp))
             .padding(horizontal = 6.dp, vertical = 10.dp)
     )
 }

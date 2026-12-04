@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Color as UiColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontWeight
@@ -121,9 +122,8 @@ fun KeyRow(
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = quotaRemaining(key) ?: "—",
                         style = MaterialTheme.typography.bodyMedium,
@@ -133,21 +133,31 @@ fun KeyRow(
                         softWrap = false,
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
-                    // Полоса прогресса (толще 12.dp, шире 72.dp, без внешней обрезки)
+                    Text(
+                        text = ">>",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    // Полоса прогресса (толще 18.dp, шире 72.dp, отступ сверху 6dp)
                     Box(
-                        modifier = Modifier.widthIn(min = 32.dp, max = 72.dp)
-                        .height(18.dp)
+                        modifier = Modifier.offset(y = 6.dp)
+                            .widthIn(min = 32.dp, max = 72.dp)
+                            .height(18.dp)
                     ) {
                         Box(
                             modifier = Modifier.matchParentSize()
                             .clip(RoundedCornerShape(10.dp))
                             .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                         )
-                        LinearProgressIndicator(
-                            progress = frac.coerceIn(0f, 1f),
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
-                            color = if (frac < 0f) Color.outline else quotaColor(frac),
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction = frac.coerceIn(0f, 1f))
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (frac < 0f) Color.outline else quotaColor(frac))
                         )
                     }
                     Text(
