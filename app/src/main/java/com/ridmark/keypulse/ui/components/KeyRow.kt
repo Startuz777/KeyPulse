@@ -118,59 +118,63 @@ fun KeyRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                StatusBadge(status.text, status.color)
-            Spacer(modifier = Modifier.width(6.dp))
-                // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = quotaRemaining(key) ?: "—",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.widthIn(min = 36.dp)
-                    )
-                    Text(
-                        text = ">>",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                    // Полоса прогресса (толще 18.dp, шире 72.dp, отступ сверху 6dp)
-                    Box(
-                        modifier = Modifier.offset(y = 6.dp)
-                            .widthIn(min = 32.dp, max = 72.dp)
-                            .height(18.dp)
+                Box(modifier = Modifier.offset(y = 5.dp)) {
+                    StatusBadge(status.text, status.color)
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                    // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier.matchParentSize()
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                        Text(
+                            text = quotaRemaining(key) ?: "—",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.widthIn(min = 36.dp)
                         )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = ">>",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        // Полоса прогресса (высота 10.dp, шире 92.dp)
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(fraction = frac.coerceIn(0f, 1f))
-                                .height(18.dp)
+                                .widthIn(min = 32.dp, max = 92.dp)
+                                .height(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.matchParentSize()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (frac < 0f) Color.outline else quotaColor(frac))
+                                .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(fraction = frac.coerceIn(0f, 1f))
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (frac < 0f) Color.outline else quotaColor(frac))
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = quotaUsed(key) ?: "—",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.widthIn(min = 36.dp)
                         )
                     }
-                    Text(
-                        text = quotaUsed(key) ?: "—",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.widthIn(min = 36.dp)
-                    )
-                }
             }
 // ── Строка 2: кнопка «Обновить» · время · код ответа + баланс + кнопки Copy/Edit ──
             Row(

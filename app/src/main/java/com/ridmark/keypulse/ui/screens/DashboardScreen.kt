@@ -197,7 +197,9 @@ fun DashboardScreen(
                     color = androidx.compose.ui.graphics.Color(0xFF10B981)
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                NetworkIndicator(connected = isConnected, showLabel = true)
+                Box(modifier = Modifier.padding(start = 9.dp)) {
+                    NetworkIndicator(connected = isConnected, showLabel = true)
+                }
             }
         }
 

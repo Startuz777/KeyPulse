@@ -133,11 +133,11 @@ private fun ActionLabel(text: String, color: UiColor, onClick: () -> Unit) {
         color = color,
         maxLines = 1,
         softWrap = false,
-        fontSize = 14.sp,
+        fontSize = 16.sp,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clickable(onClick = onClick)
             .border(1.dp, color, RoundedCornerShape(8.dp))
-            .padding(horizontal = 6.dp, vertical = 10.dp)
+            .padding(horizontal = 6.dp, vertical = 8.dp)
     )
 }
