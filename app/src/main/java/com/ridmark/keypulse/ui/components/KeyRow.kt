@@ -132,8 +132,7 @@ fun KeyRow(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.widthIn(min = 36.dp)
+                            softWrap = false
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -145,10 +144,10 @@ fun KeyRow(
                             softWrap = false
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        // Полоса прогресса (высота 10.dp, шире 92.dp)
+                        // Полоса прогресса (высота 10.dp, шире 112.dp)
                         Box(
                             modifier = Modifier
-                                .widthIn(min = 32.dp, max = 92.dp)
+                                .widthIn(min = 32.dp, max = 112.dp)
                                 .height(10.dp)
                         ) {
                             Box(
