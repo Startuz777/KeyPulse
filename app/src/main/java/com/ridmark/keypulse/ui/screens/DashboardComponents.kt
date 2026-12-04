@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ridmark.keypulse.ui.theme.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
