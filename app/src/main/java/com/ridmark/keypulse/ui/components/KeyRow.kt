@@ -116,11 +116,13 @@ fun KeyRow(
                     )
                 }
                 StatusBadge(status.text, status.color)
+            Spacer(modifier = Modifier.width(6.dp))
                 // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = quotaRemaining(key) ?: "—",
                         style = MaterialTheme.typography.bodyMedium,
@@ -133,7 +135,7 @@ fun KeyRow(
                     // Полоса прогресса (толще 12.dp, шире 72.dp, без внешней обрезки)
                     Box(
                         modifier = Modifier.widthIn(min = 32.dp, max = 72.dp)
-                        .height(12.dp)
+                        .height(18.dp)
                     ) {
                         Box(
                             modifier = Modifier.matchParentSize()
@@ -148,7 +150,7 @@ fun KeyRow(
                         )
                     }
                     Text(
-                        text = "| " + (quotaUsed(key) ?: "—"),
+                        text = quotaUsed(key) ?: "—",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

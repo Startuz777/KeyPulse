@@ -179,7 +179,7 @@ fun DashboardScreen(
                 modifier = Modifier
                     .statusBarsPadding()
                     .fillMaxWidth()
-                    .height(20.dp)
+                    .height(30.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -290,7 +290,7 @@ fun DashboardScreen(
                             }
                         }
                     )
-                    FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color.primary) { focusManager.clearFocus(); filter = "all" }
+                    FilterChipEx("Все", keys.size, filter == "all", com.ridmark.keypulse.ui.theme.Color(0xFFA855F7)) { focusManager.clearFocus(); filter = "all" }
                     FilterChipEx("Актив.", activeCount, filter == "active", com.ridmark.keypulse.ui.theme.Color.success) { focusManager.clearFocus(); filter = "active" }
                     FilterChipEx("Лимит", limitCount, filter == "limit", com.ridmark.keypulse.ui.theme.Color.error) { focusManager.clearFocus(); filter = "limit" }
                     FilterChipEx("Ошибка", errorCount, filter == "error", com.ridmark.keypulse.ui.theme.Color.warning) { focusManager.clearFocus(); filter = "error" }
