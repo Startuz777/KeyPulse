@@ -1,11 +1,16 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.58 (текущая)
+## Версия 1.1.60 (текущая)
 
 ### Изменения
-- **ResponseReferenceScreen**: переписан без `TopAppBar`/`LazyColumn` — использованы только базовые composable (`Column`, `Row`, `Box`, `Text`), чтобы избежать experimental API и compile errors.
-- **Обновлено**: версия `versionCode = 86`, `versionName = "1.1.58"` (build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
+- **Исправлен баг меню**: пункт «Справочник ответов» теперь не только закрывает меню, но и переключает экран (`selectedIndex = 2`) — раньше меню закрывалось, а главный экран оставался.
+- **Добавлена кнопка «Назад»** на экран справочника (`IconButton` со стрелкой), возвращает в DashboardScreen.
+- **Версия**: `versionCode = 88`, `versionName = "1.1.60"` (build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
 - **Коммит**: (текущий)
+
+---
+
+## Версия 1.1.58 (предыдущая — кнопка меню не переключала экран)
 
 ---
 

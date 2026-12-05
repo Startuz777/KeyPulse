@@ -2,6 +2,7 @@ package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * Вызывается из меню «Справочник ответов».
  */
 @Composable
-fun ResponseReferenceScreen() {
+fun ResponseReferenceScreen(onBack: () -> Unit) {
     // Данные: код → описание
     val items = remember {
         listOf(
@@ -39,17 +40,24 @@ fun ResponseReferenceScreen() {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Заголовок
-        Box(
+        // Заголовок с кнопкой Назад
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(Color(0xFF23272F))
         ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Назад",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
             Text(
                 text = "Справочник ответов",
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

@@ -192,7 +192,7 @@ fun KeyPulseApp(container: AppContainer) {
                     onSelectionActiveChange = { hasSelection = it }
                 )
                 1 -> SettingsScreen(onBack = { selectedIndex = 0 })
-                2 -> ResponseReferenceScreen()
+                2 -> ResponseReferenceScreen(onBack = { selectedIndex = 0 })
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
 
@@ -212,7 +212,7 @@ fun KeyPulseApp(container: AppContainer) {
                     onImportClick = { drawerOpen = false; importLauncher.launch(arrayOf("text/plain")) },
                     onExportClick = { drawerOpen = false; exportLauncher.launch("KeyPulse_export_${System.currentTimeMillis()}.txt") },
                     onNotesClick = { drawerOpen = false },
-                    onCodesClick = { drawerOpen = false },
+                    onCodesClick = { drawerOpen = false; selectedIndex = 2 },
                     onAboutClick = { drawerOpen = false; aboutDialogOpen = true },
                 )
             }
@@ -451,7 +451,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.58",
+                        text = "KeyPulse v1.1.60",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )
