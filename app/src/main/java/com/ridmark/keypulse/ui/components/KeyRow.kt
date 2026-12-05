@@ -343,14 +343,32 @@ private fun quotaColor(frac: Float): UiColor = when {
 
 /** Возвращает остаток квоты (первое число, перед полосой). */
 private fun quotaRemaining(key: ApiKeyEntity): String {
-    // ВРЕМЕННО ДЛЯ ТЕСТА: всегда возвращаем "1000"
-    return "1000"
+    val dl = key.freeDailyLimit
+    if (dl != null && dl > 0) {
+        val rem = key.freeDailyRemaining ?: dl
+        return rem.toString()
+    }
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val rem = key.limitRemaining ?: lim
+        return String.format(Locale.US, "%.2f", rem)
+    }
+    return "—"
 }
 
 /** Возвращает только потраченную часть квоты (второе число, после полосы). */
 private fun quotaUsed(key: ApiKeyEntity): String {
-    // ВРЕМЕННО ДЛЯ ТЕСТА: всегда возвращаем "0"
-    return "0"
+    val dl = key.freeDailyLimit
+    if (dl != null && dl > 0) {
+        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
+        return used.toString()
+    }
+    val lim = key.limit
+    if (lim != null && lim > 0) {
+        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
+        return String.format(Locale.US, "%.2f", used)
+    }
+    return "—"
 }
 
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
