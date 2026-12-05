@@ -190,9 +190,10 @@ fun KeyRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(30.dp),
+                    .height(30.dp)
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spaceEvenly()
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Кнопка «Обновить» — фиксированная ширина, не зависит от остальных элементов
                 IconButton(
