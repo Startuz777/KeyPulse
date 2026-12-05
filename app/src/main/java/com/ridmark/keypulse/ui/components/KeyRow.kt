@@ -108,17 +108,24 @@ fun KeyRow(
                     modifier = Modifier.widthIn(min = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    // Показываем только первые 3 символа названия ключа (без обрезки «...»)
+                    val displayLabel = key.label.ifBlank { "Ключ #$index" }
                     Text(
-                        text = key.label.ifBlank { "Ключ #$index" },
+                        text = displayLabel.substring(0, minOf(3, displayLabel.length)),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                        softWrap = false
+                        // Ellipsis убран: поле фиксированно 3 символа
                     )
                 }
-                Box(modifier = Modifier.offset(y = 5.dp)) {
+                Box(
+                    modifier = Modifier
+                        .offset(y = 5.dp)
+                        .width(76.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     StatusBadge(status.text, status.color)
                 }
                     // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
@@ -143,10 +150,10 @@ fun KeyRow(
                             softWrap = false
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        // Полоса прогресса (высота 10.dp, шире 112.dp)
+                        // Полоса прогресса (высота 10.dp, шире 112.dp) — временно 110.dp для теста (+30.dp)
                         Box(
                             modifier = Modifier
-                                .width(80.dp)
+                                .width(110.dp)
                                 .height(10.dp)
                         ) {
                             Box(
@@ -336,32 +343,14 @@ private fun quotaColor(frac: Float): UiColor = when {
 
 /** Возвращает остаток квоты (первое число, перед полосой). */
 private fun quotaRemaining(key: ApiKeyEntity): String {
-    val dl = key.freeDailyLimit
-    if (dl != null && dl > 0) {
-        val rem = key.freeDailyRemaining ?: dl
-        return rem.toString()
-    }
-    val lim = key.limit
-    if (lim != null && lim > 0) {
-        val rem = key.limitRemaining ?: lim
-        return String.format(Locale.US, "%.2f", rem)
-    }
-    return "—"
+    // ВРЕМЕННО ДЛЯ ТЕСТА: всегда возвращаем "1000"
+    return "1000"
 }
 
 /** Возвращает только потраченную часть квоты (второе число, после полосы). */
 private fun quotaUsed(key: ApiKeyEntity): String {
-    val dl = key.freeDailyLimit
-    if (dl != null && dl > 0) {
-        val used = key.freeDailyUsed ?: (dl - (key.freeDailyRemaining ?: 0L))
-        return used.toString()
-    }
-    val lim = key.limit
-    if (lim != null && lim > 0) {
-        val used = key.usage ?: (lim - (key.limitRemaining ?: lim))
-        return String.format(Locale.US, "%.2f", used)
-    }
-    return "—"
+    // ВРЕМЕННО ДЛЯ ТЕСТА: всегда возвращаем "0"
+    return "0"
 }
 
 /** Код ответа OpenRouter (200/401/402/429) или пометка об отсутствии ответа. */
