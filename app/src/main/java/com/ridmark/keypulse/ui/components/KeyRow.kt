@@ -195,13 +195,8 @@ fun KeyRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Кнопка «Обновить» — фиксированная ширина, не зависит от остальных элементов
-                IconButton(
-                    onClick = onRefresh,
-                    modifier = Modifier
-                        .width(34.dp)
-                        .height(30.dp)
-                ) {
+                // Кнопка «Обновить»
+                IconButton(onClick = onRefresh, modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Обновить",
