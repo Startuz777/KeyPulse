@@ -192,10 +192,13 @@ fun KeyRow(
                     .fillMaxWidth()
                     .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                // Кнопка «Обновить»
-                IconButton(onClick = onRefresh, modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)) {
+                // Кнопка «Обновить» — фиксированная ширина, остаётся на месте независимо от остальных элементов
+                IconButton(
+                    onClick = onRefresh,
+                    modifier = Modifier.width(34.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Обновить",
@@ -203,6 +206,7 @@ fun KeyRow(
                         modifier = Modifier.size(20.dp)
                     )
                 }
+                Spacer(modifier = Modifier.weight(1f))
                 // Относительное время проверки
                 Text(
                     text = relativeTime(key.lastCheckedAt),
@@ -210,9 +214,9 @@ fun KeyRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    overflow = TextOverflow.Ellipsis
                 )
+                Spacer(modifier = Modifier.weight(1f))
                 // Код ответа и баланс (справа)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -231,47 +235,43 @@ fun KeyRow(
                             style = MaterialTheme.typography.bodyMedium,
                             color = col,
                             maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(start = 4.dp)
+                            softWrap = false
                         )
                     }
                 }
+                Spacer(modifier = Modifier.weight(1f))
                 // Кнопки «Копировать ключ» и «Редактировать ключ»
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    IconButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(key.apiKey))
+                            onCopied()
+                        },
+                        modifier = Modifier.size(24.dp)
                     ) {
-                        IconButton(
-                            onClick = {
-                                clipboard.setText(AnnotatedString(key.apiKey))
-                                onCopied()
-                            },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Копировать ключ",
-                                tint = Color.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = onEdit,
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Редактировать ключ",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = "Копировать ключ",
+                            tint = Color.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Редактировать ключ",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
+                Spacer(modifier = Modifier.weight(1f)) // правый отступ, чтобы «Редактировать» не упирался в край карточки
             }
         }
     }
