@@ -105,7 +105,7 @@ fun KeyRow(
                     )
                 }
                 Box(
-                    modifier = Modifier.widthIn(min = 64.dp),
+                    modifier = Modifier.widthIn(min = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -146,7 +146,7 @@ fun KeyRow(
                         // Полоса прогресса (высота 10.dp, шире 112.dp)
                         Box(
                             modifier = Modifier
-                                .width(112.dp)
+                                .width(80.dp)
                                 .height(10.dp)
                         ) {
                             Box(
