@@ -15,8 +15,8 @@ android {
         applicationId = "com.ridmark.keypulse"
         minSdk = 26
         targetSdk = 35
-        versionCode = 84
-        versionName = "1.1.56"
+        versionCode = 85
+        versionName = "1.1.57"
 
         // Enable Jetpack Compose
         buildFeatures {

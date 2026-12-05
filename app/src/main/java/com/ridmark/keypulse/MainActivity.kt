@@ -73,6 +73,7 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
+import com.ridmark.keypulse.ui.screens.ResponseReferenceScreen
 import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.theme.KeyPulseTheme
 import kotlinx.coroutines.CoroutineScope
@@ -190,6 +191,8 @@ fun KeyPulseApp(container: AppContainer) {
                     onSelectedIdsChange = { selectedIds = it },
                     onSelectionActiveChange = { hasSelection = it }
                 )
+                1 -> SettingsScreen(onBack = { selectedIndex = 0 })
+                2 -> ResponseReferenceScreen()
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
 
@@ -209,7 +212,7 @@ fun KeyPulseApp(container: AppContainer) {
                     onImportClick = { drawerOpen = false; importLauncher.launch(arrayOf("text/plain")) },
                     onExportClick = { drawerOpen = false; exportLauncher.launch("KeyPulse_export_${System.currentTimeMillis()}.txt") },
                     onNotesClick = { drawerOpen = false },
-                    onFaqClick = { drawerOpen = false },
+                    onCodesClick = { drawerOpen = false },
                     onAboutClick = { drawerOpen = false; aboutDialogOpen = true },
                 )
             }
@@ -378,7 +381,7 @@ fun RightDrawer(
     onImportClick: () -> Unit,
     onExportClick: () -> Unit,
     onNotesClick: () -> Unit,
-    onFaqClick: () -> Unit,
+    onCodesClick: () -> Unit,
     onAboutClick: () -> Unit
 ) {
     Box(
@@ -438,9 +441,8 @@ fun RightDrawer(
                     )
                     MenuItem(
                         icon = Icons.Default.Help,
-                        label = "FAQ",
-                        onClick = onFaqClick,
-                        enabled = false
+                        label = "Справочник ответов",
+                        onClick = onCodesClick
                     )
                     MenuItem(
                         icon = Icons.Default.Info,
@@ -449,7 +451,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.56",
+                        text = "KeyPulse v1.1.57",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )
