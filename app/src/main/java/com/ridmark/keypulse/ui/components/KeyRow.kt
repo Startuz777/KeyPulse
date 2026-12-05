@@ -123,7 +123,7 @@ fun KeyRow(
                 Box(
                     modifier = Modifier
                         .offset(y = 5.dp)
-                        .width(76.dp),
+                        .width(100.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     StatusBadge(status.text, status.color)
