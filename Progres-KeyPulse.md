@@ -1,15 +1,15 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.57 (текущая)
+## Версия 1.1.58 (текущая)
 
 ### Изменения
-- **Добавлен новый экран**: `ResponseReferenceScreen` — справочник кодов ответов OpenRouter с таблицей «Код ответа» + «Описание».
-- **Меню**: пункт `RightDrawer` заменён — вместо отключённого `FAQ` появился активный пункт `Справочник ответов`, открывающий новый экран.
-- **В `MainActivity`**: добавлен `when(selectedIndex)`-ветка `case 2 -> ResponseReferenceScreen()`, а также переименована ссылка `onCodesClick`.
-- **Версия**: `versionCode = 85`, `versionName = "1.1.57"` (build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
+- **ResponseReferenceScreen**: переписан без `TopAppBar`/`LazyColumn` — использованы только базовые composable (`Column`, `Row`, `Box`, `Text`), чтобы избежать experimental API и compile errors.
+- **Обновлено**: версия `versionCode = 86`, `versionName = "1.1.58"` (build.gradle.kts, MainActivity.kt, SettingsScreen.kt).
 - **Коммит**: (текущий)
 
 ---
+
+## Версия 1.1.57 (предыдущая)
 
 ## Версия 1.1.56 (предыдущая — добавлен справочник кодов)
 

@@ -1,13 +1,15 @@
 package com.ridmark.keypulse.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.Text
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 
 /**
  * Экран‑справочник: HTTP‑коды ответов OpenRouter
@@ -15,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
  * Вызывается из меню «Справочник ответов».
  */
 @Composable
-fun ResponseReferenceScreen(close: () -> Unit = {}) {
+fun ResponseReferenceScreen() {
     // Данные: код → описание
     val items = remember {
         listOf(
@@ -47,7 +49,7 @@ fun ResponseReferenceScreen(close: () -> Unit = {}) {
             Text(
                 text = "Справочник ответов",
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.align(Alignment.CenterCenter),
+                modifier = Modifier.align(Alignment.Center),
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
