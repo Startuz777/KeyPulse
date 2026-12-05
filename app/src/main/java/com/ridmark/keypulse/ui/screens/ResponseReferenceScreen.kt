@@ -1,27 +1,21 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Экран‑справочник: таблица HTTP‑кодов ответов OpenRouter
- * с кратким понятным описанием на человеческом языке.
- * Вызывается из меню («Справочник ответов»).
+ * Экран‑справочник: HTTP‑коды ответов OpenRouter
+ * с понятным описанием на человеческом языке.
+ * Вызывается из меню «Справочник ответов».
  */
 @Composable
-fun ResponseReferenceScreen() {
+fun ResponseReferenceScreen(close: () -> Unit = {}) {
     // Данные: код → описание
     val items = remember {
         listOf(
@@ -39,74 +33,72 @@ fun ResponseReferenceScreen() {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Top
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        TopAppBar(
-            title = { Text("Справочник ответов", style = MaterialTheme.typography.titleLarge) },
-            navigationIcon = {
-                IconButton(onClick = { /* закрыть экран или вернуться */ }) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Назад")
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color(0xFF23272F)
-            )
-        )
-
-        // Таблица
-        LazyColumn(
+        // Заголовок
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.Start,
+                .fillMaxWidth()
+                .height(56.dp)
+                .background(Color(0xFF23272F))
+        ) {
+            Text(
+                text = "Справочник ответов",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.align(Alignment.CenterCenter),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        // Список
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Заголовок таблицы
-            item {
+            Row(
+                modifier = Modifier.padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Text(
+                    text = "Код ответа",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Что это значит",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            Divider(modifier = Modifier.padding(vertical = 4.dp))
+
+            // Строки
+            items.forEach { (code, desc) ->
                 Row(
-                    modifier = Modifier.padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Код",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold
+                        text = when (code) {
+                            "—" -> "нет ответа"
+                            else -> "HTTP $code"
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Что это значит",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = desc,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
-                }
-            }
-
-            Divider()
-
-            // Строки
-            itemsIndexed(items) { index, (code, desc) ->
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = when (code) { "—" -> "нет ответа"; else -> "HTTP $code" },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = desc,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
             }
         }
