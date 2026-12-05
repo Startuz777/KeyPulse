@@ -130,7 +130,8 @@ fun KeyRow(
                 }
                     // Квота + адаптивный прогресс-бар (единый вид для всех состояний)
                     Row(
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = quotaRemaining(key) ?: "—",
@@ -140,7 +141,6 @@ fun KeyRow(
                             maxLines = 1,
                             softWrap = false
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = ">>",
                             style = MaterialTheme.typography.bodyMedium,
@@ -149,27 +149,32 @@ fun KeyRow(
                             maxLines = 1,
                             softWrap = false
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        // Полоса прогресса (высота 10.dp, шире 112.dp) — временно 110.dp для теста (+30.dp)
+                        // Полоса прогресса (высота 10.dp, ширина 96.dp), центрирована в своём слоте с равными зазорами
                         Box(
                             modifier = Modifier
-                                .width(110.dp)
-                                .height(10.dp)
+                                .weight(1f, fill = false)
+                                .height(10.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Box(
-                                modifier = Modifier.matchParentSize()
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
-                            )
-                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(fraction = frac.coerceIn(0f, 1f))
+                                    .width(96.dp)
                                     .height(10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier.matchParentSize()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (frac < 0f) Color.outline else quotaColor(frac))
-                            )
+                                    .border(0.5.dp, Color.outline.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(fraction = if (frac < 0f) 1f else frac.coerceIn(0f, 1f))
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (frac < 0f) Color.outline.copy(alpha = 0.35f) else quotaColor(frac))
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = quotaUsed(key) ?: "—",
                             style = MaterialTheme.typography.bodyMedium,
@@ -187,10 +192,15 @@ fun KeyRow(
                     .fillMaxWidth()
                     .height(30.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spaceEvenly()
             ) {
-                // Кнопка «Обновить»
-                IconButton(onClick = onRefresh, modifier = Modifier.widthIn(min = 32.dp, max = 34.dp)) {
+                // Кнопка «Обновить» — фиксированная ширина, не зависит от остальных элементов
+                IconButton(
+                    onClick = onRefresh,
+                    modifier = Modifier
+                        .width(34.dp)
+                        .height(30.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Обновить",
@@ -205,10 +215,9 @@ fun KeyRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    overflow = TextOverflow.Ellipsis
                 )
-                // Код ответа и баланс (справа)
+                // Код ответа и баланс
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -226,8 +235,7 @@ fun KeyRow(
                             style = MaterialTheme.typography.bodyMedium,
                             color = col,
                             maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(start = 4.dp)
+                            softWrap = false
                         )
                     }
                 }
@@ -236,35 +244,30 @@ fun KeyRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    IconButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(key.apiKey))
+                            onCopied()
+                        },
+                        modifier = Modifier.size(24.dp)
                     ) {
-                        IconButton(
-                            onClick = {
-                                clipboard.setText(AnnotatedString(key.apiKey))
-                                onCopied()
-                            },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Копировать ключ",
-                                tint = Color.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = onEdit,
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Редактировать ключ",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = "Копировать ключ",
+                            tint = Color.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Редактировать ключ",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }
