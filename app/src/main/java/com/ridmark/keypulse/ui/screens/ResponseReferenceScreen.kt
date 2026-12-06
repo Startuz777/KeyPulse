@@ -55,7 +55,8 @@ fun ResponseReferenceScreen(onBack: () -> Unit) {
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .background(AppColor.background)
     ) {
         Row(
@@ -83,7 +84,7 @@ fun ResponseReferenceScreen(onBack: () -> Unit) {
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
