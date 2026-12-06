@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -97,7 +99,7 @@ fun SettingsScreen(
 
     val intervalLabels = mapOf(15L to "15 мин", 30L to "30 мин", 60L to "1 час", 180L to "3 часа", 360L to "6 часов")
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         TopAppBar(
             title = { Text("Настройки") },
             navigationIcon = {
@@ -247,14 +249,9 @@ fun SettingsScreen(
 
         DividerLight()
 
-        // О приложении
-        SectionTitle("О приложении")
+        Spacer(Modifier.height(8.dp))
         InfoRow("Версия", "KeyPulse v1.1.74")
-        Text(
-            "Мониторинг квот АРІ-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Spacer(Modifier.height(8.dp))
     }
 }
 
