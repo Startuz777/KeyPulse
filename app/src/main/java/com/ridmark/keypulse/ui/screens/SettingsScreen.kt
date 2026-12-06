@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
@@ -62,6 +63,12 @@ fun SettingsScreen(
     val lastCheckResult by viewModel.lastCheckResult.collectAsState()
 
     val context = LocalContext.current
+
+    // Автоматическая проверка при открытии экрана настроек
+    LaunchedEffect(Unit) {
+        viewModel.manualCheckForUpdates()
+    }
+
     LaunchedEffect(interval, monitoring) {
         val wm = WorkManager.getInstance(context)
         if (!monitoring) {
