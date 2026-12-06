@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.ArrowClockwise
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -197,28 +196,22 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
 
-        // Текст перед кнопкой проверки
-        Text("Проверить обновления сейчас",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 4.dp))
+        // Кнопка ручной проверки обновлений
+        TextButton(onClick = { viewModel.checkForUpdates(context) }) {
+            Text("Проверить обновления сейчас")
+        }
+        Spacer(Modifier.height(8.dp))
 
-        // Статический текст "Проверить обновления сейчас"
+        // Статический текст результата проверки
         if (lastCheckResult.isNotEmpty() && !lastCheckResult.startsWith("Доступна")) {
             Text(lastCheckResult,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp))
         }
-        Spacer(Modifier.height(8.dp))
-        // Кнопка перезагрузки (стрелка по часовой) для ручной проверки
-        IconButton(onClick = { viewModel.checkForUpdates(context) }) {
-            Icon(Icons.Filled.ArrowClockwise, contentDescription = "Проверить обновления")
-        }
 
         if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
             OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
-                Icon(Icons.Filled.ArrowClockwise, contentDescription = "Проверить обновление приложения")
                 Text("Обновить")
             }
             Spacer(Modifier.height(8.dp))
