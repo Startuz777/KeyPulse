@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.regex.Pattern
 
 class SettingsViewModel : ViewModel() {
     val intervalMinutes: StateFlow<Long> = SettingsDataStore.intervalMinutes
