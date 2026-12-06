@@ -2,7 +2,6 @@ package com.ridmark.keypulse.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ridmark.keypulse.BuildConfig
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,9 +28,11 @@ class SettingsViewModel : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val lastCheckResult: StateFlow<String> = SettingsDataStore.lastCheckResult
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
+    
     private val _isCheckingUpdates = MutableStateFlow(false)
     val isCheckingUpdates: StateFlow<Boolean> = _isCheckingUpdates.asStateFlow()
+    
+    const val VERSION_CODE = 99L
 
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
     fun setThresholdPercent(value: Int) = viewModelScope.launch { SettingsDataStore.setThresholdPercent(value) }
@@ -47,7 +48,7 @@ class SettingsViewModel : ViewModel() {
                 val result = withContext(Dispatchers.IO) { fetchLatestVersion() }
                 val message = when {
                     result == null -> "Ошибка сети — проверьте подключение"
-                    result.versionCode > BuildConfig.VERSION_CODE ->
+                    result.versionCode > VERSION_CODE ->
                         "Доступна новая версия v${result.versionName}"
                     else -> "У вас последняя версия"
                 }
