@@ -31,8 +31,6 @@ class SettingsViewModel : ViewModel() {
     
     private val _isCheckingUpdates = MutableStateFlow(false)
     val isCheckingUpdates: StateFlow<Boolean> = _isCheckingUpdates.asStateFlow()
-    
-    const val VERSION_CODE = 99L
 
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
     fun setThresholdPercent(value: Int) = viewModelScope.launch { SettingsDataStore.setThresholdPercent(value) }
@@ -48,7 +46,7 @@ class SettingsViewModel : ViewModel() {
                 val result = withContext(Dispatchers.IO) { fetchLatestVersion() }
                 val message = when {
                     result == null -> "Ошибка сети — проверьте подключение"
-                    result.versionCode > VERSION_CODE ->
+                    result.versionCode > 99L ->
                         "Доступна новая версия v${result.versionName}"
                     else -> "У вас последняя версия"
                 }
