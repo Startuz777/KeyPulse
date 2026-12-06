@@ -48,7 +48,6 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.ridmark.keypulse.BuildConfig
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.worker.QuotaCheckWorker
 import java.util.concurrent.TimeUnit
@@ -238,7 +237,7 @@ fun SettingsScreen(
         DividerLight()
 
         Spacer(Modifier.height(8.dp))
-        InfoRow("Версия", BuildConfig.VERSION_NAME)
+        InfoRow("Версия", "KeyPulse v1.1.77")
         Spacer(Modifier.height(8.dp))
 
         // Диалог результата проверки обновления

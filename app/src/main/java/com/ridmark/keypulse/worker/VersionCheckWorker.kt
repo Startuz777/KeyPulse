@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.ui.NotificationHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 class VersionCheckWorker(
