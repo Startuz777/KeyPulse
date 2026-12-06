@@ -69,7 +69,7 @@ fun SettingsScreen(
     // Автоматическая проверка при открытии экрана настроек
     LaunchedEffect(Unit) {
         if (autoUpdateEnabled) {
-            viewModel.checkForUpdates()
+            viewModel.checkForUpdates(context)
         }
     }
 
@@ -92,7 +92,7 @@ fun SettingsScreen(
         }
     }
 
-    var intervalExpanded by remember { mutableStateOf(false) }
+    val intervalExpanded = remember { mutableStateOf(false) }
     val isCheckingUpdates by viewModel.isCheckingUpdates.collectAsState(false)
 
     val intervalLabels = mapOf(15L to "15 мин", 30L to "30 мин", 60L to "1 час", 180L to "3 часа", 360L to "6 часов")
@@ -113,10 +113,10 @@ fun SettingsScreen(
         SectionTitle("Интервал проверки квоты")
         IntervalRow(
             label = intervalLabels[interval] ?: interval.toString() + " мин",
-            expanded = intervalExpanded,
-            onToggle = { intervalExpanded = !intervalExpanded }
+            expanded = intervalExpanded.value,
+            onToggle = { intervalExpanded.value = !intervalExpanded.value }
         )
-        if (intervalExpanded) {
+        if (intervalExpanded.value) {
             Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp)) {
                 intervalLabels.forEach { (mins, label) ->
                     DropdownMenuItem(
@@ -131,7 +131,7 @@ fun SettingsScreen(
                         },
                         onClick = {
                             viewModel.setIntervalMinutes(mins)
-                            intervalExpanded = false
+                            intervalExpanded.value = false
                         }
                     )
                 }
@@ -195,7 +195,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { viewModel.checkForUpdates() }) {
+            TextButton(onClick = { viewModel.checkForUpdates(context) }) {
                 Text("Проверить обновления сейчас")
             }
             Spacer(Modifier.weight(1f))

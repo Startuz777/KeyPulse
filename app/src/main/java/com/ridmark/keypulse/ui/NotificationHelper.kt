@@ -72,7 +72,7 @@ object NotificationHelper {
         apkUrl: String
     ) {
         createChannelIfNeeded(context)
-        val intent = Intent(context, MainActivity::class.java) as Intent
+        val intent = Intent(context, com.ridmark.keypulse.MainActivity::class.java)
         intent.action = "android.intent.action.MAIN"
         intent.addCategory(Intent.CATEGORY_LAUNCHER)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
