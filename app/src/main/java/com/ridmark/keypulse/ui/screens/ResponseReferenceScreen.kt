@@ -1,7 +1,7 @@
 package com.ridmark.keypulse.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -22,32 +22,41 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ridmark.keypulse.ui.theme.Color as AppColor
 
 /**
- * Экран‑справочник: HTTP‑коды ответов OpenRouter.
- * Современный дизайн Material 3: цветные карточки, баджи по типам ответов.
+ * Экран‑справочник HTTP‑кодов ответов OpenRouter.
+ * Дизайн: тёмная тема Material 3, группировка по категориям, цветные баджи.
  */
 @Composable
 fun ResponseReferenceScreen(onBack: () -> Unit) {
     val items = remember {
         listOf(
-            CodeInfo("200", "Успешный запрос — ключ работает", com.ridmark.keypulse.ui.theme.Color.success),
-            CodeInfo("400", "Неверный запрос — сервер не понял", com.ridmark.keypulse.ui.theme.Color.warning),
-            CodeInfo("401", "Ключ недействителен или удалён", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("402", "Кредиты исчерпаны", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("403", "Доступ запрещён", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("408", "Таймаут запроса", com.ridmark.keypulse.ui.theme.Color.warning),
-            CodeInfo("429", "Лимит запросов превышен", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("502", "Модель не отвечает", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("503", "Сервис временно недоступен", com.ridmark.keypulse.ui.theme.Color.error),
-            CodeInfo("—", "Нет ответа — нет интернета или ключ не проверен", com.ridmark.keypulse.ui.theme.Color.quotaUnknown)
+            CodeSection("Успех", listOf(
+                CodeItem("200", "Успешный запрос — ключ работает", AppColor.success)
+            )),
+            CodeSection("Ошибки клиента (4xx)", listOf(
+                CodeItem("400", "Неверный запрос — сервер не понял", AppColor.warning),
+                CodeItem("401", "Ключ недействителен или удалён", AppColor.error),
+                CodeItem("402", "Кредиты исчерпаны", AppColor.error),
+                CodeItem("403", "Доступ запрещён", AppColor.error),
+                CodeItem("408", "Таймаут запроса", AppColor.warning),
+                CodeItem("429", "Лимит запросов превышен", AppColor.error)
+            )),
+            CodeSection("Ошибки сервера (5xx)", listOf(
+                CodeItem("502", "Модель не отвечает", AppColor.error),
+                CodeItem("503", "Сервис временно недоступен", AppColor.error)
+            )),
+            CodeSection("Прочее", listOf(
+                CodeItem("—", "Нет ответа — нет интернета или ключ не проверен", AppColor.quotaUnknown)
+            ))
         )
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(com.ridmark.keypulse.ui.theme.Color.background)
+            .background(AppColor.background)
     ) {
         Row(
             modifier = Modifier
@@ -59,14 +68,14 @@ fun ResponseReferenceScreen(onBack: () -> Unit) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Назад",
-                    tint = com.ridmark.keypulse.ui.theme.Color.onSurface
+                    tint = AppColor.onSurface
                 )
             }
             Text(
                 text = "Справочник ответов",
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
-                color = com.ridmark.keypulse.ui.theme.Color.onSurface
+                color = AppColor.onSurface
             )
         }
 
@@ -76,71 +85,95 @@ fun ResponseReferenceScreen(onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items.forEach { info ->
-                CodeRow(info.code, info.description, info.accentColor)
+            items.forEachIndexed { index, section ->
+                // Заголовок раздела
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.titleMedium.merge(
+                        TextStyle(fontWeight = FontWeight.Bold, color = AppColor.primary)
+                    ),
+                    modifier = Modifier.padding(top = if (index == 0) 0.dp else 8.dp)
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                section.items.forEach { item ->
+                    CodeCard(item)
+                }
             }
         }
     }
 }
 
-data class CodeInfo(
-    val code: String,
-    val description: String,
-    val accentColor: Color
-)
+/**
+ * Заголовок раздела кода ответов.
+ */
+data class CodeSection(val title: String, val items: List<CodeItem>)
 
+/**
+ * Один код ответа.
+ */
+data class CodeItem(val code: String, val description: String, val color: Color)
+
+/**
+ * Карточка одного кода ответа.
+ */
 @Composable
-private fun CodeRow(code: String, description: String, accentColor: Color) {
-    val displayCode = if (code == "—") "нет ответа" else "HTTP $code"
-
+private fun CodeCard(item: CodeItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = com.ridmark.keypulse.ui.theme.Color.surface),
+        colors = CardDefaults.cardColors(containerColor = AppColor.surface),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, com.ridmark.keypulse.ui.theme.Color.outline)
+        border = BorderStroke(1.dp, AppColor.outline)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Цветной бадж с кодом
             Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .background(accentColor.copy(alpha = 0.15f), CircleShape),
+                    .size(36.dp)
+                    .background(item.color.copy(alpha = 0.18f), CircleShape)
+                    .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (code == "—") "?" else code.last().toString(),
+                    text = item.code,
                     style = MaterialTheme.typography.labelLarge.merge(
-                        TextStyle(fontWeight = FontWeight.Bold, color = accentColor)
+                        TextStyle(fontWeight = FontWeight.Bold, color = item.color)
                     )
                 )
             }
 
             Spacer(Modifier.width(12.dp))
 
-            Text(
-                text = displayCode,
-                style = MaterialTheme.typography.bodyLarge.merge(
-                    TextStyle(fontWeight = FontWeight.SemiBold, color = com.ridmark.keypulse.ui.theme.Color.onSurface)
-                ),
-                modifier = Modifier.width(96.dp)
-            )
-
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium.merge(
-                    TextStyle(color = com.ridmark.keypulse.ui.theme.Color.onSurfaceVariant)
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = if (item.code == "—") "нет ответа" else "HTTP ${item.code}",
+                    style = MaterialTheme.typography.bodyMedium.merge(
+                        TextStyle(fontWeight = FontWeight.SemiBold, color = AppColor.onSurface)
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = item.description,
+                    style = MaterialTheme.typography.bodySmall.merge(
+                        TextStyle(color = AppColor.onSurfaceVariant)
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
