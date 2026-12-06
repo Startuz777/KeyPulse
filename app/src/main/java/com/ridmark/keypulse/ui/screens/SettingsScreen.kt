@@ -219,7 +219,7 @@ fun SettingsScreen(
 
         // О приложении
         SectionTitle("О приложении")
-        InfoRow("Версия", "KeyPulse v1.1.72")
+        InfoRow("Версия", "KeyPulse v1.1.73")
         Text(
             "Мониторинг квот АРІ-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день.",
             style = MaterialTheme.typography.bodySmall,
