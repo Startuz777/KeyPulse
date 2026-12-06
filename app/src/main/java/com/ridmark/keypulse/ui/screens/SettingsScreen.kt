@@ -250,7 +250,7 @@ fun SettingsScreen(
         DividerLight()
 
         Spacer(Modifier.height(8.dp))
-        InfoRow("Версия", "KeyPulse v1.1.74")
+        InfoRow("Версия", "KeyPulse v1.1.75")
         Spacer(Modifier.height(8.dp))
     }
 }

@@ -18,7 +18,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.regex.Pattern
 
 class SettingsViewModel : ViewModel() {
     val intervalMinutes: StateFlow<Long> = SettingsDataStore.intervalMinutes
@@ -43,6 +42,11 @@ class SettingsViewModel : ViewModel() {
     private val _isDownloading = MutableStateFlow(false)
     val isDownloading: StateFlow<Boolean> = _isDownloading.asStateFlow()
 
+    companion object {
+        /** Текущая версия приложения (синхронизировать с build.gradle.kts). */
+        private const val CURRENT_VERSION = "1.1.75"
+    }
+
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
     fun setThresholdPercent(value: Int) = viewModelScope.launch { SettingsDataStore.setThresholdPercent(value) }
     fun setMonitoringEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setMonitoringEnabled(value) }
@@ -60,11 +64,12 @@ class SettingsViewModel : ViewModel() {
                 val result = withContext(Dispatchers.IO) { fetchLatestVersion() }
                 val message = when {
                     result == null -> "Ошибка сети — проверьте подключение"
-                    result.versionCode > 101L -> "Доступна новая версия v${result.versionName}"
+                    compareVersions(result.versionName, CURRENT_VERSION) > 0 ->
+                        "Доступна новая версия v${result.versionName}"
                     else -> "У вас установлена актуальная версия приложения"
                 }
                 SettingsDataStore.setLastCheckResult(message)
-                if (result != null && result.versionCode > 101L) {
+                if (result != null && compareVersions(result.versionName, CURRENT_VERSION) > 0) {
                     SettingsDataStore.setLastUpdateApkUrl(result.apkUrl)
                 } else {
                     SettingsDataStore.setLastUpdateApkUrl("")
@@ -137,6 +142,19 @@ class SettingsViewModel : ViewModel() {
     }
 
     private data class VersionInfo(val versionCode: Int, val versionName: String, val apkUrl: String)
+
+    /** Сравнение версий по формату X.Y.Z. Возвращает >0 если a новее b. */
+    private fun compareVersions(a: String, b: String): Int {
+        val aParts = a.split(".").map { it.toIntOrNull() ?: 0 }
+        val bParts = b.split(".").map { it.toIntOrNull() ?: 0 }
+        val maxLen = maxOf(aParts.size, bParts.size)
+        for (i in 0 until maxLen) {
+            val av = if (i < aParts.size) aParts[i] else 0
+            val bv = if (i < bParts.size) bParts[i] else 0
+            if (av != bv) return av.compareTo(bv)
+        }
+        return 0
+    }
 
     /** GET latest release: tag_name + первый .apk asset. */
     private fun fetchLatestVersion(): VersionInfo? {
