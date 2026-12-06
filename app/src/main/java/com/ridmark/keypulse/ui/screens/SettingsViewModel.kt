@@ -48,8 +48,11 @@ class SettingsViewModel : ViewModel() {
     fun setMonitoringEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setMonitoringEnabled(value) }
     fun setAutoUpdateCheck(value: Boolean) = viewModelScope.launch { SettingsDataStore.setAutoUpdateCheck(value) }
 
+    /** Переключатель ползунка проверки обновлений (MAIN). */
+    fun setAutoUpdateCheckEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setAutoUpdateCheck(value) }
+
     /** Ручная/авто проверка версии. */
-    fun checkForUpdates() {
+    fun checkForUpdates(context: Context) {
         if (_isCheckingUpdates.value) return
         viewModelScope.launch {
             _isCheckingUpdates.value = true

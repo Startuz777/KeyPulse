@@ -50,6 +50,9 @@ object SettingsDataStore {
     /** Последний результат проверки (текст для отображения в настройках). */
     val lastCheckResult: Flow<String> by lazy { dataStore.data.map { it[KEY_LAST_CHECK_RESULT] ?: "" } }
 
+    /** URL последнего найденного APK обновления. */
+    val lastUpdateApkUrl: Flow<String> by lazy { dataStore.data.map { it[KEY_LAST_UPDATE_APK_URL] ?: "" } }
+
     suspend fun setIntervalMinutes(value: Long) {
         dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(15L, 360L) }
     }
