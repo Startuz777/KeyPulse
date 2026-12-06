@@ -441,7 +441,7 @@ fun RightDrawer(
                     )
                     MenuItem(
                         icon = Icons.Default.Help,
-                        label = "Справочник ответов",
+                        label = "Справочник ответов HTTP",
                         onClick = onCodesClick
                     )
                     MenuItem(
@@ -451,7 +451,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.68",
+                        text = "KeyPulse v1.1.69",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )
