@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -199,6 +200,11 @@ fun SettingsScreen(
         // Кнопка ручной проверки обновлений
         TextButton(onClick = { viewModel.checkForUpdates(context) }) {
             Text("Проверить обновления сейчас")
+        }
+        Spacer(Modifier.height(8.dp))
+        // Кнопка перезагрузки (стрелка по часовой) для ручной проверки
+        IconButton(onClick = { viewModel.checkForUpdates(context) }) {
+            Icon(Icons.Filled.Refresh, contentDescription = "Проверить обновления")
         }
         Spacer(Modifier.height(8.dp))
 
