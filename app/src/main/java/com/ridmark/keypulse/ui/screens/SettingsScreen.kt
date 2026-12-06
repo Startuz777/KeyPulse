@@ -176,8 +176,6 @@ fun SettingsScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Включить проверку новых версий", style = MaterialTheme.typography.bodyLarge)
-                Text("Раз в 5 минут проверяется выход нового релиза на GitHub",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(
                 checked = autoUpdateEnabled,
@@ -214,9 +212,9 @@ fun SettingsScreen(
 
         // О приложении
         SectionTitle("О приложении")
-        InfoRow("Версия", "KeyPulse v1.1.71")
+        InfoRow("Версия", "KeyPulse v1.1.72")
         Text(
-            "Мониторинг квот API-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день при покупке <10 кредитов.",
+            "Мониторинг квот АРІ-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

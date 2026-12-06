@@ -46,9 +46,9 @@ class SettingsViewModel : ViewModel() {
                 val result = withContext(Dispatchers.IO) { fetchLatestVersion() }
                 val message = when {
                     result == null -> "Ошибка сети — проверьте подключение"
-                    result.versionCode > 99L ->
+                    result.versionCode > 100L ->
                         "Доступна новая версия v${result.versionName}"
-                    else -> "У вас последняя версия"
+                    else -> "У вас установлена последняя версия KeyPulse."
                 }
                 SettingsDataStore.setLastCheckResult(message)
             } catch (e: Exception) {
