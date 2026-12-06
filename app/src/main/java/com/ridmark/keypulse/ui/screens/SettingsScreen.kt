@@ -1,7 +1,6 @@
 package com.ridmark.keypulse.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
@@ -49,6 +48,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.ridmark.keypulse.BuildConfig
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.worker.QuotaCheckWorker
 import java.util.concurrent.TimeUnit
@@ -66,6 +66,7 @@ fun SettingsScreen(
     val lastCheckResult by viewModel.lastCheckResult.collectAsState()
     val isDownloading by viewModel.isDownloading.collectAsState()
     val lastUpdateApkUrl by viewModel.lastUpdateApkUrl.collectAsState()
+    val updateDialog by viewModel.updateDialog.collectAsState()
     val context = LocalContext.current
 
     // Автоматическая проверка при открытии экрана настроек
@@ -184,11 +185,10 @@ fun SettingsScreen(
 
         DividerLight()
 
-        // Автоматическое обновление
-        SectionTitle("Автоматическое обновление")
+        // Проверка обновления приложения (без заголовка секции)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Включить проверку новых версий", style = MaterialTheme.typography.bodyLarge)
+                Text("Проверить обновление приложения", style = MaterialTheme.typography.bodyLarge)
             }
             Switch(
                 checked = autoUpdateEnabled,
@@ -196,35 +196,24 @@ fun SettingsScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { viewModel.checkForUpdates(context) }) {
-                Text("Проверить обновления сейчас")
+        // Статический текст вместо кнопки "Проверить обновления сейчас"
+        Text("Проверить обновление приложения",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 4.dp))
+        // Кнопка "Обновить" — только если есть новая версия
+        if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
+            OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
+                Text("Обновить")
             }
-            Spacer(Modifier.weight(1f))
-            if (isCheckingUpdates) {
-                Column {
-                    LinearProgressIndicator(
-                        modifier = Modifier.height(4.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text("Проверка обновлений...",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            Spacer(Modifier.height(8.dp))
         }
+        // Результат проверки
         if (lastCheckResult.isNotEmpty()) {
             Text(lastCheckResult,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            // Если есть доступная новая версия — показываем кнопку установки
-            if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
-                OutlinedButton(onClick = { viewModel.installUpdate(context) }) {
-                    Text("Установить обновление")
-                }
-            }
+                modifier = Modifier.padding(top = 8.dp))
             // Если идет загрузка — показываем полосу
             if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && isDownloading) {
                 Column {
@@ -243,15 +232,39 @@ fun SettingsScreen(
             Text("Автоматическая проверка выключена. Ручная проверка недоступна.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+                modifier = Modifier.padding(top = 8.dp))
         }
 
         DividerLight()
 
         Spacer(Modifier.height(8.dp))
-        InfoRow("Версия", "KeyPulse v1.1.75")
+        InfoRow("Версия", BuildConfig.VERSION_NAME)
         Spacer(Modifier.height(8.dp))
+
+        // Диалог результата проверки обновления
+        if (updateDialog != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { viewModel.dismissUpdateDialog() },
+                title = { Text("Обновление приложения") },
+                text = { Text(updateDialog!!.message) },
+                confirmButton = {
+                    if (updateDialog!!.hasUpdate) {
+                        TextButton(onClick = { viewModel.confirmUpdate(context) }) {
+                            Text("Обновить")
+                        }
+                    } else {
+                        TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                            Text("ОК")
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                        Text("Позже")
+                    }
+                }
+            )
+        }
     }
 }
 

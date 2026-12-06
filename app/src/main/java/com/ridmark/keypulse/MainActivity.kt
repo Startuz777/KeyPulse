@@ -341,13 +341,13 @@ fun CompactBottomBar(
                 contentDescription = if (isMainScreen) "Меню" else "Назад"
             )
         }
-        IconButton(onClick = onAdd, modifier = Modifier.size(48.dp, 48.dp)) {
+        IconButton(onClick = onAdd, enabled = isMainScreen, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить ключ")
         }
-        IconButton(onClick = onSearch, modifier = Modifier.size(48.dp, 48.dp)) {
+        IconButton(onClick = onSearch, enabled = isMainScreen, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Search, contentDescription = "Поиск")
         }
-        IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp, 48.dp)) {
+        IconButton(onClick = onRefresh, enabled = isMainScreen, modifier = Modifier.size(48.dp, 48.dp)) {
             Icon(imageVector = Icons.Default.Refresh, contentDescription = "Обновить")
         }
     }
@@ -452,7 +452,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.76",
+                        text = "KeyPulse v1.1.77",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )

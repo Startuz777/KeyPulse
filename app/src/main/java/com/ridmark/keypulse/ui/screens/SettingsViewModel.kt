@@ -45,7 +45,7 @@ class SettingsViewModel : ViewModel() {
 
     companion object {
         /** Текущая версия приложения (синхронизировать с build.gradle.kts). */
-        private const val CURRENT_VERSION = "1.1.76"
+        private const val CURRENT_VERSION = "1.1.77"
     }
 
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
@@ -55,6 +55,31 @@ class SettingsViewModel : ViewModel() {
 
     /** Переключатель ползунка проверки обновлений (MAIN). */
     fun setAutoUpdateCheckEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setAutoUpdateCheck(value) }
+
+    /** Диалог обновления: сообщение + флаг наличия новой версии. */
+    private val _updateDialog = MutableStateFlow<UpdateDialogState?>(null)
+    val updateDialog: StateFlow<UpdateDialogState?> = _updateDialog.asStateFlow()
+
+    data class UpdateDialogState(val message: String, val hasUpdate: Boolean)
+
+    /** Показать диалог с результатом проверки (вызывается при нажатии "Обновить"). */
+    fun showUpdateDialog(context: Context) {
+        viewModelScope.launch {
+            val result = SettingsDataStore.lastCheckResult.first()
+            val hasUpdate = result.startsWith("Доступна")
+            val msg = if (result.isEmpty()) "У вас установлена актуальная версия приложения" else result
+            _updateDialog.value = UpdateDialogState(msg, hasUpdate)
+        }
+    }
+
+    /** Закрыть диалог обновления. */
+    fun dismissUpdateDialog() { _updateDialog.value = null }
+
+    /** Подтвердить обновление — скачать и установить APK. */
+    fun confirmUpdate(context: Context) {
+        _updateDialog.value = null
+        installUpdate(context)
+    }
 
     /** Ручная/авто проверка версии. */
     fun checkForUpdates(context: Context) {

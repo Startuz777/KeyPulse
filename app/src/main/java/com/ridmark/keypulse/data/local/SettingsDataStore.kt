@@ -21,6 +21,7 @@ private val KEY_AUTO_UPDATE_CHECK = booleanPreferencesKey("auto_update_check")
 private val KEY_AUTO_UPDATE_ENABLED = booleanPreferencesKey("auto_update_enabled")
 private val KEY_LAST_CHECK_RESULT = stringPreferencesKey("last_check_result")
 private val KEY_LAST_UPDATE_APK_URL = stringPreferencesKey("last_update_apk_url")
+private val KEY_LAST_CHECKED_VERSION_CODE = intPreferencesKey("last_checked_version_code")
 
 object SettingsDataStore {
     private var storeRef: DataStore<Preferences>? = null
@@ -53,6 +54,9 @@ object SettingsDataStore {
     /** URL последнего найденного APK обновления. */
     val lastUpdateApkUrl: Flow<String> by lazy { dataStore.data.map { it[KEY_LAST_UPDATE_APK_URL] ?: "" } }
 
+    /** Последний проверенный versionCode для фонового воркера. */
+    val lastCheckedVersionCode: Flow<Int> by lazy { dataStore.data.map { it[KEY_LAST_CHECKED_VERSION_CODE] ?: 0 } }
+
     suspend fun setIntervalMinutes(value: Long) {
         dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(15L, 360L) }
     }
@@ -79,5 +83,9 @@ object SettingsDataStore {
 
     suspend fun setLastUpdateApkUrl(value: String) {
         dataStore.edit { it[KEY_LAST_UPDATE_APK_URL] = value }
+    }
+
+    suspend fun setLastCheckedVersionCode(value: Int) {
+        dataStore.edit { it[KEY_LAST_CHECKED_VERSION_CODE] = value }
     }
 }
