@@ -168,13 +168,14 @@ fun KeyPulseApp(container: AppContainer) {
 
     Scaffold(
         bottomBar = {
+            val isMainScreen = selectedIndex == 0
             if (!hasSelection) CompactBottomBar(
                 onMenu = { drawerOpen = !drawerOpen },
-                isMainScreen = (selectedIndex == 0),
+                isMainScreen = isMainScreen,
                 onBack = { selectedIndex = 0 },
-                onAdd = { selectedIndex = 0; showAddDialog = true },
-                onSearch = { searchFocus = true },
-                onRefresh = { dashboardViewModel.refreshAll() },
+                onAdd = { if (isMainScreen) { selectedIndex = 0; showAddDialog = true } else {} },
+                onSearch = { if (isMainScreen) { searchFocus = true } else {} },
+                onRefresh = { if (isMainScreen) { dashboardViewModel.refreshAll() } else {} },
 
             )
         }
@@ -451,7 +452,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.75",
+                        text = "KeyPulse v1.1.76",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )

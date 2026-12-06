@@ -45,7 +45,7 @@ class SettingsViewModel : ViewModel() {
 
     companion object {
         /** Текущая версия приложения (синхронизировать с build.gradle.kts). */
-        private const val CURRENT_VERSION = "1.1.75"
+        private const val CURRENT_VERSION = "1.1.76"
     }
 
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
