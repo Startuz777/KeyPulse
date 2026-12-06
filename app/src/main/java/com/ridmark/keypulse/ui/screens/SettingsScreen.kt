@@ -58,6 +58,8 @@ fun SettingsScreen(
     val interval by viewModel.intervalMinutes.collectAsState()
     val threshold by viewModel.thresholdPercent.collectAsState()
     val monitoring by viewModel.monitoringEnabled.collectAsState()
+    val autoUpdateEnabled by viewModel.autoUpdateCheckEnabled.collectAsState()
+    val lastCheckResult by viewModel.lastCheckResult.collectAsState()
 
     val context = LocalContext.current
     LaunchedEffect(interval, monitoring) {
@@ -80,6 +82,7 @@ fun SettingsScreen(
     }
 
     var intervalExpanded by remember { mutableStateOf(false) }
+    val isCheckingUpdates by viewModel.isCheckingUpdates.collectAsState(false)
 
     val intervalLabels = mapOf(15L to "15 мин", 30L to "30 мин", 60L to "1 час", 180L to "3 часа", 360L to "6 часов")
 
@@ -168,9 +171,50 @@ fun SettingsScreen(
 
         DividerLight()
 
+        // Автоматическое обновление
+        SectionTitle("Автоматическое обновление")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Включить проверку новых версий", style = MaterialTheme.typography.bodyLarge)
+                Text("Раз в 5 минут проверяется выход нового релиза на GitHub",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(
+                checked = autoUpdateEnabled,
+                onCheckedChange = { viewModel.setAutoUpdateCheckEnabled(it) }
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { viewModel.manualCheckForUpdates() }) {
+                Text("Проверить обновления сейчас")
+            }
+            Spacer(Modifier.weight(1f))
+            if (isCheckingUpdates) {
+                Column {
+                    LinearProgressIndicator(
+                        modifier = Modifier.height(4.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text("Проверка обновлений...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (lastCheckResult.isNotEmpty()) {
+            Text(lastCheckResult,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+
+        DividerLight()
+
         // О приложении
         SectionTitle("О приложении")
-        InfoRow("Версия", "KeyPulse v1.1.70")
+        InfoRow("Версия", "KeyPulse v1.1.71")
         Text(
             "Мониторинг квот API-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день при покупке <10 кредитов.",
             style = MaterialTheme.typography.bodySmall,

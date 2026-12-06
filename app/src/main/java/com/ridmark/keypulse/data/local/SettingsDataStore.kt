@@ -16,6 +16,8 @@ private val Context.keypulseStore: DataStore<Preferences> by preferencesDataStor
 private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
 private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
 private val KEY_MONITORING = booleanPreferencesKey("monitoring_enabled")
+private val KEY_AUTO_UPDATE_ENABLED = booleanPreferencesKey("auto_update_enabled")
+private val KEY_LAST_CHECK_RESULT = stringPreferencesKey("last_check_result")
 
 object SettingsDataStore {
     private var storeRef: DataStore<Preferences>? = null
@@ -27,7 +29,7 @@ object SettingsDataStore {
     private val dataStore: DataStore<Preferences>
         get() = storeRef ?: error("SettingsDataStore not initialized — call init(context) first")
 
-    /** Интервал проверки в минутах (15, 30, 60, 180, 360). */
+    /** Интервал проверки квоты в минутах (15, 30, 60, 180, 360). */
     val intervalMinutes: Flow<Long> by lazy { dataStore.data.map { it[KEY_INTERVAL] ?: 15L } }
 
     /** Порог уведомлений в процентах (5..50, по умолчанию 20). */
@@ -35,6 +37,12 @@ object SettingsDataStore {
 
     /** Фоновый мониторинг включён/выключен. */
     val monitoringEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_MONITORING] ?: true } }
+
+    /** Автоматическая проверка новых версий включена/выключена. */
+    val autoUpdateCheckEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_AUTO_UPDATE_ENABLED] ?: false } }
+
+    /** Последший результат проверки (текст для отображения в настройках). */
+    val lastCheckResult: Flow<String> by lazy { dataStore.data.map { it[KEY_LAST_CHECK_RESULT] ?: "" } }
 
     suspend fun setIntervalMinutes(value: Long) {
         dataStore.edit { it[KEY_INTERVAL] = value.coerceIn(15L, 360L) }
@@ -46,5 +54,13 @@ object SettingsDataStore {
 
     suspend fun setMonitoringEnabled(value: Boolean) {
         dataStore.edit { it[KEY_MONITORING] = value }
+    }
+
+    suspend fun setAutoUpdateCheckEnabled(value: Boolean) {
+        dataStore.edit { it[KEY_AUTO_UPDATE_ENABLED] = value }
+    }
+
+    suspend fun setLastCheckResult(value: String) {
+        dataStore.edit { it[KEY_LAST_CHECK_RESULT] = value }
     }
 }
