@@ -2,6 +2,7 @@ package com.ridmark.keypulse.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ridmark.keypulse.BuildConfig
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
