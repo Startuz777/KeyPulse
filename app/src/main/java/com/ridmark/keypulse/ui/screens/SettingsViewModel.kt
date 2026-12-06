@@ -1,5 +1,8 @@
 package com.ridmark.keypulse.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ridmark.keypulse.data.local.SettingsDataStore
@@ -8,9 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.regex.Pattern
@@ -23,22 +28,28 @@ class SettingsViewModel : ViewModel() {
     val monitoringEnabled: StateFlow<Boolean> = SettingsDataStore.monitoringEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    // Авто-проверка обновлений
-    val autoUpdateCheckEnabled: StateFlow<Boolean> = SettingsDataStore.autoUpdateCheckEnabled
+    // Главный переключатель: авто-проверка обновлений
+    val autoUpdateCheckEnabled: StateFlow<Boolean> = SettingsDataStore.autoUpdateCheck
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     val lastCheckResult: StateFlow<String> = SettingsDataStore.lastCheckResult
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-    
+    val lastUpdateApkUrl: StateFlow<String> = SettingsDataStore.lastUpdateApkUrl
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
     private val _isCheckingUpdates = MutableStateFlow(false)
     val isCheckingUpdates: StateFlow<Boolean> = _isCheckingUpdates.asStateFlow()
+
+    private val _isDownloading = MutableStateFlow(false)
+    val isDownloading: StateFlow<Boolean> = _isDownloading.asStateFlow()
 
     fun setIntervalMinutes(value: Long) = viewModelScope.launch { SettingsDataStore.setIntervalMinutes(value) }
     fun setThresholdPercent(value: Int) = viewModelScope.launch { SettingsDataStore.setThresholdPercent(value) }
     fun setMonitoringEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setMonitoringEnabled(value) }
-    fun setAutoUpdateCheckEnabled(value: Boolean) = viewModelScope.launch { SettingsDataStore.setAutoUpdateCheckEnabled(value) }
+    fun setAutoUpdateCheck(value: Boolean) = viewModelScope.launch { SettingsDataStore.setAutoUpdateCheck(value) }
 
-    /** Ручная проверка наличия новой версии на GitHub. Показывает progress bar. */
-    fun manualCheckForUpdates() {
+    /** Ручная/авто проверка версии. */
+    fun checkForUpdates() {
         if (_isCheckingUpdates.value) return
         viewModelScope.launch {
             _isCheckingUpdates.value = true
@@ -46,11 +57,15 @@ class SettingsViewModel : ViewModel() {
                 val result = withContext(Dispatchers.IO) { fetchLatestVersion() }
                 val message = when {
                     result == null -> "Ошибка сети — проверьте подключение"
-                    result.versionCode > 101L ->
-                        "Доступна новая версия v${result.versionName}"
-                    else -> "У вас установлена последняя версия KeyPulse."
+                    result.versionCode > 101L -> "Доступна новая версия v${result.versionName}"
+                    else -> "У вас установлена актуальная версия приложения"
                 }
                 SettingsDataStore.setLastCheckResult(message)
+                if (result != null && result.versionCode > 101L) {
+                    SettingsDataStore.setLastUpdateApkUrl(result.apkUrl)
+                } else {
+                    SettingsDataStore.setLastUpdateApkUrl("")
+                }
             } catch (e: Exception) {
                 SettingsDataStore.setLastCheckResult("Ошибка проверки")
             } finally {
@@ -59,32 +74,91 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
-    private data class VersionInfo(val versionCode: Int, val versionName: String)
+    /** Скачивание APK во внутреннее хранилище и запуск системного установщика. */
+    fun installUpdate(context: Context) {
+        viewModelScope.launch {
+            _isDownloading.value = true
+            try {
+                val apkUrl = SettingsDataStore.lastUpdateApkUrl.first()
+                if (apkUrl.isBlank()) {
+                    _isDownloading.value = false
+                    return@launch
+                }
+                val apkFile = withContext(Dispatchers.IO) { downloadApk(context, apkUrl) }
+                if (apkFile == null) {
+                    SettingsDataStore.setLastCheckResult("Ошибка скачивания обновления")
+                    _isDownloading.value = false
+                    return@launch
+                }
+                withContext(Dispatchers.Main) {
+                    val uri = FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        apkFile
+                    )
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
+                }
+            } catch (e: Exception) {
+                SettingsDataStore.setLastCheckResult("Ошибка установки: ${e.message}")
+            } finally {
+                _isDownloading.value = false
+            }
+        }
+    }
 
-    /** HTTP GET к GitHub API: /repos/Startuz777/KeyPulse/tags → последний тег vX.Y.Z. */
+    private fun downloadApk(context: Context, url: String): File? {
+        return try {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.requestMethod = "GET"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 30000
+            conn.instanceFollowRedirects = true
+            if (conn.responseCode != 200) return null
+            val dir = File(context.cacheDir, "updates")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, "keypulse_update.apk")
+            conn.inputStream.use { input ->
+                file.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            file
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private data class VersionInfo(val versionCode: Int, val versionName: String, val apkUrl: String)
+
+    /** GET latest release: tag_name + первый .apk asset. */
     private fun fetchLatestVersion(): VersionInfo? {
         return try {
-            val url = URL("https://api.github.com/repos/Startuz777/KeyPulse/tags?per_page=10")
+            val url = URL("https://api.github.com/repos/Startuz777/KeyPulse/releases/latest")
             val conn = url.openConnection() as HttpURLConnection
             conn.requestMethod = "GET"
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
             conn.setRequestProperty("Accept", "application/vnd.github+json")
-            val responseCode = conn.responseCode
-            if (responseCode != 200) return null
+            if (conn.responseCode != 200) return null
             val response = conn.inputStream.bufferedReader().use { it.readText() }
-            val pattern = Pattern.compile("\"name\":\\s*\"v(\\d+)\\.(\\d+)\\.(\\d+)\"")
-            val matcher = pattern.matcher(response)
-            var best: VersionInfo? = null
-            while (matcher.find()) {
-                val major = matcher.group(1).toInt()
-                val minor = matcher.group(2).toInt()
-                val patch = matcher.group(3).toInt()
-                val code = major * 10000 + minor * 100 + patch
-                val info = VersionInfo(code, "$major.$minor.$patch")
-                if (best == null || code > best.versionCode) best = info
-            }
-            best
+            val tagPattern = Pattern.compile("\"tag_name\":\\s*\"v(\\d+)\\.(\\d+)\\.(\\d+)\"")
+            val tagMatcher = tagPattern.matcher(response)
+            if (!tagMatcher.find()) return null
+            val major = tagMatcher.group(1).toInt()
+            val minor = tagMatcher.group(2).toInt()
+            val patch = tagMatcher.group(3).toInt()
+            val versionCode = major * 10000 + minor * 100 + patch
+            val assetPattern = Pattern.compile(
+                "\"browser_download_url\":\\s*\"([^\"]+\\.apk)\""
+            )
+            val assetMatcher = assetPattern.matcher(response)
+            val apkUrl = if (assetMatcher.find()) assetMatcher.group(1)!! else ""
+            VersionInfo(versionCode, "$major.$minor.$patch", apkUrl)
         } catch (e: Exception) {
             null
         }

@@ -1,5 +1,7 @@
 package com.ridmark.keypulse.ui.screens
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,22 +12,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
@@ -35,7 +37,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -61,12 +62,15 @@ fun SettingsScreen(
     val monitoring by viewModel.monitoringEnabled.collectAsState()
     val autoUpdateEnabled by viewModel.autoUpdateCheckEnabled.collectAsState()
     val lastCheckResult by viewModel.lastCheckResult.collectAsState()
-
+    val isDownloading by viewModel.isDownloading.collectAsState()
+    val lastUpdateApkUrl by viewModel.lastUpdateApkUrl.collectAsState()
     val context = LocalContext.current
 
     // Автоматическая проверка при открытии экрана настроек
     LaunchedEffect(Unit) {
-        viewModel.manualCheckForUpdates()
+        if (autoUpdateEnabled) {
+            viewModel.checkForUpdates()
+        }
     }
 
     LaunchedEffect(interval, monitoring) {
@@ -191,7 +195,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { viewModel.manualCheckForUpdates() }) {
+            TextButton(onClick = { viewModel.checkForUpdates() }) {
                 Text("Проверить обновления сейчас")
             }
             Spacer(Modifier.weight(1f))
@@ -213,13 +217,39 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp)
             )
+            // Если есть доступная новая версия — показываем кнопку установки
+            if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
+                OutlinedButton(onClick = { viewModel.installUpdate(context) }) {
+                    Text("Установить обновление")
+                }
+            }
+            // Если идет загрузка — показываем полосу
+            if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && isDownloading) {
+                Column {
+                    LinearProgressIndicator(
+                        modifier = Modifier.height(4.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text("Скачивание обновления...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        // Если авто-проверка выключена — указываем пользователю
+        if (!autoUpdateEnabled) {
+            Text("Автоматическая проверка выключена. Ручная проверка недоступна.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
 
         DividerLight()
 
         // О приложении
         SectionTitle("О приложении")
-        InfoRow("Версия", "KeyPulse v1.1.73")
+        InfoRow("Версия", "KeyPulse v1.1.74")
         Text(
             "Мониторинг квот АРІ-ключей OpenRouter. Бесплатные модели (:free): 20 запросов/мин, 50 запросов/день.",
             style = MaterialTheme.typography.bodySmall,

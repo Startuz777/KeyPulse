@@ -3,11 +3,18 @@ package com.ridmark.keypulse.ui
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.app.PendingIntent
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.FileProvider
+import java.io.File
 
 const val CHANNEL_ID = "keypulse_quota_alerts"
+const val CHANNEL_UPDATES_ID = "keypulse_updates"
 const val NOTIFICATION_ID = 1000
+const val NOTIFICATION_UPDATE_ID = 2000
 private const val DEDUP_WINDOW_MS = 15 * 60 * 1000L // 15 минут между повторными уведомлениями
 
 object NotificationHelper {
@@ -26,6 +33,15 @@ object NotificationHelper {
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
+
+            val updateChannel = NotificationChannel(
+                CHANNEL_UPDATES_ID,
+                "KeyPulse Updates",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Уведомления о доступных обновлениях приложения"
+            }
+            manager?.createNotificationChannel(updateChannel)
         }
         channelCreated = true
     }
@@ -48,5 +64,39 @@ object NotificationHelper {
         }.build()
         val manager = context.getSystemService(NotificationManager::class.java)
         manager?.notify(NOTIFICATION_ID + lastAlertAt.size, notification)
+    }
+
+    fun sendUpdateAvailableNotification(
+        context: Context,
+        newVersion: String,
+        apkUrl: String
+    ) {
+        createChannelIfNeeded(context)
+        val intent = Intent(context, MainActivity::class.java) as Intent
+        intent.action = "android.intent.action.MAIN"
+        intent.addCategory(Intent.CATEGORY_LAUNCHER)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            NOTIFICATION_UPDATE_ID,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES_ID).apply {
+            setSmallIcon(android.R.drawable.stat_notify_sync)
+            setContentTitle("KeyPulse — новая версия доступна")
+            setContentText("Версия $newVersion готова к установке")
+            setStyle(NotificationCompat.BigTextStyle().bigText(
+                "Доступна новая версия KeyPulse v$newVersion. Нажмите, чтобы открыть настройки и установить обновление."
+            ))
+            setPriority(NotificationCompat.PRIORITY_HIGH)
+            setAutoCancel(true)
+            setContentIntent(pendingIntent)
+        }.build()
+
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager?.notify(NOTIFICATION_UPDATE_ID, notification)
     }
 }

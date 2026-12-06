@@ -17,8 +17,10 @@ private val Context.keypulseStore: DataStore<Preferences> by preferencesDataStor
 private val KEY_INTERVAL = longPreferencesKey("interval_minutes")
 private val KEY_THRESHOLD = intPreferencesKey("threshold_percent")
 private val KEY_MONITORING = booleanPreferencesKey("monitoring_enabled")
+private val KEY_AUTO_UPDATE_CHECK = booleanPreferencesKey("auto_update_check")
 private val KEY_AUTO_UPDATE_ENABLED = booleanPreferencesKey("auto_update_enabled")
 private val KEY_LAST_CHECK_RESULT = stringPreferencesKey("last_check_result")
+private val KEY_LAST_UPDATE_APK_URL = stringPreferencesKey("last_update_apk_url")
 
 object SettingsDataStore {
     private var storeRef: DataStore<Preferences>? = null
@@ -42,7 +44,10 @@ object SettingsDataStore {
     /** Автоматическая проверка новых версий включена/выключена. */
     val autoUpdateCheckEnabled: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_AUTO_UPDATE_ENABLED] ?: false } }
 
-    /** Последший результат проверки (текст для отображения в настройках). */
+    /** Ползунок "проверять обновления автоматически" (вкл/выкл весь фоновый процесс). */
+    val autoUpdateCheck: Flow<Boolean> by lazy { dataStore.data.map { it[KEY_AUTO_UPDATE_CHECK] ?: false } }
+
+    /** Последний результат проверки (текст для отображения в настройках). */
     val lastCheckResult: Flow<String> by lazy { dataStore.data.map { it[KEY_LAST_CHECK_RESULT] ?: "" } }
 
     suspend fun setIntervalMinutes(value: Long) {
@@ -61,7 +66,15 @@ object SettingsDataStore {
         dataStore.edit { it[KEY_AUTO_UPDATE_ENABLED] = value }
     }
 
+    suspend fun setAutoUpdateCheck(value: Boolean) {
+        dataStore.edit { it[KEY_AUTO_UPDATE_CHECK] = value }
+    }
+
     suspend fun setLastCheckResult(value: String) {
         dataStore.edit { it[KEY_LAST_CHECK_RESULT] = value }
+    }
+
+    suspend fun setLastUpdateApkUrl(value: String) {
+        dataStore.edit { it[KEY_LAST_UPDATE_APK_URL] = value }
     }
 }
