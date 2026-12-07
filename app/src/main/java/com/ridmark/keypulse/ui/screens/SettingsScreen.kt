@@ -236,7 +236,7 @@ fun SettingsScreen(
         }
 
         if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
-            OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
+            OutlinedButton(onClick = { viewModel.checkForUpdates(context) }) {
                 Text("Обновить")
             }
             Spacer(Modifier.height(8.dp))
