@@ -3,6 +3,7 @@ package com.ridmark.keypulse.ui.screens
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,279 +12,328 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DismissDirection
-import androidx.compose.material3.DismissValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import com.ridmark.keypulse.data.local.SettingsDataStore
+import com.ridmark.keypulse.worker.QuotaCheckWorker
+import java.util.concurrent.TimeUnit
 
-val bgColor = Color(0xFF0B0C10)
-val surfaceColor = Color(0xFF12141D)
-val outlineColor = Color(0xFF2A303D)
-val textPrimary = Color(0xFFFFFFFF)
-val textSecondary = Color(0xFFA6AEB9)
-val accentColor = Color(0xFF4CAF50)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-        color = textSecondary,
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 16.dp)
-    )
-}
-
-@Composable
-fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-    ) {
-        Text(text = label, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = textSecondary)
-        Spacer(modifier = Modifier.weight(1f))
-        Text(text = value, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, color = textPrimary)
-    }
-}
-
-@Composable
-fun DividerLight(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Divider(
-        color = outlineColor,
-        thickness = 1.dp,
-        modifier = modifier.padding(horizontal = 16.dp)
-    )
-}
-
-@Composable
-fun SettingsScreen(viewModel: SettingsViewModel, context: Context) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    viewModel: SettingsViewModel = viewModel()
+) {
+    val interval by viewModel.intervalMinutes.collectAsState()
+    val threshold by viewModel.thresholdPercent.collectAsState()
+    val monitoring by viewModel.monitoringEnabled.collectAsState()
     val autoUpdateEnabled by viewModel.autoUpdateCheckEnabled.collectAsState()
     val lastCheckResult by viewModel.lastCheckResult.collectAsState()
-    val lastUpdateApkUrl by viewModel.lastUpdateApkUrl.collectAsState()
     val isDownloading by viewModel.isDownloading.collectAsState()
-    val appVersion by viewModel.appVersion.collectAsState()
+    val lastUpdateApkUrl by viewModel.lastUpdateApkUrl.collectAsState()
     val updateDialog by viewModel.updateDialog.collectAsState()
+    val context = LocalContext.current
 
-    val coroutineScope = rememberCoroutineScope()
-
+    // Автоматическая проверка при открытии экрана настроек
     LaunchedEffect(Unit) {
-        viewModel.loadVersion(context)
         if (autoUpdateEnabled) {
             viewModel.checkForUpdates(context)
         }
     }
 
-    Scaffold(
-        topBar = {
-            androidx.compose.material3.TopAppBar(
-                title = { Text(text = "Настройки", style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = textPrimary) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = bgColor),
-                modifier = Modifier.fillMaxWidth()
+    LaunchedEffect(interval, monitoring) {
+        val wm = WorkManager.getInstance(context)
+        if (!monitoring) {
+            wm.cancelUniqueWork("quota-check")
+        } else {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<QuotaCheckWorker>(interval, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            wm.enqueueUniquePeriodicWork(
+                "quota-check",
+                ExistingPeriodicWorkPolicy.REPLACE,
+                request
             )
-        },
-        backgroundColor = bgColor,
-        content = {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())
-            ) {
-                SectionTitle("Интервал проверки квоты")
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("30 мин", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = textPrimary)
-                    Spacer(modifier = Modifier.weight(1f))
-                    androidx.compose.material3.DropdownMenu(
-                        expanded = true,
-                        onDismissRequest = {},
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    ) {
-                        androidx.compose.material3.DropdownMenuItem(
-                            onClick = {},
-                            content = { Text("15 мин", color = textPrimary) }
-                        )
-                        androidx.compose.material3.DropdownMenuItem(
-                            onClick = {},
-                            content = { Text("30 мин", color = textPrimary) }
-                        )
-                        androidx.compose.material3.DropdownMenuItem(
-                            onClick = {},
-                            content = { Text("1 час", color = textPrimary) }
-                        )
-                        androidx.compose.material3.DropdownMenuItem(
-                            onClick = {},
-                            content = { Text("3 часа", color = textPrimary) }
-                        )
-                        androidx.compose.material3.DropdownMenuItem(
-                            onClick = {},
-                            content = { Text("6 часов", color = textPrimary) }
-                        )
-                    }
-                }
-                DividerLight()
+        }
+    }
 
-                SectionTitle("Порог уведомлений о низкой квоте")
-                Slider(
-                    value = 40f,
-                    onValueChange = {},
-                    valueRange = 0f..100f,
-                    steps = 20,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                DividerLight()
+    val intervalExpanded = remember { mutableStateOf(false) }
+    val isCheckingUpdates by viewModel.isCheckingUpdates.collectAsState(false)
 
-                SectionTitle("Фоновый мониторинг")
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    androidx.compose.material3.Switch(
-                        checked = true,
-                        onCheckedChange = {},
-                        colors = androidx.compose.material3.SwitchDefaults.colors(
-                            checkedColor = accentColor,
-                            uncheckedColor = outlineColor,
-                            thumbColor = textPrimary,
-                            trackColor = surfaceColor
-                        )
-                    )
-                    Text(text = "Периодическая проверка", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = textPrimary)
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                DividerLight()
+    val intervalLabels = mapOf(15L to "15 мин", 30L to "30 мин", 60L to "1 час", 180L to "3 часа", 360L to "6 часов")
 
-                SectionTitle("Проверить обновление приложения")
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    androidx.compose.material3.Switch(
-                        checked = autoUpdateEnabled,
-                        onCheckedChange = { viewModel.setAutoUpdateCheckEnabled(it) },
-                        colors = androidx.compose.material3.SwitchDefaults.colors(
-                            checkedColor = accentColor,
-                            uncheckedColor = outlineColor,
-                            thumbColor = textPrimary,
-                            trackColor = surfaceColor
-                        )
-                    )
-                    Text(
-                        text = "Автоматически проверять обновления",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                        color = textPrimary
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Статический текст вместо кнопки "Проверить обновления сейчас"
-                Text(
-                    text = "Проверка обновления",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                    color = accentColor,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .clickable(onClick = {
-                            viewModel.checkForUpdates(context)
-                        })
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Кнопка "Обновить" только когда есть новая версия и нет скачивания
-                if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
-                    androidx.compose.material3.Button(
-                        onClick = { viewModel.confirmUpdate(context) },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = accentColor)
-                    ) {
-                        Icon(imageVector = Refresh, contentDescription = null)
-                        Text(text = "Обновить", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-
-                DividerLight()
-
-                SectionTitle("О приложении")
-                InfoRow("Версия", if (appVersion.isNotEmpty()) "KeyPulse v$appVersion" else "KeyPulse v1.1.78")
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = remember { SnackbarHostState() }) { data ->
-                if (data == SnackbarResult.Success) {
-                    Snackbar(
-                        snackbarResult = data,
-                        content = { Text(text = lastCheckResult) },
-                        backgroundColor = surfaceColor,
-                        contentColor = textPrimary
-                    )
-                }
-            }
-        },
-        snackbarHostState = remember { SnackbarHostState() },
-    )
-
-    // Диалог результата проверки обновлений
-    if (updateDialog != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissUpdateDialog() },
-            title = { Text(text = "Проверка обновлений", color = textPrimary) },
-            text = { Text(text = updateDialog.message, color = textPrimary) },
-            confirmButton = {
-                if (updateDialog.hasUpdate) {
-                    Button(onClick = { viewModel.confirmUpdate(context) }) {
-                        Text(text = "Обновить", color = Color(0xFF0B0C10))
-                    }
-                } else {
-                    Button(onClick = { viewModel.dismissUpdateDialog() }) {
-                        Text(text = "ОК", color = Color(0xFF0B0C10))
-                    }
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+        TopAppBar(
+            title = { Text("Настройки") },
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
                 }
             },
-            dismissButton = {
-                Button(onClick = { viewModel.dismissUpdateDialog() }) {
-                    Text(text = "Закрыть", color = Color(0xFF0B0C10))
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color(0xFF23272F))
+        )
+        Spacer(Modifier.height(16.dp))
+
+        // Интервал проверки
+        SectionTitle("Интервал проверки квоты")
+        IntervalRow(
+            label = intervalLabels[interval] ?: interval.toString() + " мин",
+            expanded = intervalExpanded.value,
+            onToggle = { intervalExpanded.value = !intervalExpanded.value }
+        )
+        if (intervalExpanded.value) {
+            Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp)) {
+                intervalLabels.forEach { (mins, label) ->
+                    DropdownMenuItem(
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, style = MaterialTheme.typography.bodyLarge)
+                                if (mins == interval) {
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        },
+                        onClick = {
+                            viewModel.setIntervalMinutes(mins)
+                            intervalExpanded.value = false
+                        }
+                    )
                 }
             }
+        }
+
+        DividerLight()
+
+        // Порог уведомлений
+        SectionTitle("Порог уведомлений о низкой квоте")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Slider(
+                value = threshold.toFloat(),
+                onValueChange = { viewModel.setThresholdPercent(it.toInt()) },
+                valueRange = 5f..50f,
+                steps = 44,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "$threshold%",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+        LinearProgressIndicator(
+            progress = { threshold / 100f },
+            modifier = Modifier.fillMaxWidth().height(4.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
+        Text(
+            "Уведомление, когда остаток квоты ≤ $threshold%",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        DividerLight()
+
+        // Мониторинг
+        SectionTitle("Фоновый мониторинг")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Периодическая проверка", style = MaterialTheme.typography.bodyLarge)
+                Text("WorkManager каждые $interval мин", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = monitoring, onCheckedChange = viewModel::setMonitoringEnabled)
+        }
+
+        DividerLight()
+
+        // Проверка обновления приложения
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Автоматически проверять обновления", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+            }
+            Switch(
+                checked = autoUpdateEnabled,
+                onCheckedChange = { viewModel.setAutoUpdateCheckEnabled(it) }
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+
+        // Кнопка "Обновить" под переключателем (показывается только при наличии новой версии)
+        if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
+                    Text("Обновить")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
+        // Статический текст "Проверка обновления" (кликабельный) + иконка обновления
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Проверка обновления",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            IconButton(onClick = { viewModel.checkForUpdates(context) }) {
+                Icon(Icons.Filled.Refresh, contentDescription = "Проверить обновления")
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+
+        // Статический текст результата проверки
+        if (lastCheckResult.isNotEmpty() && !lastCheckResult.startsWith("Доступна")) {
+            Text(lastCheckResult,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp))
+        }
+
+        if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
+            OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
+                Text("Обновить")
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
+        if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && isDownloading) {
+            Column {
+                LinearProgressIndicator(
+                    modifier = Modifier.height(4.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text("Скачивание обновления...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        if (!autoUpdateEnabled) {
+            Text("Автоматическая проверка выключена. Ручная проверка недоступна.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp))
+        }
+
+        DividerLight()
+        Spacer(Modifier.height(8.dp))
+        InfoRow("Версия", "KeyPulse v1.1.78")
+        Spacer(Modifier.height(8.dp))
+
+        // Диалог результата проверки обновления
+        if (updateDialog != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { viewModel.dismissUpdateDialog() },
+                title = { Text("Обновление приложения") },
+                text = { Text(updateDialog!!.message) },
+                confirmButton = {
+                    if (updateDialog!!.hasUpdate) {
+                        TextButton(onClick = { viewModel.confirmUpdate(context) }) {
+                            Text("Обновить")
+                        }
+                    } else {
+                        TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                            Text("ОК")
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                        Text("Позже")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+}
+
+@Composable
+private fun DividerLight(verticalPadding: androidx.compose.ui.unit.Dp = 4.dp) {
+    Spacer(Modifier.height(verticalPadding))
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.surfaceVariant)
+    )
+    Spacer(Modifier.height(verticalPadding))
+}
+
+@Composable
+private fun IntervalRow(label: String, expanded: Boolean, onToggle: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onToggle() }.padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Icon(
+            imageVector = if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+            contentDescription = if (expanded) "Свернуть" else "Развернуть",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
