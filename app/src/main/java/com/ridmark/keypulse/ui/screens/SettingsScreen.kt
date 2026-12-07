@@ -203,7 +203,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                OutlinedButton(onClick = { viewModel.showUpdateDialog(context) }) {
+                OutlinedButton(onClick = { viewModel.checkForUpdates(context) }) {
                     Text("Обновить")
                 }
             }
