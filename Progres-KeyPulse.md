@@ -1,6 +1,12 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.83 (текущая)
+## Версия 1.1.84 (текущая)
+
+### Изменения
+- **VersionCheckWorker.kt** — исправлено `Unresolved reference 'context'`: параметр конструктора недоступен в методах Kotlin; заменено на `applicationContext`.
+- VersionCode = 112, VersionName = "1.1.84".
+
+## Версия 1.1.83 (предыдущая)
 
 ### Изменения
 - **SettingsScreen.kt** — исправлена кнопка «Обновить»: теперь вызывает `installUpdate(context)` вместо повторной проверки; убраны дублирующиеся кнопки; версия читается динамически из PackageManager; экран скроллится; добавлен LaunchedEffect для автопроверки при включённом переключателе; добавлен WorkManager для VersionCheckWorker (каждые 15 мин).

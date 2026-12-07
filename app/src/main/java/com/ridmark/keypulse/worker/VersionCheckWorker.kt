@@ -37,7 +37,8 @@ class VersionCheckWorker(
             val remoteVersionName = "$major.$minor.$patch"
 
             val appVersion = try {
-                context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
+                applicationContext.packageManager
+                    .getPackageInfo(applicationContext.packageName, 0).versionName ?: ""
             } catch (_: Exception) {
                 ""
             }
