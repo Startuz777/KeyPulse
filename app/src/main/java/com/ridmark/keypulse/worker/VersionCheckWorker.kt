@@ -1,8 +1,11 @@
 package com.ridmark.keypulse.worker
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
@@ -19,8 +22,12 @@ class VersionCheckWorker(
     workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams) {
 
+    override suspend fun doWork(): ListenableWorker.Result = withContext(Dispatchers.IO) {
+        checkVersion()
+        ListenableWorker.Result.success()
+    }
+
     private fun checkVersion() {
-        // Публичный API, без токена (безопасность)
         try {
             val url = URL("https://api.github.com/repos/Startuz777/KeyPulse/releases/latest")
             val conn = url.openConnection() as HttpURLConnection
@@ -38,12 +45,10 @@ class VersionCheckWorker(
             val patch = tagMatcher.group(3).toInt()
             val remoteVersionName = "$major.$minor.$patch"
 
-            // Текущая версия приложения
             val appVersion = try {
-                ContextCompat.getPackageManager(context).getPackageInfo(context.packageName, 0).versionName
+                applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0).versionName ?: ""
             } catch (e: Exception) { "" }
 
-            // Сравнение строк
             val partsA = remoteVersionName.split(".")
             val partsB = appVersion.split(".")
             val n = maxOf(partsA.size, partsB.size)
@@ -52,20 +57,7 @@ class VersionCheckWorker(
                 val bv = if (i < partsB.size) partsB[i].toIntOrNull() ?: 0 else 0
                 if (av != bv) {
                     if (av > bv) {
-                        // НОВАЯ версия
-                        val channel = android.content.Context.CONTEXT_APPLICATION
-                        val manager = appContext
-                        val notificationManager = appContext.getSystemService(android.content.pm.PackageManager.PM_SERVICE) as android.app.NotificationManager
-                        val channelId = "keypulse_updates"
-                        notificationManager.createNotificationChannel(android.app.NotificationChannel(channelId, "Обновления KeyPulse", android.app.NotificationManager.IMPORTANCE_HIGH))
-                        val notification = android.app.Notification.Builder(context, channelId)
-                            .setSmallIcon(R.drawable.ic_launcher_foreground)
-                            .setContentTitle("Доступна новая версия v$remoteVersionName")
-                            .setStyle(NotificationCompat.BigTextStyle().bigText("KeyPulse: новая версия $remoteVersionName доступна"))
-                            .setAutoCancel(true)
-                            .build()
-                        notificationManager.notify(1001, notification)
-                        return
+                        notifyNewVersion(remoteVersionName)
                     }
                     return
                 }
@@ -74,10 +66,20 @@ class VersionCheckWorker(
         }
     }
 
-    override suspend fun doWork(): ListenableWorker.Result {
-        withContext(Dispatchers.IO) {
-            checkVersion()
+    private fun notifyNewVersion(versionName: String) {
+        val channelId = "keypulse_updates"
+        val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (notificationManager.getNotificationChannel(channelId) == null) {
+            val channel = NotificationChannel(channelId, "Обновления KeyPulse", NotificationManager.IMPORTANCE_HIGH)
+            notificationManager.createNotificationChannel(channel)
         }
-        return ListenableWorker.Result.success()
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("Доступна новая версия v$versionName")
+            .setContentText("KeyPulse: новая версия $versionName доступна")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("KeyPulse: новая версия $versionName доступна"))
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(applicationContext).notify(1001, notification)
     }
 }
