@@ -37,29 +37,41 @@ class VersionCheckWorker(
             val remoteVersionName = "$major.$minor.$patch"
 
             val appVersion = try {
-                android.content.ContextCompat.getPackageManager(context)
-                    .getPackageInfo(context.packageName, 0).versionName ?: ""
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
             } catch (_: Exception) {
                 ""
             }
 
-            val partsA = remoteVersionName.split(".")
-            val partsB = appVersion.split(".")
-            val n = maxOf(partsA.size, partsB.size)
-            for (i in 0 until n) {
-                val av = if (i < partsA.size) partsA[i].toIntOrNull() ?: 0 else 0
-                val bv = if (i < partsB.size) partsB[i].toIntOrNull() ?: 0 else 0
-                if (av != bv) {
-                    if (av > bv) {
-                        val assetPattern = Pattern.compile("\"browser_download_url\":\\s*\"([^\"]+\\.apk)\"")
-                        val assetMatcher = assetPattern.matcher(response)
-                        val apkUrl = if (assetMatcher.find()) assetMatcher.group(1)!! else ""
-                        SettingsDataStore.setLastUpdateApkUrl(apkUrl)
-                    }
-                    return@withContext ListenableWorker.Result.success()
+            // Сравнение версий по строкам (не по versionCode)
+            val remoteParts = remoteVersionName.split(".").map { it.toIntOrNull() ?: 0 }
+            val localParts = appVersion.split(".").map { it.toIntOrNull() ?: 0 }
+            val maxLen = maxOf(remoteParts.size, localParts.size)
+            var hasUpdate = false
+            for (i in 0 until maxLen) {
+                val rv = if (i < remoteParts.size) remoteParts[i] else 0
+                val lv = if (i < localParts.size) localParts[i] else 0
+                if (rv > lv) {
+                    hasUpdate = true
+                    break
+                } else if (rv < lv) {
+                    break // локальная версия выше — обновления нет
                 }
             }
+
+            if (hasUpdate) {
+                val assetPattern = Pattern.compile("\"browser_download_url\":\\s*\"([^\"]+\\.apk)\"")
+                val assetMatcher = assetPattern.matcher(response)
+                val apkUrl = if (assetMatcher.find()) assetMatcher.group(1)!! else ""
+                if (apkUrl.isNotEmpty()) {
+                    SettingsDataStore.setLastUpdateApkUrl(apkUrl)
+                }
+                SettingsDataStore.setLastCheckResult("Доступна новая версия v$remoteVersionName")
+            } else {
+                SettingsDataStore.setLastCheckResult("У вас установлена актуальная версия приложения")
+                SettingsDataStore.setLastUpdateApkUrl("")
+            }
         } catch (_: Exception) {
+            SettingsDataStore.setLastCheckResult("Ошибка проверки обновлений")
         }
         ListenableWorker.Result.success()
     }

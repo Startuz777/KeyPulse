@@ -1,5 +1,14 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
+## Версия 1.1.83 (текущая)
+
+### Изменения
+- **SettingsScreen.kt** — исправлена кнопка «Обновить»: теперь вызывает `installUpdate(context)` вместо повторной проверки; убраны дублирующиеся кнопки; версия читается динамически из PackageManager; экран скроллится; добавлен LaunchedEffect для автопроверки при включённом переключателе; добавлен WorkManager для VersionCheckWorker (каждые 15 мин).
+- **VersionCheckWorker.kt** — теперь корректно записывает результат в DataStore (`lastCheckResult`, `lastUpdateApkUrl`), сравнение версий по строке (не по versionCode).
+- **MainActivity.kt** — версия обновлена до v1.1.83 (было v1.1.81).
+- **AndroidManifest.xml / file_paths.xml** — FileProvider уже настроен для установки APK из cacheDir/updates.
+- VersionCode = 111, VersionName = "1.1.83".
+
 ## Версия 1.1.80 (текущая)
 
 ### Изменения
