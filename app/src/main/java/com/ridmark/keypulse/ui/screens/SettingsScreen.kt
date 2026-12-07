@@ -51,6 +51,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.ridmark.keypulse.data.local.SettingsDataStore
 import com.ridmark.keypulse.worker.QuotaCheckWorker
+import com.ridmark.keypulse.worker.VersionCheckWorker
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,13 +68,19 @@ fun SettingsScreen(
     val isDownloading by viewModel.isDownloading.collectAsState()
     val lastUpdateApkUrl by viewModel.lastUpdateApkUrl.collectAsState()
     val updateDialog by viewModel.updateDialog.collectAsState()
+    val appVersion by viewModel.appVersion.collectAsState()
     val context = LocalContext.current
 
-    // Автоматическая проверка при открытии экрана настроек
-    LaunchedEffect(Unit) {
+    // Автоматическая проверка при открытии экрана настроек (если включена автопроверка)
+    LaunchedEffect(autoUpdateEnabled) {
         if (autoUpdateEnabled) {
             viewModel.checkForUpdates(context)
         }
+    }
+
+    // Загрузить версию приложения при входе на экран
+    LaunchedEffect(Unit) {
+        viewModel.loadVersion(context)
     }
 
     LaunchedEffect(interval, monitoring) {
@@ -92,6 +99,26 @@ fun SettingsScreen(
                 ExistingPeriodicWorkPolicy.REPLACE,
                 request
             )
+        }
+    }
+
+    // Фоновый воркер проверки обновлений
+    LaunchedEffect(autoUpdateEnabled) {
+        val wm = WorkManager.getInstance(context)
+        if (autoUpdateEnabled) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<VersionCheckWorker>(15, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            wm.enqueueUniquePeriodicWork(
+                "version-check",
+                ExistingPeriodicWorkPolicy.REPLACE,
+                request
+            )
+        } else {
+            wm.cancelUniqueWork("version-check")
         }
     }
 
@@ -185,7 +212,7 @@ fun SettingsScreen(
 
         DividerLight()
 
-        // Проверка обновления приложения
+        // Автоматическая проверка обновлений
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Автоматически проверять обновления", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
@@ -196,19 +223,6 @@ fun SettingsScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-
-        // Кнопка "Обновить" под переключателем (показывается только при наличии новой версии)
-        if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                OutlinedButton(onClick = { viewModel.checkForUpdates(context) }) {
-                    Text("Обновить")
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
 
         // Статический текст "Проверка обновления" (кликабельный) + иконка обновления
         Row(
@@ -227,7 +241,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
 
-        // Статический текст результата проверки
+        // Результат проверки (кроме случая "Доступна новая версия" — для него отдельный UI ниже)
         if (lastCheckResult.isNotEmpty() && !lastCheckResult.startsWith("Доступна")) {
             Text(lastCheckResult,
                 style = MaterialTheme.typography.bodySmall,
@@ -235,9 +249,15 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 8.dp))
         }
 
+        // UI для "Доступна новая версия" — кнопка "Обновить" + прогресс скачивания
         if (lastCheckResult.startsWith("Доступна") && lastUpdateApkUrl.isNotEmpty() && !isDownloading) {
-            OutlinedButton(onClick = { viewModel.checkForUpdates(context) }) {
-                Text("Обновить")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(onClick = { viewModel.installUpdate(context) }) {
+                    Text("Обновить")
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -255,7 +275,7 @@ fun SettingsScreen(
         }
 
         if (!autoUpdateEnabled) {
-            Text("Автоматическая проверка выключена. Ручная проверка недоступна.",
+            Text("Автоматическая проверка выключена. Ручная проверка доступна кнопкой выше.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp))
@@ -263,7 +283,8 @@ fun SettingsScreen(
 
         DividerLight()
         Spacer(Modifier.height(8.dp))
-        InfoRow("Версия", "KeyPulse v1.1.78")
+        // Динамическая версия из PackageManager
+        InfoRow("Версия", "KeyPulse v$appVersion")
         Spacer(Modifier.height(8.dp))
 
         // Диалог результата проверки обновления
