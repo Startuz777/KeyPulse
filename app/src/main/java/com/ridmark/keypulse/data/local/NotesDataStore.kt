@@ -49,6 +49,7 @@ private fun NoteEntity.toDto(): NoteDto = NoteDto(
 
 private fun decodeNotes(json: String): List<NoteEntity> =
     runCatching { Json.decodeFromString<List<NoteDto>>(json) }.getOrDefault(emptyList())
+        .map { it.toEntity() }
         .sortedWith(compareByDescending<NoteEntity> { it.createdAt }.thenByDescending { it.id })
 
 private fun encodeNotes(notes: List<NoteEntity>): String =
