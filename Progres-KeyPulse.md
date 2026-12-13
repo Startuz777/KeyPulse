@@ -1,6 +1,13 @@
 # Progres-KeyPulse.md — проект KeyPulse
 
-## Версия 1.1.84 (текущая)
+## Версия 1.1.85 (текущая)
+
+### Изменения
+- **VersionCheckWorker**: период фоновой проверки обновлений исправлен с 15 мин на **5 минут** (требование).
+- **KeyPulseApplication**: добавлен холодный запуск проверки обновлений — при включённом автопроверке воркер `VersionCheckWorker` (одноразовый, уникальный тег `version-check-cold`) запускается в `onCreate()`.
+- VersionCode = 113, VersionName = "1.1.85".
+
+## Версия 1.1.84 (предыдущая)
 
 ### Изменения
 - **VersionCheckWorker.kt** — исправлено `Unresolved reference 'context'`: параметр конструктора недоступен в методах Kotlin; заменено на `applicationContext`.

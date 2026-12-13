@@ -109,7 +109,7 @@ fun SettingsScreen(
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
-            val request = PeriodicWorkRequestBuilder<VersionCheckWorker>(15, TimeUnit.MINUTES)
+            val request = PeriodicWorkRequestBuilder<VersionCheckWorker>(5, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build()
             wm.enqueueUniquePeriodicWork(
