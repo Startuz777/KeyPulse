@@ -47,10 +47,12 @@ class KeyRepository(
 
     suspend fun refreshAll() = withContext(Dispatchers.IO) {
         val keys = dao.getAllKeysOnce()
-        val firstKey = keys.firstOrNull()
-        val accountBalance = firstKey?.let { apiClient.getAccountBalance(it.apiKey) }?.balanceUsd
+        val balanceCache = mutableMapOf<String, Double?>()
         keys.forEach { key ->
             val info = apiClient.getKeyInfo(key.apiKey)
+            val accountBalance = balanceCache.getOrPut(key.apiKey) {
+                apiClient.getAccountBalance(key.apiKey)?.balanceUsd
+            }
             updateQuotaResultFromInfo(key.id, info, accountBalance)
         }
     }

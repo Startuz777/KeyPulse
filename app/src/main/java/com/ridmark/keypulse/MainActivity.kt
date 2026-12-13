@@ -73,6 +73,8 @@ import com.ridmark.keypulse.ui.components.AddEditKeyDialog
 import com.ridmark.keypulse.ui.components.KeyPulseDialog
 import com.ridmark.keypulse.ui.screens.DashboardScreen
 import com.ridmark.keypulse.ui.screens.DashboardViewModel
+import com.ridmark.keypulse.ui.screens.NotesScreen
+import com.ridmark.keypulse.ui.screens.NotesViewModel
 import com.ridmark.keypulse.ui.screens.ResponseReferenceScreen
 import com.ridmark.keypulse.ui.screens.SettingsScreen
 import com.ridmark.keypulse.ui.theme.KeyPulseTheme
@@ -104,6 +106,15 @@ private fun dashboardViewModelFactory(container: AppContainer): ViewModelProvide
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return DashboardViewModel(container.repository) as T
+        }
+    }
+
+@Composable
+private fun notesViewModelFactory(container: AppContainer): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return NotesViewModel(container.noteRepository) as T
         }
     }
 
@@ -154,6 +165,8 @@ fun KeyPulseApp(container: AppContainer) {
 
     val factory = dashboardViewModelFactory(container)
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
+    val notesFactory = notesViewModelFactory(container)
+    val notesViewModel: NotesViewModel = viewModel(factory = notesFactory)
     val keys by dashboardViewModel.keys.collectAsState()
     val repository: KeyRepository = container.repository
     val openRouterApiClient = com.ridmark.keypulse.data.remote.OpenRouterApiClient()
@@ -194,6 +207,7 @@ fun KeyPulseApp(container: AppContainer) {
                 )
                 1 -> SettingsScreen(onBack = { selectedIndex = 0 })
                 2 -> ResponseReferenceScreen(onBack = { selectedIndex = 0 })
+                3 -> NotesScreen(viewModel = notesViewModel, onBack = { selectedIndex = 0 })
                 else -> SettingsScreen(onBack = { selectedIndex = 0 })
             }
 
@@ -212,7 +226,7 @@ fun KeyPulseApp(container: AppContainer) {
                     onSettingsClick = { drawerOpen = false; selectedIndex = 1 },
                     onImportClick = { drawerOpen = false; importLauncher.launch(arrayOf("text/plain")) },
                     onExportClick = { drawerOpen = false; exportLauncher.launch("KeyPulse_export_${System.currentTimeMillis()}.txt") },
-                    onNotesClick = { drawerOpen = false },
+                    onNotesClick = { drawerOpen = false; selectedIndex = 3 },
                     onCodesClick = { drawerOpen = false; selectedIndex = 2 },
                     onAboutClick = { drawerOpen = false; aboutDialogOpen = true },
                 )
@@ -437,8 +451,7 @@ fun RightDrawer(
                     MenuItem(
                         icon = Icons.Default.Note,
                         label = "Заметки",
-                        onClick = onNotesClick,
-                        enabled = false
+                        onClick = onNotesClick
                     )
                     MenuItem(
                         icon = Icons.Default.Help,
@@ -452,7 +465,7 @@ fun RightDrawer(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = "KeyPulse v1.1.85",
+                        text = "KeyPulse v1.1.86",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                     )

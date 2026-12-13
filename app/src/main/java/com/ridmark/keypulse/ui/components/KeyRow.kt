@@ -394,7 +394,7 @@ private fun balanceText(key: ApiKeyEntity): Pair<String, UiColor>? {
         }
         return String.format(Locale.US, "%.2f USD", b) to color
     }
-    return "0.00 USD" to Color.onSurfaceVariant
+    return null
 }
 
 /**
