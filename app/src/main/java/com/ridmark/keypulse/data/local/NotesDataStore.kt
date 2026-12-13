@@ -66,8 +66,14 @@ object NotesDataStore {
         get() = storeRef ?: error("NotesDataStore not initialized — call init(context) first")
 
     /** Список заметок, отсортированный: новые сверху (created_at DESC, id DESC). */
-    val notes: Flow<List<NoteEntity>> = dataStore.data.map { prefs ->
-        decodeNotes(prefs[KEY_NOTES] ?: "[]")
+    val notes: Flow<List<NoteEntity>>
+        get() = dataStore.data.map { prefs ->
+            decodeNotes(prefs[KEY_NOTES] ?: "[]")
+        }
+
+    private suspend fun getAll(): List<NoteEntity> {
+        val prefs = dataStore.data.first()
+        return decodeNotes(prefs[KEY_NOTES] ?: "[]")
     }
 
     suspend fun addNote(title: String, content: String): NoteEntity {
@@ -99,11 +105,6 @@ object NotesDataStore {
         if (newList.size == all.size) return 0
         set(newList)
         return 1
-    }
-
-    private suspend fun getAll(): List<NoteEntity> {
-        val prefs = dataStore.data.first()
-        return decodeNotes(prefs[KEY_NOTES] ?: "[]")
     }
 
     private suspend fun set(notes: List<NoteEntity>) {
